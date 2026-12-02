@@ -13,14 +13,9 @@ export function ConsentModal() {
       <div className="sheet">
         <h2>Antes de sincronizar</h2>
         <p className="m-desc">
-          Para que tu avance te siga entre dispositivos, lo guardamos en tu cuenta:
-          el estado de tus materias, tus notas, los nombres de tus optativas y tu
-          nombre de perfil. Nadie más puede verlo — ni siquiera otras cuentas.
-        </p>
-        <p className="m-desc">
-          Podés leer los{' '}
+          Guardamos en tu cuenta tus materias, notas y perfil. Solo vos podés verlos.{' '}
           <a href={`${base}terminos.html`} target="_blank" rel="noreferrer">
-            Términos de uso
+            Términos
           </a>{' '}
           y la{' '}
           <a href={`${base}privacidad.html`} target="_blank" rel="noreferrer">

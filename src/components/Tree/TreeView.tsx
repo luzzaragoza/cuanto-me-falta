@@ -558,8 +558,7 @@ export function TreeView({
             </div>
           ) : (
             <span className="tv-status-hint">
-              Pasá el mouse sobre una materia para ver su cadena completa. Click para fijarla;
-              arrastrá el fondo para moverte y usá la rueda para acercar.
+              Pasá el mouse sobre una materia para ver su cadena.
             </span>
           )}
           {sel && (
@@ -737,7 +736,7 @@ export function TreeView({
             </div>
           ) : (
             <div className="tv-hint-m">
-              Tocá una materia para ver su cadena. Arrastrá para moverte, pellizcá para acercar.
+              Tocá una materia para ver su cadena.
             </div>
           )}
         </div>

@@ -66,13 +66,10 @@ const ArbolIco = () => (
 function QueSeComparte() {
   return (
     <p className="gr-aviso">
-      Las otras personas del grupo van a ver <b>tu nombre, tu carrera y las materias que
-      tenés disponibles para cursar</b>. No ven tus notas ni el resto de tu avance. Si salís
-      del grupo, tu lista se borra. Más detalle en la{' '}
+      El grupo ve tu nombre, tu carrera y tus materias disponibles. Nada más.{' '}
       <a href={`${base}privacidad.html`} target="_blank" rel="noreferrer">
-        Política de Privacidad
+        Privacidad
       </a>
-      .
     </p>
   )
 }
@@ -124,13 +121,11 @@ export function GruposPanel({
   const volver = vista.tipo !== 'inicio' ? () => setVista({ tipo: 'inicio' }) : null
 
   let titulo = 'Cursar en grupo'
-  let bajada = 'Armá un grupo y mirá qué materias pueden cursar en común.'
+  let bajada = ''
   if (vista.tipo === 'crear') {
     titulo = 'Crear un grupo'
-    bajada = 'Después te damos un link para que se sume el resto.'
   } else if (vista.tipo === 'unirse') {
     titulo = 'Sumarme a un grupo'
-    bajada = 'Con el código o el link que te pasaron.'
   } else if (abierto) {
     titulo = abierto.nombre
     bajada = `${abierto.miembros.length} ${plural(abierto.miembros.length, 'persona', 'personas')}`
@@ -154,7 +149,7 @@ export function GruposPanel({
           )}
           <div>
             <h2>{titulo}</h2>
-            <p className="m-desc">{bajada}</p>
+            {bajada && <p className="m-desc">{bajada}</p>}
           </div>
           <button className="tv-close" type="button" onClick={requestClose} aria-label="Cerrar">
             ×
@@ -182,9 +177,7 @@ export function GruposPanel({
               onSalir={() =>
                 pedir({
                   titulo: `¿Salir de “${abierto.nombre}”?`,
-                  texto:
-                    'Tu lista de materias se borra del grupo y dejás de ver la del resto. ' +
-                    'Podés volver a sumarte con el mismo link.',
+                  texto: 'Tu lista se borra del grupo.',
                   confirmar: 'Salir del grupo',
                   peligro: true,
                   onSi: () => {
@@ -222,8 +215,8 @@ function SinCuenta({ invitacion }: { invitacion: string | null }) {
     <div className="gr-vacio">
       <p>
         {invitacion
-          ? 'Te invitaron a un grupo. Para sumarte, entrá con tu cuenta de Google: así tu lista se mantiene al día sola cuando marcás materias, y la del resto también.'
-          : 'Para armar un grupo hace falta entrar con tu cuenta de Google: así la lista de cada persona se mantiene al día sola cuando marca materias.'}
+          ? 'Te invitaron a un grupo. Entrá para sumarte.'
+          : 'Entrá con tu cuenta para armar un grupo.'}
       </p>
       <button
         className="btn gbtn"
@@ -283,10 +276,7 @@ function Inicio(props: {
 
       {grupos && grupos.length === 0 && (
         <div className="gr-vacio">
-          <p>
-            Todavía no estás en ningún grupo. Creá uno y pasá el link, o sumate con el código
-            que te mandaron.
-          </p>
+          <p>Todavía no estás en ningún grupo.</p>
         </div>
       )}
 
@@ -345,7 +335,7 @@ function FormCrear({ onListo }: { onListo: (id: string) => void }) {
         autoFocus
       />
       <label className="flabel" htmlFor="gr-yo">
-        Cómo te van a ver
+        Tu nombre en el grupo
       </label>
       <input
         id="gr-yo"
@@ -359,7 +349,7 @@ function FormCrear({ onListo }: { onListo: (id: string) => void }) {
       <QueSeComparte />
       {error && <p className="gr-error">{error}</p>}
       <button className="btn gr-submit" type="submit" disabled={!ok || enviando}>
-        {enviando ? 'Creando…' : 'Crear y compartir mi lista'}
+        {enviando ? 'Creando…' : 'Crear grupo'}
       </button>
     </form>
   )
@@ -410,7 +400,7 @@ function FormUnirse({
         autoFocus={!invitacion}
       />
       <label className="flabel" htmlFor="gr-yo">
-        Cómo te van a ver
+        Tu nombre en el grupo
       </label>
       <input
         id="gr-yo"
@@ -425,7 +415,7 @@ function FormUnirse({
       <QueSeComparte />
       {error && <p className="gr-error">{error}</p>}
       <button className="btn gr-submit" type="submit" disabled={!ok || enviando}>
-        {enviando ? 'Sumándote…' : 'Sumarme y compartir mi lista'}
+        {enviando ? 'Sumándote…' : 'Sumarme'}
       </button>
     </form>
   )
@@ -516,7 +506,7 @@ function DetalleGrupo({
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(link)
-      toast.show('Link copiado. Pasáselo a quien quieras sumar.')
+      toast.show('Link copiado')
       Analytics.evento('grupo_link_copiado')
     } catch {
       toast.show(`No pude copiarlo. El código es ${formatoCodigo(grupo.codigo)}.`, 'warn')
@@ -540,7 +530,7 @@ function DetalleGrupo({
     <>
       <div className="gr-invita">
         <div className="gr-invita-tx">
-          <small>Código para sumarse</small>
+          <small>Código</small>
           <code>{formatoCodigo(grupo.codigo)}</code>
         </div>
         <div className="gr-invita-btns">
@@ -561,22 +551,16 @@ function DetalleGrupo({
 
       {n < 2 ? (
         <div className="gr-vacio">
-          <p>
-            Por ahora no hay nadie más en el grupo. Mandá el link: apenas se sume alguien, acá
-            aparecen las materias que pueden cursar en común.
-          </p>
+          <p>Todavía no se sumó nadie.</p>
         </div>
       ) : filas.length === 0 ? (
         <div className="gr-vacio">
-          <p>
-            Por ahora no tienen ninguna materia disponible en común. Cuando alguien avance, la
-            lista se actualiza sola.
-          </p>
+          <p>No tienen materias en común por ahora.</p>
         </div>
       ) : (
         <>
           <Seccion
-            titulo="Todo el grupo puede cursarlas"
+            titulo="Todo el grupo"
             filas={todas}
             yo={yo}
             conNombres={false}
@@ -584,7 +568,7 @@ function DetalleGrupo({
           />
           <Seccion titulo="Vos y alguien más" filas={conmigo} yo={yo} conNombres onVerArbol={onVerArbol} />
           <Seccion
-            titulo="Entre otras personas del grupo"
+            titulo="Entre otras personas"
             filas={otras}
             yo={yo}
             conNombres

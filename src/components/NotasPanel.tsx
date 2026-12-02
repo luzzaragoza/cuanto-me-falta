@@ -61,12 +61,7 @@ export function NotasPanel({ onClose }: { onClose: () => void }) {
     >
       <aside className="drawer" onAnimationEnd={onExitEnd}>
         <div className="drawer-head">
-          <div>
-            <h2>Notas</h2>
-            <p className="m-desc">
-              Nota de cierre de cada materia aprobada. El promedio es <b>sin aplazos</b>.
-            </p>
-          </div>
+          <h2>Notas</h2>
           <button className="tv-close" type="button" onClick={requestClose} aria-label="Cerrar">
             ×
           </button>
@@ -82,11 +77,11 @@ export function NotasPanel({ onClose }: { onClose: () => void }) {
             </span>
           </span>
           <span className="np-tx">
-            <span className="np-cap">promedio</span>
+            <span className="np-cap">promedio sin aplazos</span>
             <span className="np-sub">
               {prom.conNota
-                ? `${prom.conNota} de ${aprobadas.length} ${aprobadas.length === 1 ? 'aprobada con nota' : 'aprobadas con nota'}`
-                : 'todavía no cargaste ninguna nota'}
+                ? `${prom.conNota} de ${aprobadas.length} con nota`
+                : 'sin notas'}
             </span>
             <span className="np-bar" role="img" aria-label={`${promPct}% de las aprobadas con nota`}>
               <i style={{ width: `${promPct}%` }} />
@@ -122,14 +117,7 @@ export function NotasPanel({ onClose }: { onClose: () => void }) {
         <div className="drawer-body">
           {grupos.length === 0 ? (
             <p className="notas-empty">
-              {aprobadas.length === 0 ? (
-                <>
-                  Todavía no marcaste materias como <b>aprobadas</b>. Cuando lo hagas, vas a poder
-                  cargarles la nota acá.
-                </>
-              ) : (
-                'Ya cargaste la nota de todas tus materias aprobadas.'
-              )}
+              {aprobadas.length === 0 ? 'Todavía no tenés materias aprobadas.' : 'Todas tienen nota.'}
             </p>
           ) : (
             grupos.map(([year, mats]) => {

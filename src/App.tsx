@@ -305,7 +305,6 @@ export function App() {
           onVerArbol={(cod) => openTree(cod)}
         />
 
-        <div className="foot">Tu progreso se guarda automáticamente en este dispositivo.</div>
 
         {pop && (
           <StatePopover

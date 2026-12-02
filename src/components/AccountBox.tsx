@@ -5,9 +5,9 @@ import { useSyncEstado } from '../state/sync'
 
 const SYNC_LABEL: Record<string, string> = {
   guardando: 'Sincronizando…',
-  listo: 'Sesión iniciada · tu avance se sincroniza',
-  error: 'No pude sincronizar — reintento con el próximo cambio',
-  conflicto: 'Esperando que elijas qué avance conservar',
+  listo: 'Sincronizado',
+  error: 'No se pudo sincronizar',
+  conflicto: 'Elegí qué avance conservar',
   off: 'Sesión iniciada',
 }
 
@@ -71,7 +71,7 @@ export function AccountBox() {
         {cargando ? 'Abriendo Google…' : 'Entrar con Google'}
       </button>
       <p className="acct-hint">
-        Sincronizá tu avance entre tus dispositivos. Al continuar aceptás los{' '}
+        Al continuar aceptás los{' '}
         <a href={`${import.meta.env.BASE_URL}terminos.html`} target="_blank" rel="noreferrer">
           Términos
         </a>{' '}

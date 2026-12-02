@@ -45,20 +45,17 @@ export const PASOS_LISTA: Step[] = [
   {
     sel: '.adm-uni-head',
     titulo: 'Tus universidades',
-    texto:
-      'Cada bloque es una universidad con sus carreras. Al lado del nombre ves cuántos planes puede tener, según lo acordado con la facultad.',
+    texto: 'Cada bloque es una universidad, con su cupo de planes.',
   },
   {
     sel: '.adm-plan-estado',
     titulo: 'Qué ven los alumnos',
-    texto:
-      'La etiqueta dice qué versión están viendo. Mientras editás, siguen viendo la anterior: nunca se quedan sin el plan.',
+    texto: 'La versión publicada. Mientras editás, siguen viendo esta.',
   },
   {
     sel: '.adm-nuevo',
     titulo: 'Cargar una carrera',
-    texto:
-      'Acá arranca un plan nuevo. Queda en borrador hasta que vos lo publiques, así que podés cargarlo de a poco y sin apuro.',
+    texto: 'Queda en borrador hasta que lo publiques.',
     cta: true,
     ctaTexto: 'Entendido',
   },
@@ -69,26 +66,22 @@ export const PASOS_EDITOR: Step[] = [
   {
     sel: '.ed-pasos',
     titulo: 'Dónde estás',
-    texto:
-      'Los dos pasos de la carga te dicen qué hacer ahora y cuánto falta. Se marcan solos a medida que cargás; tocá cualquiera para ir ahí. Publicar es aparte: se hace cuando terminaste.',
+    texto: 'Se marcan solos a medida que cargás.',
   },
   {
     sel: '.ed-fila',
     titulo: 'Se escribe acá directo',
-    texto:
-      'Código y nombre se editan en la fila misma: escribís y Tab pasa al siguiente. Se guarda solo, no hay botón de guardar.',
+    texto: 'Tab pasa al siguiente campo. Se guarda solo.',
   },
   {
     sel: '.ed-tabs',
     titulo: 'Qué necesita cada materia',
-    texto:
-      'En la pestaña Correlativas cada materia dice en palabras qué hay que tener antes. Abrís una y elegís sus previas; solo se ofrecen las de cuatrimestres anteriores, así no podés cargar una imposible.',
+    texto: 'En Correlativas abrís una materia y elegís sus previas.',
   },
   {
     sel: '.ed-abrir-pub',
     titulo: 'Antes de publicar',
-    texto:
-      'Acá ves exactamente qué va a cambiar para los alumnos, y podés deshacer cualquier cosa. El botón de publicar está al pie de ese panel.',
+    texto: 'Ves qué cambia para los alumnos y podés deshacer cualquier cosa.',
     cta: true,
     ctaTexto: 'Empezar a cargar',
   },
