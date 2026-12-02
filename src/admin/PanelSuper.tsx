@@ -1,138 +1,311 @@
-// El panel del superadmin: lo único que él puede hacer y nadie más.
+// Permisos y cupos: lo único que hace el superadmin y nadie más. Todas las instituciones
+// en una sola pantalla, cada una con quién la administra y cuántos planes puede tener.
 //
-// POR QUÉ EXISTE (pedido de Luz, 12-ago): "la pantalla de permisos debería estar en el
-// dashboard del superadmin, no en la universidad", y "+ Plan en otra universidad también".
+// Habilitar a alguien en una institución es darle todo ahí adentro —crear, editar,
+// publicar, eliminar— hasta el cupo (decisión de Luz, 12-ago; ver `supabase/010`). Lo
+// que se reparte es el CUPO, porque es la cláusula del contrato con la facultad.
 //
-// El motivo es más que de acomodo. Esos dos controles vivían colgados de la lista de
-// planes —un botón "Permisos" en el encabezado de cada universidad, y un enlace al pie—,
-// así que la lista tenía que explicar dos trabajos distintos a la vez: mantener planes (lo
-// que hace un admin todos los días) y repartir accesos (lo que hace el superadmin una vez
-// por facultad). Un admin de universidad ni siquiera podía ver esos botones, con lo cual
-// la mitad del encabezado era espacio muerto para el 90% de las sesiones.
-//
-// Separados, cada pantalla contesta una sola pregunta: la lista, "¿cómo van mis planes?";
-// esta, "¿quién entra y con cuánto cupo?".
+// Se habilita por MAIL: el mail vive en `auth.users`, que PostgREST no expone, así que
+// las tres operaciones pasan por funciones `security definer` (migración 008). El
+// navegador no puede listar ni buscar el padrón de cuentas.
 
 import { useEffect, useState } from 'react'
-import { repo, type UniversidadAdmin } from '../state/admin'
-import type { PlanAdmin } from '../lib/admin'
-import { Habilitados } from './Habilitados'
+import { repo, type AdminHabilitado, type UniversidadAdmin } from '../state/admin'
+import { PlanNuevo, UniversidadNueva, type PlanAdmin } from '../lib/admin'
+import { useConfirmar } from '../components/Confirmar'
+
+const CUPO_INICIAL = 3
 
 export function PanelSuper({
   universidades,
   planes,
   onCrearPlan,
-  onCambioLimite,
+  onCambio,
   onCerrar,
 }: {
   universidades: UniversidadAdmin[]
   planes: PlanAdmin[]
-  /** Abre la pantalla de crear plan, apuntando a esa universidad. */
   onCrearPlan: (uni: string) => void
-  /** Para que la lista de planes refresque los cupos sin recargar todo. */
-  onCambioLimite: () => void
+  /** Cambió una universidad (cupo o alta): que la administración la vuelva a leer. */
+  onCambio: () => void
   onCerrar: () => void
 }) {
-  /** Universidad cuyos permisos se están viendo, o `null` = la lista. */
-  const [permisos, setPermisos] = useState<string | null>(null)
-  /** Cuántos admins tiene cada universidad, para no entrar a mirar de a una. */
-  const [cuantos, setCuantos] = useState<Record<string, number>>({})
-
-  // Se cuentan los habilitados de todas de una sola vez. Es una RPC por universidad, pero
-  // solo la corre el superadmin y son unidades, no miles.
-  useEffect(() => {
-    let vivo = true
-    void Promise.all(
-      universidades.map(async (u) => [u.id, (await repo.cargarAdmins(u.id)).length] as const),
-    )
-      .then((pares) => vivo && setCuantos(Object.fromEntries(pares)))
-      .catch(() => {
-        /* si falla, la fila no muestra el conteo: no vale romper la pantalla por eso */
-      })
-    return () => {
-      vivo = false
-    }
-  }, [universidades, permisos])
-
-  if (permisos !== null) {
-    const uni =
-      universidades.find((u) => u.id === permisos) ?? new UniversidadAdminVacia(permisos)
-    return (
-      <Habilitados
-        uni={uni}
-        onCerrar={() => setPermisos(null)}
-        onCambioLimite={onCambioLimite}
-      />
-    )
-  }
+  /** Cuántos admins tiene cada una, para el resumen de arriba. */
+  const [admins, setAdmins] = useState<Record<string, number>>({})
+  const usados = (uni: string) => planes.filter((p) => p.universidad_id === uni).length
+  const totalAdmins = Object.values(admins).reduce((a, n) => a + n, 0)
+  const totalCupo = universidades.reduce((a, u) => a + u.limite_planes, 0)
 
   return (
-    <div className="adm-card ps">
-      <div className="hb-head">
-        <h2>Permisos y cupos</h2>
+    <div className="pc">
+      <div className="pc-head">
         <button className="lnk" onClick={onCerrar}>
           ← Volver a los planes
         </button>
+        <h2>Permisos y cupos</h2>
+        <div className="pc-resumen">
+          <span>
+            <b>{universidades.length}</b> {universidades.length === 1 ? 'institución' : 'instituciones'}
+          </span>
+          <span>
+            <b>{totalAdmins}</b> {totalAdmins === 1 ? 'admin' : 'admins'}
+          </span>
+          <span>
+            <b>
+              {planes.length}/{totalCupo}
+            </b>{' '}
+            planes del cupo
+          </span>
+        </div>
       </div>
 
-      <div className="ps-unis">
-        <div className="cp-lbl">Universidades</div>
-        {universidades.length === 0 ? (
-          <p className="adm-meta">Todavía no hay ninguna.</p>
-        ) : (
-          <ul className="ps-lista">
-            {universidades.map((u) => {
-              const suyos = planes.filter((p) => p.universidad_id === u.id).length
-              const admins = cuantos[u.id]
-              return (
-                <li className="ps-uni" key={u.id}>
-                  <div className="ps-uni-id">
-                    <span className="adm-carrera">{u.nombre}</span>
-                    <code className="adm-id">{u.id}</code>
-                  </div>
-                  <span className="adm-meta ps-cupo">
-                    {suyos} de {u.limite_planes} planes
-                  </span>
-                  <span className="adm-meta ps-admins">
-                    {admins === undefined
-                      ? ''
-                      : admins === 0
-                        ? 'sin admins'
-                        : `${admins} admin${admins === 1 ? '' : 's'}`}
-                  </span>
-                  <button
-                    className="adm-permisos"
-                    onClick={() => setPermisos(u.id)}
-                    title={`Quién entra a ${u.nombre} y con cuánto cupo`}
-                  >
-                    Permisos y cupo
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
+      <AltaInstitucion existentes={universidades.map((u) => u.id)} onCreada={onCambio} />
 
-      {/* Estaba al pie de la lista de planes, donde solo lo veía el superadmin y le comía
-          espacio a todos los demás. Acá es una de las dos cosas que esta pantalla hace. */}
-      <div className="ps-acciones">
-        <button className="btn" onClick={() => onCrearPlan(universidades[0]?.id ?? '')}>
-          + Plan en otra universidad
-        </button>
-      </div>
+      {universidades.map((u) => (
+        <Institucion
+          key={u.id}
+          uni={u}
+          usados={usados(u.id)}
+          onAdmins={(n) => setAdmins((a) => (a[u.id] === n ? a : { ...a, [u.id]: n }))}
+          onCambio={onCambio}
+          onCrearPlan={() => onCrearPlan(u.id)}
+        />
+      ))}
     </div>
   )
 }
 
-/** Una universidad que la lista todavía no trajo: mejor mostrar el id que romper. */
-class UniversidadAdminVacia {
-  readonly id: string
-  readonly nombre: string
-  readonly limite_planes = 0
+function AltaInstitucion({ existentes, onCreada }: { existentes: string[]; onCreada: () => void }) {
+  const [abierta, setAbierta] = useState(false)
+  const [nombre, setNombre] = useState('')
+  const [sigla, setSigla] = useState('')
+  const [creando, setCreando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  constructor(id: string) {
-    this.id = id
-    this.nombre = id
+  const nueva = new UniversidadNueva(nombre, CUPO_INICIAL, PlanNuevo.slug(sigla) || undefined)
+  const problemas = nueva.problemas(existentes)
+  const lista = nombre.trim() !== '' && sigla.trim() !== '' && problemas.length === 0
+
+  const cerrar = () => {
+    setAbierta(false)
+    setNombre('')
+    setSigla('')
+    setError(null)
   }
+
+  const crear = async (): Promise<void> => {
+    setCreando(true)
+    setError(null)
+    try {
+      await repo.crearUniversidad({ id: nueva.id, nombre: nombre.trim(), limite_planes: CUPO_INICIAL })
+      cerrar()
+      onCreada()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setCreando(false)
+    }
+  }
+
+  if (!abierta) {
+    return (
+      <button className="pc-alta-btn" type="button" onClick={() => setAbierta(true)}>
+        + Dar de alta una institución
+      </button>
+    )
+  }
+  return (
+    <form
+      className="pc-card pc-alta"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (lista && !creando) void crear()
+      }}
+    >
+      <span className="pc-sigla" aria-hidden="true">
+        {sigla.trim().toUpperCase() || '?'}
+      </span>
+      <label className="cp-campo pc-alta-nom">
+        <span className="cp-lbl">Nombre</span>
+        <input className="cp-in" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Universidad Tecnológica Nacional" autoFocus />
+      </label>
+      <label className="cp-campo pc-alta-sigla">
+        <span className="cp-lbl">Sigla</span>
+        <input className="cp-in" value={sigla} onChange={(e) => setSigla(e.target.value.toUpperCase().slice(0, 8))} placeholder="UTN" />
+      </label>
+      <div className="pc-alta-acc">
+        <button className="lnk" type="button" onClick={cerrar}>
+          Cancelar
+        </button>
+        <button className="btn" type="submit" disabled={!lista || creando}>
+          {creando ? 'Creando…' : `Crear con cupo de ${CUPO_INICIAL}`}
+        </button>
+      </div>
+      {sigla.trim() && problemas.length > 0 && <p className="pc-error">{problemas[0]}</p>}
+      {error && <p className="pc-error">{error}</p>}
+    </form>
+  )
+}
+
+function Institucion({
+  uni,
+  usados,
+  onAdmins,
+  onCambio,
+  onCrearPlan,
+}: {
+  uni: UniversidadAdmin
+  usados: number
+  onAdmins: (n: number) => void
+  onCambio: () => void
+  onCrearPlan: () => void
+}) {
+  const [admins, setAdmins] = useState<AdminHabilitado[] | null>(null)
+  const [email, setEmail] = useState('')
+  const [guardando, setGuardando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  /** El cupo se muestra al instante y se guarda atrás; si falla, vuelve. */
+  const [cupo, setCupo] = useState(uni.limite_planes)
+  const { pedir, dialogo } = useConfirmar()
+
+  useEffect(() => setCupo(uni.limite_planes), [uni.limite_planes])
+
+  const recargar = (): void => {
+    repo
+      .cargarAdmins(uni.id)
+      .then((a) => {
+        setAdmins(a)
+        onAdmins(a.length)
+      })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+  }
+  useEffect(recargar, [uni.id])
+
+  const fallo = (e: unknown) => setError(e instanceof Error ? e.message : String(e))
+
+  const habilitar = async (): Promise<void> => {
+    setGuardando(true)
+    setError(null)
+    try {
+      await repo.habilitarAdmin({ email, uni: uni.id })
+      setEmail('')
+      recargar()
+    } catch (e) {
+      fallo(e)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  const quitar = (a: AdminHabilitado): void =>
+    pedir({
+      titulo: '¿Sacarle los permisos?',
+      texto: `${a.email} deja de poder editar los planes de ${uni.nombre}.`,
+      confirmar: 'Sacar los permisos',
+      peligro: true,
+      onSi: () => {
+        setError(null)
+        void repo.revocarAdmin(a.email, uni.id).then(recargar).catch(fallo)
+      },
+    })
+
+  const minimo = Math.max(1, usados)
+  const cambiarCupo = (n: number): void => {
+    if (n < minimo || n === cupo) return
+    const antes = cupo
+    setCupo(n)
+    setError(null)
+    repo
+      .guardarLimite(uni.id, n)
+      .then(onCambio)
+      .catch((e: unknown) => {
+        setCupo(antes)
+        fallo(e)
+      })
+  }
+
+  const libres = cupo - usados
+  const sigla = uni.id.toUpperCase().slice(0, 6)
+
+  return (
+    <section className="pc-card pc-uni" aria-label={uni.nombre}>
+      {dialogo}
+      <div className="pc-uni-izq">
+        <div className="pc-uni-head">
+          <span className="pc-sigla" aria-hidden="true">
+            {sigla}
+          </span>
+          <div className="pc-uni-tx">
+            <h3>{uni.nombre}</h3>
+            <span className="pc-meta">
+              {admins === null ? '…' : admins.length === 0 ? 'sin admins' : admins.length === 1 ? '1 admin' : `${admins.length} admins`}
+            </span>
+          </div>
+        </div>
+
+        {admins && admins.length > 0 && (
+          <ul className="pc-admins">
+            {admins.map((a) => (
+              <li key={a.user_id}>
+                <span className="pc-cara" aria-hidden="true">
+                  {a.email[0]?.toUpperCase()}
+                </span>
+                <span className="pc-admin-tx">
+                  <b>{a.email}</b>
+                  <small>{a.resumen}</small>
+                </span>
+                <button className="lnk pc-quitar" type="button" onClick={() => quitar(a)}>
+                  Quitar
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <form
+          className="pc-agregar"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (email.includes('@') && !guardando) void habilitar()
+          }}
+        >
+          <input
+            className="cp-in"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="mail con el que entra a Google"
+            aria-label={`Agregar admin a ${uni.nombre}`}
+          />
+          <button className="btn ghost" type="submit" disabled={!email.includes('@') || guardando}>
+            {guardando ? 'Agregando…' : '+ Agregar admin'}
+          </button>
+        </form>
+        {error && <p className="pc-error">{error}</p>}
+      </div>
+
+      <div className="pc-cupo">
+        <span className="cp-lbl">cupo de planes</span>
+        <div className="pc-cupo-num">
+          <b>{usados}</b> de {cupo}
+        </div>
+        <div className="pc-slots" aria-hidden="true">
+          {Array.from({ length: cupo }, (_, i) => (
+            <i key={i} className={i < usados ? 'lleno' : undefined} />
+          ))}
+        </div>
+        <div className="pc-stepper">
+          <button type="button" aria-label="Bajar el cupo" disabled={cupo <= minimo} onClick={() => cambiarCupo(cupo - 1)}>
+            −
+          </button>
+          <button type="button" aria-label="Subir el cupo" onClick={() => cambiarCupo(cupo + 1)}>
+            +
+          </button>
+        </div>
+        <button className="lnk pc-plan" type="button" disabled={libres <= 0} onClick={onCrearPlan}>
+          {libres <= 0 ? 'Sin lugar' : '+ Cargar un plan'}
+        </button>
+      </div>
+    </section>
+  )
 }

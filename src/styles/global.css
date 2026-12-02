@@ -3297,9 +3297,9 @@ mark {
 }
 
 /* ⚠️ TODAS las reglas de la hoja van scopeadas bajo `#print-summary`, y no es prolijidad:
-   `ps-` está usado por DOS cosas distintas en este archivo — acá es "print summary" y en
-   el panel del superadmin es "panel super". `.ps-lista` existía en los dos lados, y como
-   la del panel viene después en el archivo, ganaba: las tarjetas de la hoja renderizaban
+   `ps-` llegó a usarse para DOS cosas distintas en este archivo ("print summary" y el viejo
+   "panel super"). `.ps-lista` existía en los dos lados, y como la del panel venía después,
+   ganaba: las tarjetas de la hoja renderizaban
    con `padding: 0` y el texto quedaba pegado al borde. No lo agarró ningún test (un
    selector que no matchea no falla) ni mirar la composición: lo agarró Luz, y después
    MEDIR el padding computado. Con el id adelante, nada de la app puede volver a pisarla. */
@@ -6283,52 +6283,6 @@ mark {
   border-color: var(--line);
   cursor: not-allowed;
 }
-/* ── Panel del superadmin ─────────────────────────────────────────────────
-   Permisos y cupos vivían colgados de la lista de planes: un botón en el encabezado de
-   cada universidad y un enlace al pie, los dos invisibles para un admin de universidad.
-   O sea, espacio muerto en el 90% de las sesiones. Acá son la pantalla entera. */
-.ps-unis {
-  margin-top: 18px;
-}
-.ps-lista {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-}
-.ps-uni {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding: 11px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--card);
-  margin-bottom: 6px;
-}
-.ps-uni-id {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1 1 200px;
-  min-width: 0;
-}
-/* Los dos números que se miran de un vistazo: cuánto se usó del cupo y cuánta gente
-   entra. Ancho fijo para que formen columna y no bailen fila a fila. */
-.ps-cupo {
-  flex: none;
-  min-width: 108px;
-}
-.ps-admins {
-  flex: none;
-  min-width: 74px;
-}
-.ps-acciones {
-  margin-top: 22px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
 .cp-campos {
   display: flex;
   flex-direction: column;
@@ -6821,6 +6775,307 @@ mark {
   }
 }
 
+/* ── Permisos y cupos (solo superadmin) ──────────────────────────────────
+   Una tarjeta por institución: a la izquierda quién la administra, a la derecha el
+   cupo, que es lo que se negocia con la facultad y lo que más se mira. */
+.pc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin-bottom: 4px;
+}
+.pc-head .lnk {
+  flex-basis: 100%;
+  height: auto;
+  padding: 0;
+  text-align: left;
+}
+.pc-head h2 {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-weight: 800;
+  font-size: 24px;
+  margin: 0;
+}
+.pc-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--soft);
+}
+.pc-resumen b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pc-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+}
+.pc-sigla {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 8px;
+  border-radius: var(--r-md);
+  background: var(--tinta-bg);
+  color: var(--tinta);
+  font: 800 13px var(--mono);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+/* Alta: un botón punteado que no compite con las tarjetas hasta que lo usás. */
+.pc-alta-btn {
+  font: 600 14px var(--sans);
+  color: var(--soft);
+  background: none;
+  border: 1.5px dashed var(--line-fuerte);
+  border-radius: var(--r-lg);
+  padding: 14px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.pc-alta-btn:hover {
+  color: var(--tinta);
+  border-color: var(--tinta);
+}
+.pc-alta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 120px;
+  align-items: end;
+  gap: 12px 14px;
+}
+.pc-alta-acc {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+.pc-alta .pc-error {
+  grid-column: 1 / -1;
+}
+
+.pc-uni {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 20px;
+}
+.pc-uni-izq {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.pc-uni-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pc-uni-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pc-uni-tx h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.pc-meta {
+  font-size: 12.5px;
+  color: var(--soft);
+}
+.pc-admins {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.pc-admins li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pc-cara {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sunk);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.pc-admin-tx {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.pc-admin-tx b {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pc-admin-tx small {
+  font-size: 12px;
+  color: var(--soft);
+}
+/* Quitar es destructivo pero secundario: no pesa más que el mail. */
+.pc-quitar {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.pc-quitar:hover {
+  color: var(--aviso-tx);
+}
+.pc-agregar {
+  display: flex;
+  gap: 8px;
+}
+.pc-agregar .cp-in {
+  flex: 1;
+  min-width: 0;
+}
+.pc-agregar .btn {
+  white-space: nowrap;
+}
+.pc-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--aviso-tx);
+}
+
+.pc-cupo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.pc-cupo-num {
+  font-size: 13px;
+  color: var(--soft);
+}
+.pc-cupo-num b {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-weight: 800;
+  font-size: 30px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-right: 2px;
+}
+.pc-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pc-slots i {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-xs);
+  border: 1.5px dashed var(--line-fuerte);
+}
+.pc-slots i.lleno {
+  background: var(--tinta);
+  border: 1.5px solid var(--tinta);
+}
+.pc-stepper {
+  display: inline-flex;
+  border: 1px solid var(--line-fuerte);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.pc-stepper button {
+  width: 36px;
+  height: 30px;
+  font: 600 16px var(--sans);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.pc-stepper button + button {
+  border-left: 1px solid var(--line-fuerte);
+}
+.pc-stepper button:hover:not(:disabled) {
+  background: var(--pprev-bg);
+}
+.pc-stepper button:disabled {
+  color: var(--line-fuerte);
+  cursor: not-allowed;
+}
+.pc-plan {
+  margin-top: auto;
+  height: auto;
+  padding: 0;
+  font-size: 13px;
+  text-align: left;
+}
+.pc-plan:disabled {
+  color: var(--soft);
+  text-decoration: none;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .pc-card {
+    padding: 16px;
+  }
+  .pc-resumen {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .pc-uni {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .pc-cupo {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .pc-cupo .cp-lbl,
+  .pc-slots,
+  .pc-plan {
+    grid-column: 1 / -1;
+  }
+  .pc-stepper {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .pc-alta {
+    grid-template-columns: minmax(0, 1fr) 96px;
+  }
+  .pc-alta > .pc-sigla {
+    display: none;
+  }
+  .pc-agregar {
+    flex-direction: column;
+  }
+}
+
 /* ── Panel de cambios: agrupado, y con el antes/después enfrentado ───────── */
 /* El panel DICE qué cambió; la grilla de Estructura MUESTRA dónde (.ed-fila.cam-*).
    Leer "movida de 2° a 3°" sin poder ver la fila era lo abstracto de la versión
@@ -7033,131 +7288,6 @@ mark {
 .ed-deshacer:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-/* ── Permisos de una universidad (solo superadmin) ───────────────────────── */
-.adm-permisos {
-  font-family: var(--sans);
-  font-size: 13px;
-  color: var(--soft);
-  background: none;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 5px 12px;
-  cursor: pointer;
-}
-.adm-permisos:hover {
-  color: var(--ink);
-  border-color: var(--line-fuerte);
-}
-
-.hb {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  max-width: 620px;
-}
-.hb-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-/* Sin esto el bloque de título toma su ancho natural (la bajada es larga) y empuja el
-   "volver" a un renglón propio, donde parece parte del contenido y no la salida. */
-.hb-head > div:first-child {
-  flex: 1 1 320px;
-  min-width: 0;
-}
-.hb-head > .lnk {
-  flex: none;
-}
-.hb-head h2 {
-  font-family: var(--display);
-  font-stretch: var(--display-ancho);
-  font-weight: 800;
-  font-size: 22px;
-  margin: 0 0 4px;
-}
-.hb-limite,
-.hb-lista,
-.hb-alta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.hb-limite-in {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  max-width: 260px;
-}
-.hb-admins {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-/* La fila envuelve: en pantallas angostas, el chip de permisos (que es `nowrap`)
-   apretaba el mail hasta recortarlo — y ahí no se puede leer a quién le vas a sacar
-   el acceso, que es justo lo que hay que confirmar antes de tocar "quitar". */
-.hb-admin {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 9px 12px;
-}
-.hb-mail {
-  flex: 1 1 180px;
-  min-width: 0;
-  font-size: 14px;
-  word-break: break-all;
-}
-.hb-permisos {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--soft);
-  white-space: nowrap;
-}
-/* Destructivo pero secundario: no puede pesar más que el mail al que se lo vas a
-   sacar. Se despierta al pasar por encima. */
-.hb-quitar {
-  flex: none;
-  font-weight: 400;
-  color: var(--soft);
-  text-decoration: none;
-}
-.hb-quitar:hover {
-  color: var(--aviso-tx);
-  text-decoration: underline;
-}
-.hb-alta-fila {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.hb-alta-fila .cp-in {
-  flex: 1;
-  min-width: 0;
-}
-.hb-checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  font-size: 13.5px;
-}
-.hb-checks label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
 }
 
 /* ── Confirmaciones propias (reemplazan confirm/alert del navegador) ─────── */

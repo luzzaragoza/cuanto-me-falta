@@ -188,7 +188,7 @@ export function AdminApp() {
               setCreando(uni)
             }}
             onCerrar={() => setPanelSuper(false)}
-            onCambioLimite={() => setIntento((n) => n + 1)}
+            onCambio={() => setIntento((n) => n + 1)}
           />
         )}
 
