@@ -4562,6 +4562,341 @@ mark {
   }
 }
 
+/* ===== Cursar en grupo (drawer) =====
+   Mismo drawer que Notas. Lo único que se resalta en amarillo es lo que podés
+   cursar VOS con alguien más: es la respuesta a la pregunta del panel, igual que
+   "disponible" en el plan (decisión 1 de la paleta). Lo demás va en tinta. */
+.nav-tile.nt-ancho {
+  grid-column: 1 / -1;
+}
+.gr-volver {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  margin-top: -2px;
+}
+.gr-volver:hover {
+  background: var(--sunk);
+}
+.gr .drawer-head h2 {
+  overflow-wrap: anywhere;
+}
+.gr-vacio {
+  border: 1px dashed var(--line-fuerte);
+  border-radius: var(--r-md);
+  padding: 16px;
+  margin: 4px 0 16px;
+  background: var(--card);
+}
+.gr-vacio p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.gr-vacio p:last-child {
+  margin-bottom: 0;
+}
+.gr-cargando {
+  font-size: 14px;
+  color: var(--soft);
+}
+.gr-error {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--fi-bg);
+  color: var(--fi-tx);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.gr-lista {
+  list-style: none;
+  margin: 4px 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gr-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-family: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.gr-card:hover {
+  border-color: var(--line-fuerte);
+  background: var(--card-hover);
+}
+.gr-card-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gr-card-tx b {
+  font-size: 15px;
+}
+.gr-card-tx small {
+  font-size: 12.5px;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gr-card-n {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  color: var(--ink);
+  background: var(--resalta);
+  border-radius: var(--r-sm);
+  padding: 5px 8px;
+  line-height: 1.1;
+}
+.gr-card-n b {
+  font-size: 18px;
+}
+.gr-card-n.cero {
+  background: var(--sunk);
+  color: var(--soft);
+}
+.gr-acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gr-acciones .btn {
+  flex: 1 1 160px;
+}
+.gr-form {
+  display: flex;
+  flex-direction: column;
+}
+.gr-form .flabel {
+  margin-top: 14px;
+}
+.gr-form .flabel:first-child {
+  margin-top: 4px;
+}
+.gr-input {
+  width: 100%;
+  height: 46px;
+  font-family: var(--sans);
+  font-size: 15px;
+  padding: 0 14px;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-md);
+  background: var(--card);
+  color: var(--ink);
+}
+.gr-input:focus {
+  outline: 2px solid var(--tinta);
+  outline-offset: 1px;
+  border-color: var(--tinta);
+}
+.gr-input.gr-codigo {
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gr-aviso {
+  margin: 16px 0 4px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--tinta-bg);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.gr-aviso a {
+  color: var(--tinta-tx);
+  text-underline-offset: 2px;
+}
+.gr-submit {
+  margin-top: 14px;
+  height: 46px;
+}
+.gr-invita {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  margin: 4px 0 18px;
+}
+.gr-invita-tx {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gr-invita-tx small {
+  font-size: 12px;
+  color: var(--soft);
+}
+.gr-invita-tx code {
+  font-family: var(--mono);
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.gr-invita-btns {
+  display: flex;
+  gap: 6px;
+}
+.gr-invita-btns .btn {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.gr-sec {
+  margin: 0 0 18px;
+}
+.gr-sec h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin: 0 0 8px;
+}
+.gr-sec-n {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--sunk);
+  border-radius: var(--r-xs);
+  padding: 1px 6px;
+}
+.gr-mats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  overflow: hidden;
+}
+.gr-mat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+.gr-mat:first-child {
+  border-top: 0;
+}
+.gr-mat.conmigo {
+  background: var(--resalta-suave);
+}
+.gr-mat-tx {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-content: space-between;
+}
+.gr-mat-nom {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.gr-mat-cod {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--soft);
+}
+.gr-quienes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.gr-chip {
+  font-size: 12px;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: var(--r-xs);
+  background: var(--tinta-bg-2);
+  color: var(--tinta-tx);
+}
+.gr-chip.yo {
+  background: var(--resalta);
+  color: var(--ink);
+  font-weight: 700;
+}
+.gr-personas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gr-personas li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Iniciales en círculo: lo único redondo es lo que es una persona (decisión 2). */
+.gr-ini {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tinta);
+  color: var(--sobre-color);
+  font-weight: 700;
+  font-size: 14px;
+}
+.gr-persona-tx {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.gr-persona-tx b {
+  font-size: 14px;
+}
+.gr-persona-tx small {
+  font-size: 12px;
+  color: var(--soft);
+  line-height: 1.4;
+}
+.gr-salir {
+  margin: 4px 0 0 -14px;
+  color: var(--fi-tx);
+}
+
 /* ----- cuenta (login/logout con Google) ----- */
 .m-sep {
   height: 1px;

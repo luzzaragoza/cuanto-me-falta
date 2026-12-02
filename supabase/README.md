@@ -17,6 +17,8 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 7 | `006-correcciones-de-esquema.sql` | Las 5 correcciones de la auditoría del 11-ago: el límite de planes pasa a `universidad`, se va `plan.version`, entra el índice de `correlativa (plan_id, requiere)`, sale el índice redundante de `plan_version`, y `auditar()` deja de duplicar filas | una vez · **se puede correr cuando quieras** |
 | 8 | `007-sacar-limite-de-admin-uni.sql` | Borra `admin_uni.limite_planes` (el paso "contraer") | una vez · **DESPUÉS de deployar el código nuevo** |
 | 9 | `008-habilitar-admins.sql` | `admins_de()`, `habilitar_admin()` y `revocar_admin()`: el superadmin da y saca permisos desde `#admin`, sin tocar el SQL Editor | una vez |
+| 10 | `012-grupos.sql` | `grupo` y `grupo_miembro` (la lista de disponibles que cada una comparte), RLS para que solo las del grupo se vean, y `crear_grupo()`, `unirse_grupo()`, `salir_grupo()`. **No toca `progreso`** | una vez · **se puede correr cuando quieras** (antes o después del deploy) |
+| 11 | `013-verificar-grupos.sql` | **Prueba** las 18 reglas de los grupos simulando tres cuentas. Termina en `ROLLBACK` | después de 012 |
 
 ### Por qué la 006 y la 007 están separadas
 
@@ -72,6 +74,8 @@ Lo genera desde `src/data/planes/*.ts` y **se niega a emitir un plan que no pase
 | Mudar un plan a otra universidad | — | **✕** | ✓ |
 | Repartir roles y límites | — | — | ✓ |
 | **Ver el avance de un alumno** | **✕** | **✕** | **✕** |
+| Ver la lista de disponibles de alguien de **tu** grupo (012) | ✓ | ✓ | ✓ |
+| Ver la de alguien que **no** está en tu grupo | **✕** | **✕** | **✕** |
 
 Los permisos se guardan en la base, **no en el token**: revocar es un `UPDATE` con efecto
 inmediato (un claim en el JWT quedaría cacheado hasta que se refresque la sesión).

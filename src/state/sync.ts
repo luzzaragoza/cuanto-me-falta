@@ -311,6 +311,11 @@ export class Sync {
     iniciarSync()
   }
 
+  /** El estado actual, fuera de React (los grupos no suben nada mientras se decide algo). */
+  static estado(): SyncEstado {
+    return estado
+  }
+
   /** El conflicto pendiente de resolver, o `null`. */
   static conflicto(): Conflicto | null {
     return conflictoActual()

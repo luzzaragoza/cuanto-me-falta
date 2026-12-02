@@ -6,6 +6,8 @@ interface Props {
   db: DB
   onOpenTree: () => void
   onOpenNotas: () => void
+  /** Sin backend (dev/CI) no hay grupos: la tarjeta no aparece. */
+  onOpenGrupos?: () => void
 }
 
 const TreeIcon = () => (
@@ -24,6 +26,15 @@ const NotesIcon = () => (
   </svg>
 )
 
+const GrupoIcon = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="9" cy="8" r="3.2" />
+    <path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6" />
+    <circle cx="17" cy="9" r="2.6" />
+    <path d="M16.4 14.5c2.7.2 4.6 2.3 4.6 5" />
+  </svg>
+)
+
 const Flecha = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M5 12h14M13 6l6 6-6 6" />
@@ -35,7 +46,7 @@ const NOTAS = [4, 5, 6, 7, 8, 9, 10]
 
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios)
 
-export function Dashboard({ db, onOpenTree, onOpenNotas }: Props) {
+export function Dashboard({ db, onOpenTree, onOpenNotas, onOpenGrupos }: Props) {
   const av = avanceDe(db)
   const a = av.conteos
   const mats = plan.materias()
@@ -190,6 +201,21 @@ export function Dashboard({ db, onOpenTree, onOpenNotas }: Props) {
             <Flecha />
           </span>
         </button>
+
+        {onOpenGrupos && (
+          <button className="nav-tile nt-ancho" type="button" onClick={onOpenGrupos}>
+            <span className="nt-ico">
+              <GrupoIcon />
+            </span>
+            <span className="nt-tx">
+              <span className="nt-t">Cursar en grupo</span>
+              <span className="nt-d">Mirá qué materias pueden cursar en común con tu grupo</span>
+            </span>
+            <span className="nt-fl" aria-hidden="true">
+              <Flecha />
+            </span>
+          </button>
+        )}
       </div>
     </section>
   )
