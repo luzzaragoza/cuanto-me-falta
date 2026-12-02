@@ -135,11 +135,50 @@ export class Miembro {
   }
 }
 
+/** Dónde cae una materia en la grilla: año y cuatrimestre (1-based, como los muestra la UI). */
+export interface Ubicacion {
+  anio: number
+  cuatri: number
+}
+
+/**
+ * Busca año y cuatrimestre de una materia en los planes que la app ya tiene cargados.
+ * No viaja por el grupo: lo pone cada una desde SU lado, así que si la misma materia
+ * cae en años distintos según la carrera (Arquitectura de Computadores es 1° año 2° c.
+ * en Ingeniería y 1° año 1° c. en Gestión), ves dónde cae en TU plan. Si no está en
+ * tu plan, la del primero de la misma universidad que la tenga.
+ */
+export function ubicador(
+  planes: readonly PlanDef[],
+  activo: string,
+): (u: string, cod: string) => Ubicacion | undefined {
+  const orden = [...planes].sort((a, b) => Number(b.id === activo) - Number(a.id === activo))
+  const cache = new Map<string, Ubicacion | undefined>()
+  return (u, cod) => {
+    const k = `${u}:${cod}`
+    if (!cache.has(k)) {
+      const m = orden
+        .filter((p) => p.universidad === u)
+        .map((p) => p.materias.find((x) => x.cod === cod))
+        .find((x) => x !== undefined)
+      cache.set(k, m ? { anio: m.anio, cuatri: m.cuatri } : undefined)
+    }
+    return cache.get(k)
+  }
+}
+
+/** "1° año · 2° cuatri" */
+export function textoUbicacion(x: Ubicacion): string {
+  return `${x.anio}° año · ${x.cuatri}° cuatri`
+}
+
 /** Una materia que pueden cursar al menos dos personas del grupo. */
 export interface FilaComun {
   clave: string
   cod: string
   nombre: string
+  /** año y cuatrimestre en tu plan (o en otro de la misma universidad); `undefined` si no figura */
+  ubicacion?: Ubicacion
   /** quiénes la tienen disponible, con vos primero si estás */
   quienes: Miembro[]
   /** ¿estás vos? */
@@ -149,14 +188,26 @@ export interface FilaComun {
 /**
  * El cruce: cada materia que tienen disponible DOS o más personas, con quiénes son.
  * Orden: las que pueden más personas primero; a igual cantidad, las que te incluyen;
- * después alfabético. Una materia que puede una sola no es "en común" y no aparece.
+ * después por año y cuatrimestre (como se lee el plan), y al final alfabético. Una
+ * materia que puede una sola no es "en común" y no aparece.
  */
-export function enComun(miembros: readonly Miembro[], yo: string | null): FilaComun[] {
+export function enComun(
+  miembros: readonly Miembro[],
+  yo: string | null,
+  ubicar?: (u: string, cod: string) => Ubicacion | undefined,
+): FilaComun[] {
   const filas = new Map<string, FilaComun>()
   for (const m of miembros) {
     for (const d of m.disponibles) {
       const k = clave(d)
-      const fila = filas.get(k) ?? { clave: k, cod: d.c, nombre: d.n, quienes: [], conmigo: false }
+      const fila = filas.get(k) ?? {
+        clave: k,
+        cod: d.c,
+        nombre: d.n,
+        ubicacion: ubicar?.(d.u, d.c),
+        quienes: [],
+        conmigo: false,
+      }
       if (fila.quienes.some((q) => q.userId === m.userId)) continue
       if (m.userId === yo) {
         fila.quienes.unshift(m)
@@ -173,8 +224,14 @@ export function enComun(miembros: readonly Miembro[], yo: string | null): FilaCo
       (a, b) =>
         b.quienes.length - a.quienes.length ||
         Number(b.conmigo) - Number(a.conmigo) ||
+        posicion(a.ubicacion) - posicion(b.ubicacion) ||
         a.nombre.localeCompare(b.nombre, 'es'),
     )
+}
+
+/** Para ordenar: lo que no se sabe dónde cae va al final. */
+function posicion(x: Ubicacion | undefined): number {
+  return x ? x.anio * 10 + x.cuatri : Number.MAX_SAFE_INTEGER
 }
 
 // ── El código de invitación ─────────────────────────────────────────────────
