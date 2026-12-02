@@ -2,7 +2,7 @@
 
 ## 4.1 Visión general
 
-**¿Cuánto me falta?** es una SPA **local-first**: toda la lógica corre en el navegador y el avance del estudiante vive en su dispositivo. Hay backend (Supabase) para dos cosas y ninguna más: **sincronizar** el avance entre los dispositivos de una misma persona, si ella lo elige, y **servir los planes de estudio** que carga la administración. La app abre y funciona completa sin red, sin cuenta y sin backend configurado. La arquitectura se organiza alrededor de cuatro principios:
+**¿Cuánto me falta?** es una SPA **local-first**: toda la lógica corre en el navegador y el avance del estudiante vive en su dispositivo. Hay backend (Supabase) para tres cosas y ninguna más: **sincronizar** el avance entre los dispositivos de una misma persona, si ella lo elige; **servir los planes de estudio** que carga la administración; y **cruzar listas de materias disponibles** entre quienes arman un grupo (ADR-18). La app abre y funciona completa sin red, sin cuenta y sin backend configurado. La arquitectura se organiza alrededor de cuatro principios:
 
 1. **Dominio orientado a objetos y puro.** Las reglas del negocio —el grafo del plan, el avance del estudiante, las métricas, la validación, los permisos— viven en **clases** de TypeScript **sin ninguna dependencia de React ni del navegador**. Se testean aisladas y podrían reutilizarse tal cual en un servidor (ver ADR-13).
 2. **Datos académicos normalizados.** Universidad, plan, materia, correlativa y título son tablas en el backend y clases en el cliente, con el mismo modelo de un lado y del otro (ADR-11).
@@ -16,8 +16,7 @@
 | **React 19** | Interfaz | Modelo de componentes y `useSyncExternalStore` nativo para suscribirse a un store propio sin librerías de estado. |
 | **TypeScript** (estricto) | Lenguaje | Los datos académicos y las reglas de correlatividad son estructuras ricas; el tipado atrapa errores de carga de datos en compilación. |
 | **Vite** | Build y dev server | Arranque instantáneo en desarrollo y bundle de producción liviano para una SPA estática. |
-| **@xyflow/react** (React Flow) | Árbol de correlativas | Motor de grafos interactivo (nodos, aristas, pan/zoom); el posicionamiento por año/nivel es un layout propio. |
-| **elkjs** | Layout del modo rama | Motor de grafos por capas: acomoda y rutea la cadena de una materia con separación de aristas garantizada por construcción (ADR-10). Pesa, así que viaja en un *chunk* diferido. |
+| **SVG + CSS propios** | Árbol de correlativas | El plano es una cuenta (`arbolPlano.ts`): la posición de cada materia sale de su cuatrimestre, sin motor de layout ni librería de grafos. El zoom es un `transform` con scroll (ADR-20). |
 | **Supabase** (Postgres + Auth) | Cuentas, sincronización y datos académicos | Postgres gestionado con Row Level Security: los permisos se resuelven **en la base** (ADR-09, ADR-11) y no hay servidor propio que mantener. |
 | **Vitest** | Tests unitarios y de integridad | Corre nativo sobre Vite, mismos paths y TypeScript sin configuración extra. |
 | **Playwright** | Tests end-to-end | Simula al usuario real en Chromium dentro del pipeline. |
@@ -31,7 +30,7 @@
 flowchart TB
     subgraph UI["Interfaz — src/components (React)"]
         APP["App"]
-        VIS["Dashboard · PlanView · TreeView · NotasPanel · StatePopover · CorrPanel · ..."]
+        VIS["Dashboard · PlanView · TreeView · NotasPanel · GruposPanel · StatePopover · CorrPanel · ..."]
     end
     subgraph PUENTE["Estado — src/state (puente React ↔ dominio)"]
         HOOK["store.ts — useDB() via useSyncExternalStore"]
@@ -66,11 +65,11 @@ flowchart TB
 ```
 
 - **`src/components`** — vistas React. No calculan nada: leen del dominio y disparan mutaciones sobre el `Store`. Son **funciones**, no clases: en React 19 un componente de clase no puede usar hooks, y el puente entre el `Store` y React (`useSyncExternalStore`) es uno. El límite lo pone el framework.
-- **`src/state`** — el puente y el I/O: la instancia única del `Store`, el hook `useDB()`, y los repositorios contra Supabase (`RepositorioPlanes`, `Sync`, `Auth`, `RefrescoDePlanes`).
+- **`src/state`** — el puente y el I/O: la instancia única del `Store`, el hook `useDB()`, y los repositorios contra Supabase (`RepositorioPlanes`, `Sync`, `Auth`, `RefrescoDePlanes`, `Grupos`).
 - **`src/domain`** — el corazón: `Plan` (el plan como grafo, con sus índices derivados), `DB` (el avance del alumno, inmutable, dueña de sus propias transiciones), `Store` (persiste y notifica) y `Avance` (todas las métricas derivadas).
 - **`src/data`** — el modelo académico como objetos (`model.ts`), la forma del JSON que cruza la frontera (`json.ts`) y los planes curados.
-- **`src/lib`** — el resto de la lógica de negocio, también como objetos: `Borrador` y `Diff` (el editor), `Validacion` (las reglas de un plan), `SesionAdmin` y `Cupo` (permisos), `Pasos` e `Historial` (la carga de un plan), `Grafo` y `Layout` (el árbol), `RemoteData` (la sincronización), `Analytics`, `Archivo`, `Foto`, `ToastBus`.
-- **`src/admin`** — la administración de planes (`#admin`), en un **chunk aparte** que el estudiante nunca descarga: la lista, el editor, la pantalla de crear plan, los habilitados y el panel del superadmin. No tiene lógica propia: usa el mismo `Plan`, el mismo `arbolLayout` y el mismo validador que la app del alumno.
+- **`src/lib`** — el resto de la lógica de negocio, también como objetos: `Borrador` y `Diff` (el editor), `Validacion` (las reglas de un plan), `SesionAdmin` y `Cupo` (permisos), `Pasos` e `Historial` (la carga de un plan), `RemoteData` (la sincronización), `Analytics`, `Archivo`, `Foto`, `ToastBus`. Tres módulos son **funciones puras** a propósito, porque transforman datos y no tienen estado que proteger: `arbolPlano.ts` (el plano del árbol), `grupos.ts` (qué lista se comparte, el cruce de listas, el código de invitación) y `altaPlan.ts` (leer la lista de materias y de correlativas pegada del PDF).
+- **`src/admin`** — la administración de planes (`#admin`), en un **chunk aparte** que el estudiante nunca descarga: la lista, el editor, el alta de plan (`AltaPlan`) y *Permisos y cupos* (`PanelSuper`), la pantalla del superadmin. No tiene lógica propia: usa el mismo `Plan`, el mismo árbol (`TreeView`, en modo edición) y el mismo validador que la app del alumno.
 
 **El dominio como objetos.** El mismo corte, visto por clases (ADR-13). El rombo marca composición: la clase es dueña de las que contiene y las arma en su constructor.
 
@@ -160,11 +159,6 @@ classDiagram
         +bool puedeGestionarPermisos
         +cupoEn(uni, usados, limite) Cupo
     }
-    class Grafo {
-        +cadenaDe(foco)
-        +reducido() Grafo
-        +malla() Layout
-    }
     class RepositorioPlanes {
         -SupabaseClient cliente
         +cargarBorrador(planId) Borrador
@@ -192,7 +186,6 @@ classDiagram
     Store ..> Espejo : mezcla
     Borrador ..> PlanDef : aPlan() — LA BISAGRA
     Validacion ..> PlanDef : valida
-    Grafo ..> PlanDef : dibuja
     Diff ..> Borrador : compara contra la foto
     RepositorioPlanes ..> Borrador : devuelve
     RepositorioPlanes ..> SesionAdmin : devuelve
@@ -207,7 +200,7 @@ Dos piezas sostienen el resto. **La frontera** es `desde()`: todo lo que llega p
 cuanto-me-falta/
 ├── src/
 │   ├── components/        # Vistas React (Dashboard, PlanView, StatePopover, ...)
-│   │   └── Tree/          # Árbol de correlativas (nodos, aristas, layout propio)
+│   │   └── Tree/          # Árbol de correlativas (TreeView: la línea de tiempo, en SVG)
 │   ├── admin/             # Pantalla de administración (#admin), chunk aparte
 │   ├── domain/            # Dominio puro + sus tests unitarios
 │   │   ├── Plan.ts        #   Plan · Anio · Cuatri · MateriaUbicada — el grafo
@@ -220,10 +213,10 @@ cuanto-me-falta/
 │   │   ├── planes/        #   Los 4 planes UADE como literales JSON
 │   │   └── integrity.test.ts  # Los planes reales pasan el validador
 │   ├── state/             # Puente React + I/O: Store singleton, repositorios, sync
-│   ├── lib/               # Borrador · Diff · Validacion · SesionAdmin · Grafo · RemoteData …
+│   ├── lib/               # Borrador · Diff · Validacion · SesionAdmin · arbolPlano · RemoteData · grupos · altaPlan …
 │   ├── styles/global.css  # Design tokens + estilos
 │   └── types.ts           # DB · Perfil · Espejo · MateriaCustom — el avance del alumno
-├── supabase/              # Migraciones SQL, en orden (001 … 011)
+├── supabase/              # Migraciones SQL, en orden (001 … 013)
 ├── e2e/                   # Tests end-to-end (Playwright)
 ├── public/                # PWA: manifest, service worker, íconos, OG
 ├── .github/workflows/     # Pipeline CI/CD
@@ -237,7 +230,7 @@ El modelo separa dos mundos que nunca se mezclan: los **datos académicos** (cur
 
 ### Las tablas
 
-Diez tablas en tres zonas. Las académicas son de lectura pública; las de permisos deciden quién puede escribirlas; y `progreso` —el avance del alumno— **no tiene una sola FK hacia ninguna de las otras dos**, con RLS `user_id = auth.uid()`: por construcción, ningún rol —ni el superadmin— puede leer el avance de nadie (verificado en `supabase/003-verificar-permisos.sql`).
+Doce tablas en cuatro zonas. Las académicas son de lectura pública; las de permisos deciden quién puede escribirlas; `progreso` —el avance del alumno— **no tiene una sola FK hacia ninguna de las otras**, con RLS `user_id = auth.uid()`: por construcción, ningún rol —ni el superadmin— puede leer el avance de nadie (verificado en `supabase/003-verificar-permisos.sql`). Y los **grupos** (`grupo`, `grupo_miembro`) guardan aparte lo único que un estudiante comparte con otros —su lista de disponibles—, legible solo para quienes están en el mismo grupo (ADR-18, verificado en `supabase/013-verificar-grupos.sql`).
 
 ```mermaid
 %% svg:der
@@ -254,6 +247,8 @@ erDiagram
     AUTH_USERS   ||--o{ ADMIN_UNI    : "es admin en"
     AUTH_USERS   ||--o{ AUDITORIA    : registra
     AUTH_USERS   ||--o| PROGRESO     : "su avance (RLS propio)"
+    GRUPO        ||--o{ GRUPO_MIEMBRO : "reune a"
+    AUTH_USERS   ||--o{ GRUPO_MIEMBRO : "comparte su lista en"
 
     UNIVERSIDAD {
         text id PK "slug, ej. uade"
@@ -333,6 +328,22 @@ erDiagram
         timestamptz updated_at
         timestamptz visto_at
     }
+    GRUPO {
+        uuid id PK
+        text nombre
+        text codigo UK "8 caracteres, sin 0 O 1 I L"
+        uuid creado_por FK "set null"
+        timestamptz creado_at
+    }
+    GRUPO_MIEMBRO {
+        uuid grupo_id PK "FK"
+        uuid user_id PK "FK; RLS solo los del mismo grupo"
+        text nombre "como se muestra en el grupo"
+        text carreras
+        jsonb disponibles "codigo y nombre; nunca notas ni estados"
+        timestamptz actualizado_at
+        timestamptz unido_at
+    }
     AUTH_USERS {
         uuid id PK "de Supabase"
         text email
@@ -403,7 +414,7 @@ sequenceDiagram
     SEL-->>UI: [Programación I]
     alt faltan previas y la materia no es especial
         UI->>TO: aviso "Para cursar ... te falta: ..." con acción
-        TO-->>E: toast con botón "Ver árbol de correlativas"
+        TO-->>E: toast con botón "Ver en el árbol"
         E->>UI: (opcional) abre el árbol con foco en la materia
     end
 ```
@@ -437,7 +448,7 @@ sequenceDiagram
 **ADR-05 · El aviso de correlativas informa, no bloquea.**
 *Contexto:* la realidad académica tiene excepciones (equivalencias, autorizaciones) que la aplicación no puede conocer. *Decisión:* validar y avisar con detalle (qué falta y para qué), pero respetar siempre la decisión del estudiante. *Consecuencias:* la app nunca "se equivoca en contra" del usuario; el costo es tolerar estados formalmente inconsistentes, que el aviso hace visibles.
 
-**ADR-06 · React Flow (@xyflow/react) con layout propio para el árbol.** *(El ruteo artesanal fue superado por ADR-10 — se conserva como registro.)*
+**ADR-06 · React Flow (@xyflow/react) con layout propio para el árbol.** *(Superado por ADR-10 y después por ADR-20 — se conserva como registro.)*
 *Contexto:* el grafo de correlativas es la funcionalidad visual más compleja. *Decisión:* usar React Flow para nodos/aristas/interacción y resolver el posicionamiento (bandas por año, carriles) con un layout propio determinístico. *Consecuencias:* interacción robusta sin reinventar un motor de grafos, y un dibujo que respeta la semántica académica (los años se leen en orden).
 
 **ADR-07 · Analítica sin cookies y agnóstica del proveedor.**
@@ -449,10 +460,10 @@ sequenceDiagram
 **ADR-09 · Sincronización opcional con Supabase + login de Google.** *(Supersede a ADR-01.)*
 *Contexto:* las primeras métricas del lanzamiento (jul-2026) mostraron que el 81 % de los visitantes no marcaba ninguna materia; el análisis del embudo y el feedback directo señalaron la misma causa: sin sincronización, cargar el progreso "se siente efímero" (cambiar de dispositivo lo pierde). El backend dejó de ser una apuesta y pasó a ser respuesta a demanda medida. *Decisión:* incorporar **Supabase** (Postgres gestionado + auth) con **login de Google** como única vía inicial. El modelo remoto es deliberadamente simple: una fila por usuario con todo el progreso en JSON (`user_id`, `data`, `updated_at`), protegida por **Row Level Security** (cada cuenta lee y escribe solo su fila). El cliente sigue siendo local-first: `localStorage` es la fuente inmediata y la caché offline; cada cambio se sube con *debounce*; al iniciar sesión se decide el merge (subir / bajar / nada / **conflicto que resuelve el usuario** — nunca se pisa progreso sin preguntar). Sin credenciales configuradas, toda la capa desaparece y la app queda 100 % local (dev, CI y quien no quiera cuenta). *Consecuencias:* sincronización multi-dispositivo (el pedido n.º 1), la base del futuro panel institucional, y la app sigue completa sin cuenta; a cambio, las notas pasan a ser datos personales almacenados (Ley 25.326) — de ahí el consentimiento explícito previo al primer sincronizado y las páginas de Términos y Privacidad — y aparece el primer costo operativo potencial (free tier de Supabase hoy).
 
-**ADR-10 · Motor de layout del árbol: grilla propia para la malla, ELK para la rama.** *(Supersede el ruteo artesanal de ADR-06.)*
+**ADR-10 · Motor de layout del árbol: grilla propia para la malla, ELK para la rama.** *(Supersede el ruteo artesanal de ADR-06. Superado por ADR-20: se conserva como registro.)*
 *Contexto:* el ruteo propio por carriles funcionaba en planes chicos, pero en Ingeniería una materia con fan-out alto trenzaba todas sus aristas largas en el mismo canal; parcharlo caso a caso no garantizaba nada para los planes que cargue el futuro rol admin. El uso real dejó además una definición de producto: la malla en reposo se entiende mejor **limpia** (sin flechas), y las correlatividades se consultan tocando una materia. *Decisión:* dos vistas, dos motores. La **malla** es una grilla determinística propia — una fila por cuatrimestre, orden por baricentro, columnas en slots exactos, respiro entre años — **sin aristas**. Al seleccionar una materia, el **modo rama** re-acomoda el subgrafo de su cadena con **elkjs** (`layered` + particiones por índice global de cuatrimestre + ruteo ortogonal + `mergeEdges`), lo encuadra con una animación y desenfoca el resto; el motor garantiza por construcción la separación de aristas que antes se intentaba a mano. Como red de seguridad, **invariantes geométricos en CI**: para cada plan y para la rama de cada materia (~150 layouts) se verifica que ninguna arista atraviese tarjetas ajenas, que no haya verticales de distinto origen pegadas, que todo fluya hacia abajo y que las filas respeten el orden temporal — "quedó mal" es build rojo, también para planes futuros. *Consecuencias:* el caso patológico rinde limpio; como elkjs pesa ~460 KB gz, el árbol completo (ELK + React Flow) vive en un *chunk* diferido que se precalienta en segundo plano — el bundle inicial bajó de 468 a 132 KB gz y el service worker deja el chunk cacheado para offline.
 
-**ADR-10b · La malla en reposo vuelve a mostrar el esqueleto: solo las correlativas cortas.** *(Ajusta la decisión de producto de ADR-10; el motor no cambia.)*
+**ADR-10b · La malla en reposo vuelve a mostrar el esqueleto: solo las correlativas cortas.** *(Ajusta la decisión de producto de ADR-10. Superado por ADR-20, que conserva de acá la reducción transitiva.)*
 *Contexto:* con la malla completamente limpia, quien abre el árbol ve una grilla ordenada pero **no ve que sea un árbol**: la estructura —el motivo por el que se entra— queda escondida detrás de un clic que no todos descubren. Lo pedía el feedback de los usuarios ("flechas desde un inicio") y lo confirmó el uso: tras el rediseño, las aperturas del árbol por visitante bajaron. Dibujarlas **todas** no es opción: eso era exactamente la trenza que motivó ADR-10. *Decisión:* medido sobre los cuatro planes, **el 83 % de las correlativas salta uno o dos cuatrimestres**; esas son cortas, se rutean por los pasillos que quedan entre filas y no se cruzan con nada, mientras que el 17 % restante —las largas— son las que armaban la trenza. En reposo se dibujan las cortas, tenues; las largas siguen apareciendo solo en modo rama. El ruteo es determinístico sobre la grilla (no hay búsqueda de caminos): baja al pasillo, corre por un carril propio y, si tiene que atravesar una fila, la cruza por un **slot libre** de esa fila o, si no hay, por el pasillo entre columnas, siempre penalizando salirse del tramo que une las dos materias. *Regla dura:* una arista que **no** encuentre paso limpio **no se dibuja** — se prefiere mostrar menos esqueleto antes que volver a ensuciar la malla. *Consecuencias:* la estructura se lee de entrada sin perder la limpieza; los invariantes de CI ahora corren también sobre las aristas de la malla — y verifican las paralelas pegadas en **los dos sentidos**, no solo las verticales: “las flechas se tocan entre sí” es build rojo (RN-14). Los carriles de cada pasillo se reparten por **coloreo de intervalos** (dos horizontales que se solapan nunca comparten carril, las que no se solapan sí, sin gastar alto), y como el alto necesario depende de eso, el ruteo se **planifica antes** de acomodar las filas: cada pasillo crece solo lo que sus carriles piden y el resto queda apretado. Y ambas vistas dibujan la **reducción transitiva** del grafo: los planes declaran muchas correlativas deducibles (Machine Learning I pide Estadística *y* Inferencia, que ya pide Estadística), y dibujarlas obliga a la flecha a rodear la materia del medio — se ve como un lazo — y, si sale del mismo nodo que otra, ELK las fusiona en un tronco compartido que quedaba pintado de dos colores. Sacarlas no pierde información (la dependencia se lee por el camino) y garantiza que ninguna arista salte del "necesitás" al "habilita", con lo cual ningún tronco puede quedar bicolor; los tests verifican las dos cosas.
 
 **ADR-11 · Datos académicos en el backend, con el bundle como snapshot de arranque.** *(Primera etapa del modelo académico en tablas; el registro en módulos TS de §4.5 pasa a ser el piso, no la única fuente.)*
@@ -500,11 +511,29 @@ sequenceDiagram
 *Alternativas descartadas:* (a) *recolorear Organic* — cambiaba el tono y dejaba intacto lo que lo hacía genérico; (b) *una capa de estilos encima* — deja el diseño anterior vivo debajo y cada regla nueva compite con una vieja.
 *Consecuencias:* la administración, el árbol y la hoja del PDF cambiaron de identidad **casi sin tocar sus reglas**, porque leían tokens: es ADR-16 cobrándose. Lo que hubo que reescribir a mano fue lo que cambió de *forma* (el tablero, las filas, los paneles). `paleta.test.ts` siguió valiendo sin cambios de criterio. Y un costo operativo: los íconos se sirven "caché primero" y no llevan hash, así que el caché del service worker subió de versión para que los dispositivos que ya tenían la app instalada reciban el ícono nuevo.
 
+**ADR-18 · Un grupo ve una foto aparte, nunca `progreso`.**
+*Contexto:* el pedido fue "con mis amigas, ver qué tenemos disponible en común para anotarnos". Para responderlo hay que cruzar la situación de varias personas, y hasta acá ningún dato de un estudiante salía de su propia fila: es la promesa de RN-21.
+*Decisión:* cada integrante comparte una **foto** aparte, `grupo_miembro.disponibles`: la lista de materias que tiene disponibles para cursar, con código, universidad y nombre, y nada más. La arma **su propia app** (`listaParaCompartir`) con las mismas reglas de RN-06 —de todas sus carreras—, la sube solo si cambió (`mismaLista`) y la mantiene al día al entrar, con cada cambio y al abrir el panel. El cruce (`enComun`) corre en el cliente. El RLS deja leer las filas de un grupo solo a quien está en él (`es_miembro`, `security definer` para que la política no se llame a sí misma); no hay política de `INSERT`: crear, sumarse y salir son funciones `security definer`, porque para sumarte tenés que encontrar un grupo que todavía no podés leer. Y el permiso de escritura es **por columna**: cada una puede actualizar su nombre, sus carreras y su lista, no a qué grupo pertenece. El año y el cuatrimestre de cada materia **no viajan**: cada una los ve desde su plan, porque la misma materia cae en lugares distintos en carreras distintas.
+*Alternativas descartadas:* (a) *abrir `progreso` a "los de mi grupo"* — más corto, y habría mandado las notas y el avance entero de todas a todas; (b) *calcular el cruce en SQL* — obliga a la base a entender planes y correlativas, que viven validados en el cliente (ADR-11).
+*Consecuencias:* RN-21 sigue en pie sin excepciones: `progreso` no se tocó. Salir del grupo borra la foto. Límites en la base (10 grupos por persona, 15 personas por grupo, 200 materias por lista) frenan que alguien junte listas ajenas a lo loco. El panel es un chunk diferido, como el árbol. 18 chequeos de RLS en `013-verificar-grupos.sql`.
+
+**ADR-19 · Dar de alta un plan es pegar el PDF, y se lee en el cliente.**
+*Contexto:* la primera versión del alta pedía carrera, código y año y dejaba un plan vacío; las ~40 materias se cargaban después, de a una, en la grilla del editor. Quien carga un plan ya tiene la lista: en el PDF de la facultad.
+*Decisión:* un alta en tres pasos (carrera · materias · correlativas) donde las materias y las correlativas **se pegan**. La lectura (`altaPlan.ts`) es una función pura y tolerante: los encabezados de año y cuatrimestre ordenan lo que viene abajo, el código puede ir adelante o entre paréntesis, las optativas se reconocen por el nombre, y lo que no parece una materia se descarta y se muestra aparte. Las correlativas se emparejan por código o por nombre normalizado, y las imposibles (previa en el mismo cuatrimestre o después, optativa, o la misma materia) **no se cargan** (RN-23): es la regla del editor, así que el alta no puede producir algo que el editor rechazaría. Se guarda con inserts directos —el plan, las materias en lote, las correlativas en lote— bajo las mismas políticas de RLS que el editor, y se abre el editor.
+*Alternativas descartadas:* (a) *importar un PDF* — cada facultad arma el suyo distinto y un lector de PDF pesa más que el resto de la administración; copiar y pegar ya saca el texto; (b) *leer en el servidor* — no hay servidor propio, y una función en la base no puede mostrar mientras se escribe qué entendió.
+*Consecuencias:* no hizo falta ninguna migración ni permiso nuevo. La duración del plan es solo de la interfaz (los años salen de las materias) y no existe régimen anual: `materia.cuatri` admite 1 y 2. Si algo falla después de crear el plan, el alta no lo vuelve a crear: ofrece abrir el editor.
+
+**ADR-20 · El árbol es una línea de tiempo, y su plano es una cuenta.** *(Supersede ADR-06, ADR-10 y ADR-10b.)*
+*Contexto:* el árbol de ADR-10 tenía dos vistas y dos motores: la malla en una grilla propia y, al elegir una materia, el **modo rama**, que re-acomodaba su cadena con ELK y la encuadraba con una animación. Funcionaba, pero la cadena **se movía**: la materia elegida dejaba de estar donde la habías visto, y volver a la malla era otro salto. Y el costo era grande: elkjs y React Flow sumaban ~506 KB gz en el chunk del árbol.
+*Decisión:* con el rediseño de septiembre, el árbol pasa a ser una **línea de tiempo horizontal**: una columna por cuatrimestre, bandas por año, y las correlativas como curvas que van siempre hacia la derecha. La cadena **no viaja: se resalta en el lugar** —naranja lo que necesita, verde lo que habilita, el resto apagado—, al pasar el mouse o al tocar, y un clic la fija. Con eso no hace falta motor de layout: la posición de cada materia sale de una cuenta con su índice (`planoDe` en `arbolPlano.ts`), pura, sincrónica y determinista; el zoom es un `transform` con scroll. De ADR-10b se conserva la **reducción transitiva** (no se dibujan las correlativas que se deducen de otras), con el mismo código. Y el color dejó de tener cuatro pasos por profundidad: uno por sentido, porque la distancia ya la dice la geometría (más lejos en la cadena es más columnas de distancia).
+*Alternativas descartadas:* (a) *quedarse con ELK solo para la rama* — mantiene el peso y el salto, que eran los dos problemas; (b) *un lienzo de terceros sin ELK* — React Flow resolvía pan y zoom, que con un `transform` y el scroll del navegador son unas pocas líneas.
+*Consecuencias:* el chunk del árbol pasó de ~506 KB gz a ~5 KB gz, y el bundle inicial de la app quedó en ~134 KB gz. Los invariantes de CI se simplificaron a lo que el plano promete (columnas, sin solapamientos, aristas hacia la derecha, reducción sin pérdida de alcance), y los del ruteo dejaron de hacer falta porque ya no hay ruteo. El teléfono tiene su propio armado —abre con un zoom que llena el ancho, chips de año y una ficha que flota sin achicar el lienzo—, cuidado por e2e. El editor de planes usa el mismo árbol en **modo edición** para cargar correlativas.
+
 ## 4.11 Evolución futura (técnica)
 
 La arquitectura deja preparado el camino sin hipotecar el presente:
 
 - **Backend y sincronización:** ✅ primera etapa hecha (ADR-09): auth con Google y sync del progreso vía Supabase. ✅ segunda etapa hecha (ADR-11): el modelo académico normalizado (§4.5) vive en tablas y la app lo lee con snapshot + refresco.
-- **Rol administrador:** ✅ hecho. Los tres perfiles (ADR-14) con sus políticas de escritura, y la administración en `#admin` —lista de planes, editor de estructura, correlativas sobre el árbol, títulos, revisar y publicar con versiones (ADR-12), y el panel del superadmin para habilitar administradores y fijar cupos—. **Cargar una carrera ya no necesita ni código ni deploy.** Lo que queda abierto no es técnico: la prueba de que lo puede hacer alguien más, con una universidad ajena y cronometrado (Gate C).
+- **Rol administrador:** ✅ hecho. Los tres perfiles (ADR-14) con sus políticas de escritura, y la administración en `#admin` —lista de planes, editor de estructura, correlativas sobre el árbol, títulos, revisar y publicar con versiones (ADR-12), y *Permisos y cupos*, donde el superadmin da de alta instituciones, habilita administradores y fija cupos—. El alta de un plan se hace pegando el listado del PDF (ADR-19). **Cargar una carrera ya no necesita ni código ni deploy.** Lo que queda abierto no es técnico: la prueba de que lo puede hacer alguien más, con una universidad ajena y cronometrado (Gate C).
 - **Más planes y universidades:** ya soportado por datos; el selector de carrera y el registro de planes están diseñados para N planes de M universidades.
 - **Panel agregado para la institución:** diseñado y **deliberadamente no construido** todavía. Cuando llegue, lee **vistas agregadas** con un mínimo de 5 estudiantes por corte y no toca `progreso`: si el camino a un dato individual no existe, no puede abrirse por error (RN-21).

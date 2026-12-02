@@ -9,7 +9,7 @@
 // las tres operaciones pasan por funciones `security definer` (migración 008). El
 // navegador no puede listar ni buscar el padrón de cuentas.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { repo, type AdminHabilitado, type UniversidadAdmin } from '../state/admin'
 import { PlanNuevo, UniversidadNueva, type PlanAdmin } from '../lib/admin'
 import { useConfirmar } from '../components/Confirmar'
@@ -170,12 +170,19 @@ function Institucion({
 
   useEffect(() => setCupo(uni.limite_planes), [uni.limite_planes])
 
+  // El padre pasa un `onAdmins` nuevo en cada render: si fuera dependencia del efecto,
+  // la lista se volvería a pedir sin parar. Se lee siempre la última por ref.
+  const onAdminsRef = useRef(onAdmins)
+  useEffect(() => {
+    onAdminsRef.current = onAdmins
+  })
+
   const recargar = (): void => {
     repo
       .cargarAdmins(uni.id)
       .then((a) => {
         setAdmins(a)
-        onAdmins(a.length)
+        onAdminsRef.current(a.length)
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
   }
