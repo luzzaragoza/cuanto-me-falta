@@ -4,6 +4,7 @@ import './styles/global.css'
 import { Root } from './Root.tsx'
 import { Analytics } from './lib/analytics'
 import { Sync } from './state/sync'
+import { Grupos } from './state/grupos'
 import { RefrescoDePlanes } from './state/planesRemoto'
 import { store } from './state/store'
 import { toast } from './lib/toast'
@@ -12,6 +13,7 @@ Analytics.iniciar() // inyecta el proveedor (registra el flush de la cola en su 
 Analytics.pwa() // instalación/uso como app instalada (no-op sin analytics)
 Analytics.sesion() // retención: día activo + regreso (la vuelta-a-mirar)
 Sync.iniciar() // no-op sin backend configurado (dev/CI sin credenciales)
+Grupos.iniciar() // ídem: mantiene al día la lista que compartís con tus grupos
 // Planes del backend al caché, en idle. No reemplaza nada en caliente: si el plan que
 // estás mirando cambió, se avisa y decidís vos cuándo — nada se mueve debajo del mouse.
 RefrescoDePlanes.programar(() => {

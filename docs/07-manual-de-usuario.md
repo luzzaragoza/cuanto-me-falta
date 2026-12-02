@@ -57,6 +57,27 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
 
 **¿Es obligatorio?** No. Sin cuenta, la app funciona completa y tus datos no salen de tu dispositivo.
 
+## Cursar en grupo: qué pueden cursar en común
+
+¿Querés anotarte con tus amigos en la misma materia? Tocá **Cursar en grupo** (debajo del
+árbol y las notas). Hace falta entrar con tu cuenta de Google.
+
+- **Creá un grupo**, ponele nombre y tocá **Copiar link** (o **Invitar** en el celu) para
+  mandarlo por WhatsApp. Quien abre el link cae directo en «Sumarme a un grupo», con el
+  código ya puesto. También se puede escribir el código a mano (8 letras y números, como
+  `KQ7M-4RTX`).
+- Adentro del grupo ves las materias que tienen **disponibles para cursar dos o más
+  personas**: primero las que puede **todo el grupo**, después las que podés vos con alguien
+  más (resaltadas, con quiénes), y al final las que comparten otras personas del grupo.
+- "Disponible" es lo mismo que en tu plan: pendiente y con las correlativas al menos en
+  curso. Si cursás dos carreras, cuentan las dos.
+- La lista de cada persona **se actualiza sola** cuando marca materias. Al lado de cada
+  nombre dice cuándo fue la última vez.
+- **Qué se comparte:** tu nombre, tu carrera y la lista de materias disponibles. **Nada
+  más**: ni tus notas ni el resto de tu avance.
+- **Salir del grupo** (al pie del grupo) borra tu lista de ahí. Podés estar en hasta 10
+  grupos, de hasta 15 personas cada uno.
+
 ## Backup: tus datos son tuyos
 
 Sin cuenta, todo se guarda solo en tu navegador. Por eso conviene hacer backup cada tanto:

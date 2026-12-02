@@ -10,6 +10,8 @@ import { Avatar } from './components/Avatar'
 import { CarreraSelect } from './components/CarreraSelect'
 import { Dashboard } from './components/Dashboard'
 import { NotasPanel } from './components/NotasPanel'
+import { normalizarCodigo } from './lib/grupos'
+import { authHabilitado } from './lib/supabase'
 import { OptionsMenu } from './components/OptionsMenu'
 import { PlanView } from './components/PlanView'
 import { PrintSummary } from './components/PrintSummary'
@@ -32,6 +34,10 @@ import { PASOS_ALUMNO } from './components/tourPasos'
 const TreeView = lazy(() =>
   import('./components/Tree/TreeView').then((m) => ({ default: m.TreeView })),
 )
+// Los grupos también: se abren de vez en cuando y la mayoría de las visitas no los toca.
+const GruposPanel = lazy(() =>
+  import('./components/GruposPanel').then((m) => ({ default: m.GruposPanel })),
+)
 import { Analytics } from './lib/analytics'
 import { Instalar } from './lib/instalar'
 
@@ -49,6 +55,36 @@ const flag = (k: string) => {
   }
 }
 const tourVisto = () => flag(TOUR_KEY)
+
+// La invitación a un grupo llega como `#grupo=ABCD2345`. Se guarda en sessionStorage
+// y se saca de la barra: tiene que sobrevivir al viaje a Google y vuelta (quien recibe
+// el link casi nunca tiene sesión), pero no quedar en el historial ni en las métricas.
+const INVITACION_KEY = 'cmf-invitacion'
+function tomarInvitacion(): string | null {
+  const m = /^#\/?grupo=([^&]+)/i.exec(location.hash)
+  if (m) {
+    history.replaceState(history.state, '', location.pathname + location.search)
+    const codigo = normalizarCodigo(decodeURIComponent(m[1]))
+    try {
+      if (codigo) sessionStorage.setItem(INVITACION_KEY, codigo)
+    } catch {
+      /* sin storage: la invitación vale solo para esta carga */
+    }
+    if (codigo) return codigo
+  }
+  try {
+    return sessionStorage.getItem(INVITACION_KEY)
+  } catch {
+    return null
+  }
+}
+function soltarInvitacion(): void {
+  try {
+    sessionStorage.removeItem(INVITACION_KEY)
+  } catch {
+    /* noop */
+  }
+}
 
 interface PopState {
   cod: string
@@ -91,6 +127,10 @@ export function App() {
     return () => clearTimeout(t)
   }, [])
   const [notas, setNotas] = useState(false)
+  const [grupos, setGrupos] = useState(false)
+  const [invitacion, setInvitacion] = useState<string | null>(() =>
+    authHabilitado ? tomarInvitacion() : null,
+  )
   const [modal, setModal] = useState<Modal>(() => (db.profile === undefined ? 'welcome' : 'closed'))
   const [tourSeen, setTourSeen] = useState(tourVisto)
   const [instalarSheet, setInstalarSheet] = useState(false)
@@ -108,7 +148,9 @@ export function App() {
     db.profile !== undefined &&
     !tourSeen &&
     syncEstado !== 'consentimiento' &&
-    syncEstado !== 'conflicto'
+    syncEstado !== 'conflicto' &&
+    !grupos &&
+    !invitacion
   const closeTour = () => {
     try {
       localStorage.setItem(TOUR_KEY, '1')
@@ -146,10 +188,29 @@ export function App() {
   // la invitación llega DESPUÉS de marcarla — que además es mejor momento.
   useEffect(() => {
     if (!instalarPendiente) return
-    if (pop || notas || tree || modal !== 'closed') return
+    if (pop || notas || grupos || tree || modal !== 'closed') return
     setInstalarPendiente(false)
     setInstalarSheet(true)
-  }, [instalarPendiente, pop, notas, tree, modal])
+  }, [instalarPendiente, pop, notas, grupos, tree, modal])
+
+  // Un link de invitación pegado con la app ya abierta (misma pestaña) también vale.
+  useEffect(() => {
+    if (!authHabilitado) return
+    const alCambiar = () => {
+      if (/^#\/?grupo=/i.test(location.hash)) setInvitacion(tomarInvitacion())
+    }
+    window.addEventListener('hashchange', alCambiar)
+    return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
+
+  // Con una invitación pendiente, el panel se abre solo apenas no quede nada adelante
+  // (a quien entra por primera vez le toca antes la bienvenida: elegir su carrera).
+  useEffect(() => {
+    if (!invitacion || grupos || modal !== 'closed' || db.profile === undefined) return
+    if (syncEstado === 'consentimiento' || syncEstado === 'conflicto') return
+    Analytics.evento('grupo_invitacion_abierta')
+    setGrupos(true)
+  }, [invitacion, grupos, modal, db.profile, syncEstado])
 
   // segundo toque sobre la misma materia → cierra (toggle)
   const togglePop = (cod: string, anchor: HTMLElement) =>
@@ -163,6 +224,14 @@ export function App() {
   const openNotas = () => {
     Analytics.evento('notas_abierto')
     setNotas(true)
+  }
+  const openGrupos = () => {
+    Analytics.evento('grupos_abierto')
+    setGrupos(true)
+  }
+  const usarInvitacion = () => {
+    soltarInvitacion()
+    setInvitacion(null)
   }
 
   // Cierre del tour con acción: el recién llegado hace su primera marca ahí mismo.
@@ -208,7 +277,12 @@ export function App() {
         {modal === 'closed' && <SyncAviso />}
 
 
-        <Dashboard db={db} onOpenTree={() => openTree(null)} onOpenNotas={openNotas} />
+        <Dashboard
+          db={db}
+          onOpenTree={() => openTree(null)}
+          onOpenNotas={openNotas}
+          onOpenGrupos={authHabilitado ? openGrupos : undefined}
+        />
         <PlanView
           db={db}
           openCod={pop?.cod ?? null}
@@ -238,6 +312,20 @@ export function App() {
         {showTour && <Tour pasos={PASOS_ALUMNO} onClose={closeTour} onMark={marcarPrimera} />}
 
         {notas && <NotasPanel onClose={() => setNotas(false)} />}
+
+        {grupos && (
+          <Suspense fallback={null}>
+            <GruposPanel
+              invitacion={invitacion}
+              onInvitacionUsada={usarInvitacion}
+              onClose={() => {
+                setGrupos(false)
+                // cerrar sin sumarse también la descarta: si no, se reabriría sola
+                usarInvitacion()
+              }}
+            />
+          </Suspense>
+        )}
 
         {instalarSheet && <InstalarSheet onClose={cerrarInstalar} />}
 
