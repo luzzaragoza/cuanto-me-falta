@@ -4819,9 +4819,19 @@ mark {
 }
 .gr-mat-tx {
   display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.gr-mat-meta {
+  display: flex;
   align-items: baseline;
-  gap: 8px;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.gr-mat-ubic {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tinta-tx);
 }
 .gr-mat-nom {
   font-size: 14.5px;

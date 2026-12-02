@@ -9,8 +9,12 @@ import {
   haceCuanto,
   linkDeInvitacion,
   normalizarCodigo,
+  textoUbicacion,
+  ubicador,
   type FilaComun,
 } from '../lib/grupos'
+import { PLANES } from '../data/planes'
+import { PlanActivo } from '../state/planActivo'
 import { useExitAnimation } from '../hooks/useExitAnimation'
 import { useConfirmar } from './Confirmar'
 import { GoogleG } from './AccountBox'
@@ -36,6 +40,9 @@ interface Props {
 }
 
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios)
+
+/** Año y cuatrimestre de cada materia, mirados desde tu plan (ver `ubicador`). */
+const ubicar = ubicador(PLANES, PlanActivo.id())
 
 /** Lo que se comparte, dicho igual en los dos formularios. Es el consentimiento. */
 function QueSeComparte() {
@@ -224,7 +231,7 @@ function Inicio(props: {
       {grupos && grupos.length > 0 && (
         <ul className="gr-lista">
           {grupos.map((g) => {
-            const juntas = enComun(g.miembros, yo).filter((f) => f.conmigo).length
+            const juntas = enComun(g.miembros, yo, ubicar).filter((f) => f.conmigo).length
             return (
               <li key={g.id}>
                 <button type="button" className="gr-card" onClick={() => props.onAbrir(g.id)}>
@@ -431,7 +438,10 @@ function Seccion({
           <li key={f.clave} className={'gr-mat' + (f.conmigo ? ' conmigo' : '')}>
             <span className="gr-mat-tx">
               <span className="gr-mat-nom">{f.nombre}</span>
-              <code className="gr-mat-cod">{f.cod}</code>
+              <span className="gr-mat-meta">
+                {f.ubicacion && <span className="gr-mat-ubic">{textoUbicacion(f.ubicacion)}</span>}
+                <code className="gr-mat-cod">{f.cod}</code>
+              </span>
             </span>
             {conNombres && <Personas fila={f} yo={yo} />}
           </li>
@@ -442,7 +452,7 @@ function Seccion({
 }
 
 function DetalleGrupo({ grupo, yo, onSalir }: { grupo: Grupo; yo: string; onSalir: () => void }) {
-  const filas = useMemo(() => enComun(grupo.miembros, yo), [grupo.miembros, yo])
+  const filas = useMemo(() => enComun(grupo.miembros, yo, ubicar), [grupo.miembros, yo])
   const n = grupo.miembros.length
   const link = linkDeInvitacion(grupo.codigo, location.origin + base)
   const todas = n >= 2 ? filas.filter((f) => f.quienes.length === n) : []

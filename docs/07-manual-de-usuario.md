@@ -69,6 +69,8 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
 - Adentro del grupo ves las materias que tienen **disponibles para cursar dos o más
   personas**: primero las que puede **todo el grupo**, después las que podés vos con alguien
   más (resaltadas, con quiénes), y al final las que comparten otras personas del grupo.
+  Cada materia dice **de qué año y cuatrimestre es en tu plan** (si en la carrera de otra
+  persona cae en otro lado, igual ves dónde la tenés vos).
 - "Disponible" es lo mismo que en tu plan: pendiente y con las correlativas al menos en
   curso. Si cursás dos carreras, cuentan las dos.
 - La lista de cada persona **se actualiza sola** cuando marca materias. Al lado de cada

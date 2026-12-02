@@ -10,6 +10,8 @@ import {
   listaParaCompartir,
   mismaLista,
   normalizarCodigo,
+  textoUbicacion,
+  ubicador,
   type MateriaCompartida,
 } from './grupos'
 
@@ -177,5 +179,46 @@ describe('haceCuanto', () => {
     expect(haceCuanto('2026-12-01T12:00:00Z', ahora)).toBe('hace 1 día')
     expect(haceCuanto('2026-11-29T12:00:00Z', ahora)).toBe('hace 3 días')
     expect(haceCuanto('cualquier cosa', ahora)).toBe('')
+  })
+})
+
+describe('año y cuatrimestre de cada materia en común', () => {
+  const conGrilla = (id: string, mats: Array<[string, number, number]>, universidad = 'uade') =>
+    PlanDef.exigir({
+      id,
+      universidad,
+      codigo: '0000',
+      anio: 2025,
+      carrera: id,
+      materias: mats.map(([cod, anio, cuatri]) => ({ cod, nom: cod, anio, cuatri })),
+      correlativas: [],
+      titulos: [],
+    })
+  const ing = conGrilla('ing', [['ARQ', 1, 2], ['SO', 2, 1]])
+  const ges = conGrilla('ges', [['ARQ', 1, 1], ['MKT', 1, 1]])
+
+  it('si la materia cae distinto según la carrera, manda la ubicación en TU plan', () => {
+    expect(ubicador([ges, ing], 'ing')('uade', 'ARQ')).toEqual({ anio: 1, cuatri: 2 })
+    expect(ubicador([ges, ing], 'ges')('uade', 'ARQ')).toEqual({ anio: 1, cuatri: 1 })
+  })
+
+  it('si no está en tu plan, la toma de otro de la misma universidad; si no, no inventa', () => {
+    const u = ubicador([ing, ges, conGrilla('otra', [['X', 3, 2]], 'otra-uni')], 'ing')
+    expect(u('uade', 'MKT')).toEqual({ anio: 1, cuatri: 1 })
+    expect(u('uade', 'X')).toBeUndefined()
+    expect(u('otra-uni', 'X')).toEqual({ anio: 3, cuatri: 2 })
+  })
+
+  it('se muestra como en la app', () => {
+    expect(textoUbicacion({ anio: 2, cuatri: 1 })).toBe('2° año · 1° cuatri')
+  })
+
+  it('a igual cantidad de personas, ordena como se lee el plan: año, después cuatrimestre', () => {
+    const m = (c: string): MateriaCompartida => ({ u: 'uade', c, n: c })
+    const yo = new Miembro('yo', 'Luz', '', [m('SO'), m('ARQ'), m('MKT')], '')
+    const ana = new Miembro('ana', 'Ana', '', [m('SO'), m('ARQ'), m('MKT')], '')
+    const f = enComun([yo, ana], 'yo', ubicador([ing, ges], 'ing'))
+    expect(f.map((x) => x.cod)).toEqual(['MKT', 'ARQ', 'SO'])
+    expect(f[1].ubicacion).toEqual({ anio: 1, cuatri: 2 })
   })
 })
