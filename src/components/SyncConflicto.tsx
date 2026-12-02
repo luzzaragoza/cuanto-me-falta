@@ -8,36 +8,25 @@ import { Sync, type Conflicto } from '../state/sync'
  * de última sincronización). No se puede cerrar sin elegir — mientras tanto no
  * se sube nada.
  */
+const marcadas = (n: number) => (n === 1 ? '1 materia marcada' : `${n} materias marcadas`)
+
 export function SyncConflicto({ conflicto }: { conflicto: Conflicto }) {
   return (
     <div className="modal show">
       <div className="sheet">
         <h2>Hay dos avances distintos</h2>
-        <p className="m-desc">
-          La nube de tu cuenta tiene un avance guardado y la memoria de este
-          dispositivo tiene otro. Elegí con cuál seguir — el otro se reemplaza.
-        </p>
+        <p className="m-desc">Elegí con cuál seguir. El otro se reemplaza.</p>
 
         <div className="conf-opts">
           <button className="conf-opt" onClick={() => Sync.resolverConflicto('nube')}>
-            <b>Usar el de la nube</b>
-            <small>
-              {conflicto.marcadasCuenta} materia{conflicto.marcadasCuenta === 1 ? '' : 's'} con
-              carga · reemplaza la memoria local
-            </small>
+            <b>El de tu cuenta</b>
+            <small>{marcadas(conflicto.marcadasCuenta)}</small>
           </button>
           <button className="conf-opt" onClick={() => Sync.resolverConflicto('local')}>
-            <b>Usar la memoria local</b>
-            <small>
-              {conflicto.marcadasLocal} materia{conflicto.marcadasLocal === 1 ? '' : 's'} con
-              carga · reemplaza lo de la nube
-            </small>
+            <b>El de este dispositivo</b>
+            <small>{marcadas(conflicto.marcadasLocal)}</small>
           </button>
         </div>
-
-        <p className="conf-hint">
-          Tip: si no estás segura, exportá antes un backup desde Opciones.
-        </p>
       </div>
     </div>
   )

@@ -38,9 +38,9 @@ const Check = () => (
 )
 
 const FEATURES = [
-  { Icon: EstadosIcon, t: 'Marcá cada materia', d: 'Pendiente, cursando, con el final pendiente o aprobada.' },
-  { Icon: CorrIcon, t: 'Mirá las correlativas', d: 'Qué necesitás antes y qué habilita después.' },
-  { Icon: AvanceIcon, t: 'Seguí tu avance', d: 'Cuánto te falta para cada título, siempre a la vista.' },
+  { Icon: EstadosIcon, t: 'Marcá cada materia' },
+  { Icon: CorrIcon, t: 'Mirá las correlativas' },
+  { Icon: AvanceIcon, t: 'Seguí tu avance' },
 ]
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
@@ -136,20 +136,16 @@ export function Welcome({ onClose }: { onClose: () => void }) {
               <Logo size={52} />
             </span>
             <h1 className="w-brand">¿Cuánto me falta?</h1>
-            <p className="w-tag">
-              Seguí el avance de tu carrera de un vistazo. Sin planillas, sin contar materias a
-              mano.
-            </p>
+            <p className="w-tag">El avance de tu carrera, de un vistazo.</p>
 
             <div className="w-features">
-              {FEATURES.map(({ Icon, t, d }) => (
+              {FEATURES.map(({ Icon, t }) => (
                 <div className="w-feat" key={t}>
                   <span className="w-feat-ic">
                     <Icon />
                   </span>
                   <span className="w-feat-tx">
                     <b>{t}</b>
-                    <small>{d}</small>
                   </span>
                 </div>
               ))}
@@ -158,16 +154,12 @@ export function Welcome({ onClose }: { onClose: () => void }) {
             <button className="btn w-go" onClick={() => setPaso(2)}>
               Empezar
             </button>
-            <p className="w-priv">Toma menos de un minuto.</p>
           </>
         )}
 
         {paso === 2 && (
           <>
             <h1 className="w-tit">¿Qué estás estudiando?</h1>
-            <p className="w-sub">
-              Podés cambiar de carrera después: cada plan guarda su propio avance.
-            </p>
 
             <div className="w-planes">
               {PLANES.map((p) => {
@@ -214,7 +206,6 @@ export function Welcome({ onClose }: { onClose: () => void }) {
         {paso === 3 && (
           <>
             <h1 className="w-tit">¿Cómo te llamás?</h1>
-            <p className="w-sub">Para saludarte al entrar. Nada más.</p>
 
             {session ? (
               <div className="w-hola">
@@ -222,8 +213,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
                   <img className="acct-pic" src={metaGoogle.avatar_url} alt="" referrerPolicy="no-referrer" />
                 )}
                 <span>
-                  ¡Hola, <b>{nombreGoogle || session.user.email}</b>! Tu avance va a quedar
-                  sincronizado con tu cuenta.
+                  ¡Hola, <b>{nombreGoogle || session.user.email}</b>!
                 </span>
               </div>
             ) : (
@@ -255,7 +245,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
               <>
                 <div className="w-o">
                   <span />
-                  <em>o si usás la app en varios lados</em>
+                  <em>o</em>
                   <span />
                 </div>
                 <div className="w-google">
@@ -264,9 +254,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
                     Entrar con Google y sincronizar
                   </button>
                   <p className="acct-hint">
-                    Guardamos en tu cuenta el estado de tus materias, tus notas, los nombres de
-                    tus optativas y tu nombre de perfil, para que te sigan entre dispositivos.
-                    Nadie más puede verlo — ni siquiera otras cuentas. Al entrar aceptás los{' '}
+                    Al entrar aceptás los{' '}
                     <a href="/terminos.html" target="_blank" rel="noopener noreferrer">
                       Términos
                     </a>{' '}

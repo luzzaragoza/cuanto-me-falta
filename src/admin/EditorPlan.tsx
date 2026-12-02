@@ -268,8 +268,8 @@ export function EditorPlan({
     pedir({
       titulo: publicado ? '¿Publicar los cambios?' : '¿Publicar el plan?',
       texto: publicado
-        ? 'Los alumnos van a ver esta versión. A quien tenga la app abierta le aparece un aviso para actualizar.'
-        : 'A partir de ahora los alumnos van a poder elegir esta carrera.',
+        ? 'Los alumnos van a ver esta versión.'
+        : 'Los alumnos van a poder elegir esta carrera.',
       confirmar: 'Publicar',
       onSi: () => {
         setPublicando(true)
@@ -284,7 +284,7 @@ export function EditorPlan({
             // va solo.
             pedir({
               titulo: '¡Publicado!',
-              texto: `Quedó como la versión ${v}. Los alumnos ya la ven, y a quien tenga la app abierta le va a aparecer un aviso para actualizar.`,
+              texto: `Versión ${v}.`,
               confirmar: 'Volver a mis planes',
               aviso: true,
               onSi: onVolver,
@@ -368,7 +368,7 @@ export function EditorPlan({
     if (!publicado) return
     pedir({
       titulo: `¿Descartar ${reversibles.length} ${reversibles.length === 1 ? 'cambio' : 'cambios'}?`,
-      texto: 'El plan vuelve exactamente a la versión que ven los alumnos hoy.',
+      texto: 'Vuelve a la versión publicada.',
       confirmar: 'Descartar',
       peligro: true,
       onSi: descartarConfirmado,
@@ -462,7 +462,7 @@ export function EditorPlan({
           className={`ed-abrir-pub${errores.length ? ' con-errores' : ''}`}
           onClick={() => setPanel(true)}
         >
-          Cuando termines, revisá y publicá
+          Revisar y publicar
           {reversibles.length > 0 && <span className="ed-badge">{reversibles.length}</span>}
           {errores.length > 0 && (
             <span className="ed-badge mal" title={`${errores.length} error(es) que bloquean`}>
@@ -485,8 +485,7 @@ export function EditorPlan({
 
       {!puedeEditar && (
         <div className="ed-solo-lectura">
-          Estás viendo este plan en <strong>solo lectura</strong>: tu cuenta no tiene permiso de
-          edición en esta universidad.
+          Solo lectura
         </div>
       )}
 
@@ -542,9 +541,7 @@ export function EditorPlan({
       {pestania === 'estructura' && (
         <div className="ed-cuerpo">
           {anios.length === 0 && (
-            <p className="adm-meta">
-              El plan está vacío. Agregá el primer año para empezar a cargar materias.
-            </p>
+            <p className="adm-meta">El plan está vacío.</p>
           )}
           {anios.map((anio) => (
             <section className="ed-anio" key={anio}>
@@ -628,7 +625,7 @@ export function EditorPlan({
                               if (rotas.length === 0) return mover()
                               pedir({
                                 titulo: 'Moverla rompe correlativas',
-                                texto: `Quedan ${rotas.length} imposibles de cursar: la previa pasaría a estar en el mismo cuatrimestre o después. Vas a tener que corregirlas antes de publicar.`,
+                                texto: `Quedan ${rotas.length} imposibles de cursar: la previa pasaría a estar en el mismo cuatrimestre o después. `,
                                 detalle: rotas.map(
                                   (r) => `${nombreDe(r.cod)} necesita ${nombreDe(r.requiere)}`,
                                 ),
@@ -682,7 +679,7 @@ export function EditorPlan({
                               pedir({
                                 titulo: `¿Borrar ${m.nom || m.cod || 'esta materia'}?`,
                                 texto: dependen.length
-                                  ? 'Estas materias la tienen como previa: esas correlativas se borran también.'
+                                  ? 'También se borran estas correlativas:'
                                   : undefined,
                                 detalle: dependen.map((c) => nombreDe(c)),
                                 confirmar: 'Borrar',
@@ -777,10 +774,6 @@ export function EditorPlan({
           <div className="ed-invita">
             <div>
               <h3>Qué necesita cada materia</h3>
-              <p>
-                Abrí una materia y elegí las que hay que tener antes. Solo aparecen las de
-                cuatrimestres anteriores, así no se puede cargar una imposible.
-              </p>
             </div>
             <button className="lnk" onClick={() => setArbol(true)}>
               Ver el árbol
@@ -795,7 +788,7 @@ export function EditorPlan({
                 checked={soloSinPrevias}
                 onChange={(e) => setSoloSinPrevias(e.target.checked)}
               />
-              Ver solo las que todavía no tienen previas
+              Solo sin previas
             </label>
             <span className="adm-meta">
               {conPrevias} de {conectables.length} materias con previas
@@ -826,7 +819,7 @@ export function EditorPlan({
                     <div className="ed-cuatri" key={cuatri}>
                       <div className="ed-cuatri-tit">
                         {cuatri}° cuatrimestre
-                        {arranque && <em> · no llevan previas: no hay nada antes</em>}
+                        {arranque && <em> · sin previas</em>}
                       </div>
                       {filas.map((m) => {
                         const previas = b.previasDe(m.cod)
@@ -947,10 +940,6 @@ export function EditorPlan({
       {/* ── TÍTULOS ── */}
       {pestania === 'titulos' && (
         <div className="ed-cuerpo">
-          <p className="adm-meta">
-            Un título se otorga al aprobar todo hasta el año indicado (o hasta un
-            cuatrimestre, si el hito cae a mitad de año).
-          </p>
           {b.titulos.map((t, i) => (
             <div className="ed-fila" key={i}>
               <input
@@ -1027,7 +1016,6 @@ export function EditorPlan({
       {panel && (
         <Drawer
           titulo="Revisar y publicar"
-          desc="Esto es lo que va a cambiar para los alumnos cuando publiques."
           onClose={() => setPanel(false)}
           accion={
             puedeEditar ? (
@@ -1036,9 +1024,9 @@ export function EditorPlan({
                 disabled={errores.length > 0 || publicando || nadaQuePublicar}
                 title={
                   errores.length > 0
-                    ? 'Hay errores que hay que corregir antes de publicar'
+                    ? 'Hay errores'
                     : nadaQuePublicar
-                      ? 'El borrador es idéntico a lo que ya ven los alumnos'
+                      ? 'No hay cambios'
                       : undefined
                 }
                 onClick={publicarAhora}
@@ -1053,10 +1041,7 @@ export function EditorPlan({
             publicada, así que sobrevive a recargar y no puede mentir. */}
         <div className="ed-cambios">
           {nadaQuePublicar ? (
-            <p className="adm-meta">
-              El borrador es idéntico a la versión que ven los alumnos: no hay nada que
-              publicar.
-            </p>
+            <p className="adm-meta">No hay cambios para publicar.</p>
           ) : (
             <>
               {(diff?.grupos ?? []).map((g) => (
@@ -1105,12 +1090,11 @@ export function EditorPlan({
           )}
         </div>
         {errores.length === 0 ? (
-          <p className="ed-verde">✓ El plan no tiene errores: se puede publicar.</p>
+          <p className="ed-verde">✓ Sin errores</p>
         ) : (
           <>
             <p className="ed-rojo">
-              {errores.length} {errores.length === 1 ? 'error' : 'errores'} — hay que
-              corregirlos antes de publicar:
+              {errores.length} {errores.length === 1 ? 'error' : 'errores'}:
             </p>
             <ul className="ed-hallazgos">
               {errores.slice(0, 12).map((h, i) => (
@@ -1189,7 +1173,7 @@ export function EditorPlan({
           <div className="ed-arbol-bar">
             {!objetivo ? (
               <span className="ed-ab-guia">
-                <strong>Tocá una materia</strong> del árbol para empezar a conectarla.
+                Tocá una materia.
               </span>
             ) : (
               <>
@@ -1221,12 +1205,10 @@ export function EditorPlan({
                     <>
                       No hay materias{' '}
                       {direccion === 'anterior' ? 'en cuatrimestres anteriores' : 'después'}.
-                      Tocá otra materia para cambiar.
                     </>
                   ) : (
                     <>
-                      Tocá las <strong>{elegiblesAhora.size} iluminadas</strong> para conectar o
-                      desconectar · tocá cualquier otra para cambiar de materia
+                      Tocá las <strong>{elegiblesAhora.size} iluminadas</strong> para conectar
                     </>
                   )}
                 </span>
@@ -1292,13 +1274,11 @@ export function EditorPlan({
  */
 function Drawer({
   titulo,
-  desc,
   onClose,
   accion,
   children,
 }: {
   titulo: string
-  desc: string
   onClose: () => void
   accion?: React.ReactNode
   children: React.ReactNode
@@ -1324,7 +1304,6 @@ function Drawer({
         <div className="drawer-head">
           <div>
             <h2>{titulo}</h2>
-            <p className="m-desc">{desc}</p>
           </div>
           <button className="tv-close" type="button" onClick={requestClose} aria-label="Cerrar">
             ×

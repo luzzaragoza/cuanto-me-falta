@@ -26,7 +26,7 @@ RefrescoDePlanes.programar(() => {
   const marcóAlgo = Object.values(db.states).some((e) => e !== 'pendiente')
   if (!marcóAlgo) return
   toast.show(
-    'Hay una versión nueva de tu plan de estudios.',
+    'Hay una versión nueva de tu plan.',
     'info',
     { label: 'Actualizar', run: () => location.reload() },
     20000, // vive más que un toast normal: es lo único que dice que hay algo nuevo

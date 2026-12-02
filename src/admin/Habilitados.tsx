@@ -74,7 +74,7 @@ export function Habilitados({
   const revocar = (a: AdminHabilitado): void => {
     pedir({
       titulo: '¿Sacarle los permisos?',
-      texto: `${a.email} deja de poder tocar los planes de ${uni.nombre}. Tiene efecto inmediato: los permisos se chequean en la base en cada operación, no quedan cacheados en su sesión.`,
+      texto: `${a.email} deja de poder editar los planes de ${uni.nombre}.`,
       confirmar: 'Sacar los permisos',
       peligro: true,
       onSi: () => {
@@ -104,13 +104,7 @@ export function Habilitados({
     <div className="adm-card hb">
       {dialogo}
       <div className="hb-head">
-        <div>
-          <h2>Permisos y cupo de {uni.nombre}</h2>
-          <p className="cp-bajada">
-            Quien esté acá puede cargar, editar, publicar y eliminar los planes de esta
-            universidad, hasta el cupo.
-          </p>
-        </div>
+        <h2>Permisos y cupo de {uni.nombre}</h2>
         <button className="lnk" onClick={onCerrar}>
           ← Volver a las universidades
         </button>
@@ -118,7 +112,7 @@ export function Habilitados({
 
       {/* El cupo es del contrato con la facultad, no del admin: vive con la universidad. */}
       <label className="hb-limite">
-        <span className="cp-lbl">Planes que puede tener esta universidad</span>
+        <span className="cp-lbl">Cupo de planes</span>
         <span className="hb-limite-in">
           <input
             className="cp-in cp-in-num"
@@ -129,7 +123,6 @@ export function Habilitados({
             onBlur={() => void guardarLimite()}
             aria-label="Límite de planes de la universidad"
           />
-          <span className="cp-ayuda">Lo que diga el contrato. Se guarda al salir del campo.</span>
         </span>
       </label>
 
@@ -144,9 +137,7 @@ export function Habilitados({
         {cargando ? (
           <p className="adm-meta">Cargando…</p>
         ) : admins.length === 0 ? (
-          <p className="adm-meta">
-            Nadie todavía. Vos podés igual: el superadmin puede en todas las universidades.
-          </p>
+          <p className="adm-meta">Nadie todavía.</p>
         ) : (
           <ul className="hb-admins">
             {admins.map((a) => (
@@ -181,11 +172,7 @@ export function Habilitados({
             {guardando ? 'Habilitando…' : 'Habilitar'}
           </button>
         </div>
-        <p className="cp-ayuda">
-          La persona tiene que haber entrado al menos una vez con Google (no se pueden crear
-          cuentas desde acá). Queda habilitada para todo en {uni.nombre}; lo que la limita es
-          el cupo de arriba.
-        </p>
+        <p className="cp-ayuda">Tiene que haber entrado una vez con Google.</p>
       </div>
     </div>
   )

@@ -51,7 +51,7 @@ test('marcar una materia sin las previas dispara el toast de correlativas', asyn
   const toast = page.locator('.toaster .toast.warn')
   await expect(toast).toBeVisible()
   await expect(toast).toContainText('Fundamentos de Informática')
-  await expect(toast.locator('.toast-act')).toContainText('Ver árbol de correlativas')
+  await expect(toast.locator('.toast-act')).toContainText('Ver en el árbol')
 })
 
 test('el botón del toast abre el árbol de correlativas', async ({ page }) => {

@@ -437,13 +437,6 @@ mark {
   margin: 0;
   text-wrap: balance;
 }
-.hero-sub {
-  margin: 10px 0 0;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--soft);
-  text-wrap: pretty;
-}
 .bignum {
   flex: none;
   display: flex;
@@ -880,13 +873,6 @@ mark {
   white-space: nowrap;
 }
 
-.foot {
-  margin-top: 40px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--soft);
-}
-
 /* ----- popover de estado ----- */
 @keyframes spop-in {
   from {
@@ -918,12 +904,6 @@ mark {
     animation: none;
   }
 }
-.sp-head {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--soft);
-  padding: 8px 10px 6px;
-}
 .sp-opt {
   display: flex;
   align-items: center;
@@ -952,12 +932,6 @@ mark {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
-}
-.sp-name small {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--soft);
-  margin-top: 2px;
 }
 .sp-chk {
   flex: 0 0 auto;

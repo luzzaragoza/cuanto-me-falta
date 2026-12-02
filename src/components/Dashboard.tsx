@@ -88,11 +88,6 @@ export function Dashboard({ db, onOpenTree, onOpenNotas, onOpenGrupos }: Props) 
                 </>
               )}
             </h2>
-            <p className="hero-sub">
-              {disponibles === 1
-                ? '1 materia disponible para cursar ahora'
-                : `${disponibles} materias disponibles para cursar ahora`}
-            </p>
           </div>
           <div className="bignum">
             <span className="num">
@@ -162,7 +157,6 @@ export function Dashboard({ db, onOpenTree, onOpenNotas, onOpenGrupos }: Props) 
           </span>
           <span className="nt-tx">
             <span className="nt-t">Árbol de correlativas</span>
-            <span className="nt-d">Qué necesita y qué habilita cada materia</span>
           </span>
           <span className="nt-fl" aria-hidden="true">
             <Flecha />
@@ -175,11 +169,9 @@ export function Dashboard({ db, onOpenTree, onOpenNotas, onOpenGrupos }: Props) 
           </span>
           <span className="nt-tx">
             <span className="nt-t">Notas</span>
-            <span className="nt-d">
-              {promedio == null
-                ? 'Cargá tus notas y mirá tu promedio'
-                : `Promedio ${promedio.toFixed(2).replace('.', ',')} · ${notas.length} con nota`}
-            </span>
+            {promedio != null && (
+              <span className="nt-d">Promedio {promedio.toFixed(2).replace('.', ',')}</span>
+            )}
           </span>
           {/* Cómo se reparten las notas, del 4 al 10. Solo si hay alguna cargada:
               siete barras vacías no dicen nada. */}
@@ -209,7 +201,6 @@ export function Dashboard({ db, onOpenTree, onOpenNotas, onOpenGrupos }: Props) 
             </span>
             <span className="nt-tx">
               <span className="nt-t">Cursar en grupo</span>
-              <span className="nt-d">Mirá qué materias pueden cursar en común con tu grupo</span>
             </span>
             <span className="nt-fl" aria-hidden="true">
               <Flecha />

@@ -76,15 +76,10 @@ export function InstalarSheet({ onClose }: { onClose: (motivo: 'luego' | 'nunca'
           <div className="hoja-tx">
             <div className="hoja-tit">Tenela a mano</div>
             {conBoton ? (
-              <p>
-                Instalá ¿Cuánto me falta? y abrila como una app, sin navegador. Funciona sin
-                internet.
-              </p>
+              <p>Abrila como una app. Funciona sin internet.</p>
             ) : (
               <p>
-                Agregala a tu pantalla de inicio y abrila como una app, sin navegador. Funciona
-                sin internet. Tocá <IconShare /> <b>Compartir</b> y elegí{' '}
-                <b>Agregar a inicio</b>.
+                Tocá <IconShare /> <b>Compartir</b> y elegí <b>Agregar a inicio</b>.
               </p>
             )}
           </div>

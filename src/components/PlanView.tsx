@@ -77,11 +77,9 @@ export function PlanView({ db, openCod, onOpen, onVerArbol }: Props) {
     const av = avanceDe(store.getSnapshot()).conteos
     Analytics.activacion(av.aprobadas + av.final + av.cursando) // suele ser LA activación
     Analytics.evento('anio_marcado')
-    const opts = plan.materias().filter((m) => m.year === year).length - cods.length
-    const cola = opts > 0 ? ' Las optativas quedan como estaban.' : ''
     toast.show(
       destino === 'aprobada'
-        ? `${year}° año: ${cods.length} materias aprobadas.${cola}`
+        ? `${year}° año: ${cods.length} materias aprobadas.`
         : `${year}° año: ${cods.length} materias sin marcar.`,
       'info',
       { label: 'Deshacer', run: () => store.setEstados(inverso) },

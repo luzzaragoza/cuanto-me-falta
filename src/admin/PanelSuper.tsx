@@ -69,13 +69,7 @@ export function PanelSuper({
   return (
     <div className="adm-card ps">
       <div className="hb-head">
-        <div>
-          <h2>Panel del superadmin</h2>
-          <p className="cp-bajada">
-            Lo que solo vos podés hacer: decidir quién entra a cada universidad y cuántos
-            planes puede tener.
-          </p>
-        </div>
+        <h2>Permisos y cupos</h2>
         <button className="lnk" onClick={onCerrar}>
           ← Volver a los planes
         </button>
@@ -84,10 +78,7 @@ export function PanelSuper({
       <div className="ps-unis">
         <div className="cp-lbl">Universidades</div>
         {universidades.length === 0 ? (
-          <p className="adm-meta">
-            Todavía no hay ninguna. Se crea junto con el primer plan, desde “Plan en otra
-            universidad”.
-          </p>
+          <p className="adm-meta">Todavía no hay ninguna.</p>
         ) : (
           <ul className="ps-lista">
             {universidades.map((u) => {
@@ -129,10 +120,6 @@ export function PanelSuper({
         <button className="btn" onClick={() => onCrearPlan(universidades[0]?.id ?? '')}>
           + Plan en otra universidad
         </button>
-        <p className="cp-ayuda">
-          Desde ahí también se da de alta una universidad nueva, que es lo que hace falta
-          para cargar una carrera de una facultad que todavía no está.
-        </p>
       </div>
     </div>
   )

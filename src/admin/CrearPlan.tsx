@@ -107,9 +107,6 @@ export function CrearPlan({
     <div className="adm-card cp">
       <div className="cp-head">
         <h2>Crear un plan de estudios</h2>
-        <p className="cp-bajada">
-          Queda en borrador: los alumnos no lo ven hasta que lo publiques.
-        </p>
       </div>
 
       <div className="cp-campos">
@@ -134,7 +131,6 @@ export function CrearPlan({
                     onChange={(e) => setUniIdPropio(e.target.value)}
                     aria-label="Identificador de la universidad"
                   />
-                  <span className="cp-ayuda">Corto: es el prefijo de todos sus planes</span>
                 </label>
                 <label className="cp-campo">
                   <span className="cp-lbl">Planes que puede tener</span>
@@ -146,7 +142,6 @@ export function CrearPlan({
                     onChange={(e) => setUniLimite(e.target.value)}
                     aria-label="Límite de planes"
                   />
-                  <span className="cp-ayuda">Lo que diga el contrato</span>
                 </label>
               </div>
               <button className="lnk" onClick={() => setUniNueva(false)}>
@@ -197,7 +192,6 @@ export function CrearPlan({
               placeholder="—"
               aria-label="Código del plan"
             />
-            <span className="cp-ayuda">El que usa la facultad</span>
           </label>
           <label className="cp-campo">
             <span className="cp-lbl">Año de vigencia</span>
@@ -208,7 +202,6 @@ export function CrearPlan({
               onChange={(e) => setAnio(e.target.value)}
               aria-label="Año de vigencia del plan"
             />
-            <span className="cp-ayuda">Desde cuándo rige</span>
           </label>
         </div>
       </div>
@@ -224,9 +217,7 @@ export function CrearPlan({
           aria-label="Identificador permanente del plan"
         />
         <p className="cp-ayuda">
-          <strong>No se puede cambiar después</strong>: es la clave con la que cada alumno
-          guarda su avance en su dispositivo. Se sugiere uno a partir de lo que escribiste;
-          este es el único momento en que podés elegirlo.
+          No se puede cambiar después.
           {idPropio !== null && idPropio !== idSugerido && (
             <>
               {' '}

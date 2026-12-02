@@ -44,7 +44,7 @@ export function SyncAviso() {
   return (
     <div className="sync-aviso" role="region" aria-label="Sincronización">
       <span className="sa-tx">
-        ¿La usás en varios dispositivos? Entrá con tu cuenta y tu avance se sincroniza.
+        Sincronizá tu avance entre dispositivos.
       </span>
       <div className="sa-acts">
         <button className="btn gbtn sa-btn" onClick={() => void Auth.entrarConGoogle()}>

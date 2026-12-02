@@ -136,20 +136,12 @@ export function AdminApp() {
         {acceso === 'sin-backend' && (
           <div className="adm-card adm-vacio">
             <h2>Sin backend configurado</h2>
-            <p>
-              Esta copia de la app corre sin credenciales de Supabase, así que no hay nada que
-              administrar. Es lo esperado en desarrollo y en los tests.
-            </p>
           </div>
         )}
 
         {acceso === 'sin-sesion' && (
           <div className="adm-card adm-vacio">
             <h2>Entrá con tu cuenta de administración</h2>
-            <p>
-              Usá la cuenta habilitada para administrar planes — no la que usás para seguir tu
-              propia carrera.
-            </p>
             <button className="btn" onClick={() => void Auth.entrarConGoogle()}>
               Entrar con Google
             </button>
@@ -164,9 +156,7 @@ export function AdminApp() {
           <div className="adm-card adm-vacio">
             <h2>Esta cuenta no administra planes</h2>
             <p>
-              Iniciaste sesión, pero <strong>{session?.user.email}</strong> no tiene permisos de
-              administración. Si te corresponden, pedile a quien administra el sistema que te
-              habilite para tu universidad.
+              <strong>{session?.user.email}</strong> no tiene permisos.
             </p>
             <button className="lnk" onClick={() => void Auth.salir()}>
               Entrar con otra cuenta
@@ -218,7 +208,6 @@ export function AdminApp() {
             {planes.length === 0 && (
               <div className="adm-card adm-vacio">
                 <h2>Todavía no hay planes</h2>
-                <p>Cuando cargues el primero, va a aparecer acá.</p>
                 {(sesion.esSuper || sesion.universidades.length > 0) && (
                   <button
                     className="btn"
