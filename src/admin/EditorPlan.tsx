@@ -54,21 +54,24 @@ const SIGNO: Record<Cambio['tipo'], string> = {
 export function EditorPlan({
   planId,
   puedeEditar,
+  abrirEn = 'estructura',
   onVolver,
 }: {
   planId: string
   puedeEditar: boolean
+  /** Recién creado desde el alta con "conectarlas en el editor": arranca en correlativas. */
+  abrirEn?: 'estructura' | 'correlativas'
   onVolver: () => void
 }) {
   const [b, setB] = useState<Borrador | null>(null)
-  const [pestania, setPestania] = useState<Pestania>('estructura')
+  const [pestania, setPestania] = useState<Pestania>(abrirEn)
   const [guardado, setGuardado] = useState<Guardado>('limpio')
   const [error, setError] = useState<string | null>(null)
   const [objetivo, setObjetivo] = useState<string | null>(null)
   const [direccion, setDireccion] = useState<Direccion>('anterior')
   const [arbol, setArbol] = useState(false)
   /** Filtro de la pestaña de correlativas: "¿qué me falta?" preguntado una vez. */
-  const [soloSinPrevias, setSoloSinPrevias] = useState(false)
+  const [soloSinPrevias, setSoloSinPrevias] = useState(abrirEn === 'correlativas')
   /** Lo tipeado en el buscador de la materia abierta. Se limpia al abrir otra. */
   const [busca, setBusca] = useState('')
   /** El panel de revisar y publicar, abierto o cerrado (drawer, como el de Notas). */
