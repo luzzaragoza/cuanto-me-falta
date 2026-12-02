@@ -4817,10 +4817,34 @@ mark {
 .gr-mat.conmigo {
   background: var(--resalta-suave);
 }
+.gr-mat-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .gr-mat-tx {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+/* El mismo botón de árbol que tiene cada materia en el plan: cuadrado, de borde. */
+.gr-arbol {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.gr-arbol:hover {
+  background: var(--tinta-bg);
+  border-color: var(--tinta);
 }
 .gr-mat-meta {
   display: flex;

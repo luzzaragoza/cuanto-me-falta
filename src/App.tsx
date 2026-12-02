@@ -128,6 +128,8 @@ export function App() {
   }, [])
   const [notas, setNotas] = useState(false)
   const [grupos, setGrupos] = useState(false)
+  // Grupo al que se vuelve al cerrar el árbol, si se abrió desde una materia en común.
+  const [grupoVuelta, setGrupoVuelta] = useState<string | null>(null)
   const [invitacion, setInvitacion] = useState<string | null>(() =>
     authHabilitado ? tomarInvitacion() : null,
   )
@@ -233,6 +235,19 @@ export function App() {
     soltarInvitacion()
     setInvitacion(null)
   }
+  // Desde el grupo al árbol: el árbol va DEBAJO del drawer (z-index), así que el panel
+  // se cierra y, al cerrar el árbol, se reabre en el mismo grupo.
+  const verEnArbolDesdeGrupo = (cod: string, grupoId: string) => {
+    Analytics.evento('grupo_arbol')
+    usarInvitacion()
+    setGrupos(false)
+    setGrupoVuelta(grupoId)
+    setTree({ focus: cod })
+  }
+  const cerrarArbol = () => {
+    setTree(null)
+    if (grupoVuelta) setGrupos(true)
+  }
 
   // Cierre del tour con acción: el recién llegado hace su primera marca ahí mismo.
   // `directo` = tocó la materia resaltada (su propio clic abre el selector); sin
@@ -305,7 +320,11 @@ export function App() {
 
         {tree && (
           <Suspense fallback={<div className="tv-cargando" aria-label="Abriendo el árbol…" />}>
-            <TreeView focus={tree.focus} onClose={() => setTree(null)} />
+            <TreeView
+              focus={tree.focus}
+              onClose={cerrarArbol}
+              volverA={grupoVuelta ? 'Tu grupo' : undefined}
+            />
           </Suspense>
         )}
 
@@ -318,8 +337,11 @@ export function App() {
             <GruposPanel
               invitacion={invitacion}
               onInvitacionUsada={usarInvitacion}
+              grupoInicial={grupoVuelta}
+              onVerArbol={verEnArbolDesdeGrupo}
               onClose={() => {
                 setGrupos(false)
+                setGrupoVuelta(null)
                 // cerrar sin sumarse también la descarta: si no, se reabriría sola
                 usarInvitacion()
               }}

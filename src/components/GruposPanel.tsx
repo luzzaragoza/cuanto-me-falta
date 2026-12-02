@@ -15,6 +15,7 @@ import {
 } from '../lib/grupos'
 import { PLANES } from '../data/planes'
 import { PlanActivo } from '../state/planActivo'
+import { plan as miPlan } from '../domain/Plan'
 import { useExitAnimation } from '../hooks/useExitAnimation'
 import { useConfirmar } from './Confirmar'
 import { GoogleG } from './AccountBox'
@@ -37,12 +38,29 @@ interface Props {
   invitacion: string | null
   onInvitacionUsada: () => void
   onClose: () => void
+  /** Abre el panel directo en este grupo (al volver del árbol). */
+  grupoInicial?: string | null
+  /** Ver una materia en el árbol. El árbol dibuja TU plan: solo se ofrece para las que están en él. */
+  onVerArbol?: (cod: string, grupoId: string) => void
 }
 
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios)
 
 /** Año y cuatrimestre de cada materia, mirados desde tu plan (ver `ubicador`). */
 const ubicar = ubicador(PLANES, PlanActivo.id())
+
+/** ¿Se puede mostrar en el árbol? Tiene que estar en tu plan activo (misma universidad). */
+const enMiPlan = (f: FilaComun): boolean =>
+  f.clave === `${miPlan.def.universidad}:${f.cod}` && miPlan.materia(f.cod) !== undefined
+
+const ArbolIco = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="9" y="3" width="6" height="5" rx="1.2" />
+    <rect x="3" y="16" width="6" height="5" rx="1.2" />
+    <rect x="15" y="16" width="6" height="5" rx="1.2" />
+    <path d="M12 8v3M6 16v-2.5h12V16" />
+  </svg>
+)
 
 /** Lo que se comparte, dicho igual en los dos formularios. Es el consentimiento. */
 function QueSeComparte() {
@@ -60,13 +78,23 @@ function QueSeComparte() {
 }
 
 /** Drawer de "Cursar en grupo": tus grupos, crear, unirse, y lo que tienen en común. */
-export function GruposPanel({ invitacion, onInvitacionUsada, onClose }: Props) {
+export function GruposPanel({
+  invitacion,
+  onInvitacionUsada,
+  onClose,
+  grupoInicial,
+  onVerArbol,
+}: Props) {
   const session = useSession()
   const { grupos, cargando, error } = useGrupos()
   const { closing, requestClose, onExitEnd } = useExitAnimation(onClose)
   const { pedir, dialogo } = useConfirmar()
   const [vista, setVista] = useState<Vista>(() =>
-    invitacion ? { tipo: 'unirse' } : { tipo: 'inicio' },
+    invitacion
+      ? { tipo: 'unirse' }
+      : grupoInicial
+        ? { tipo: 'grupo', id: grupoInicial }
+        : { tipo: 'inicio' },
   )
 
   // al abrir y cada tanto: las listas de las demás cambian cuando ellas marcan algo
@@ -150,6 +178,7 @@ export function GruposPanel({ invitacion, onInvitacionUsada, onClose }: Props) {
             <DetalleGrupo
               grupo={abierto}
               yo={session.user.id}
+              onVerArbol={onVerArbol && ((cod) => onVerArbol(cod, abierto.id))}
               onSalir={() =>
                 pedir({
                   titulo: `¿Salir de “${abierto.nombre}”?`,
@@ -421,11 +450,13 @@ function Seccion({
   filas,
   yo,
   conNombres,
+  onVerArbol,
 }: {
   titulo: string
   filas: FilaComun[]
   yo: string
   conNombres: boolean
+  onVerArbol?: (cod: string) => void
 }) {
   if (!filas.length) return null
   return (
@@ -436,12 +467,25 @@ function Seccion({
       <ul className="gr-mats">
         {filas.map((f) => (
           <li key={f.clave} className={'gr-mat' + (f.conmigo ? ' conmigo' : '')}>
-            <span className="gr-mat-tx">
-              <span className="gr-mat-nom">{f.nombre}</span>
-              <span className="gr-mat-meta">
-                {f.ubicacion && <span className="gr-mat-ubic">{textoUbicacion(f.ubicacion)}</span>}
-                <code className="gr-mat-cod">{f.cod}</code>
+            <span className="gr-mat-fila">
+              <span className="gr-mat-tx">
+                <span className="gr-mat-nom">{f.nombre}</span>
+                <span className="gr-mat-meta">
+                  {f.ubicacion && <span className="gr-mat-ubic">{textoUbicacion(f.ubicacion)}</span>}
+                  <code className="gr-mat-cod">{f.cod}</code>
+                </span>
               </span>
+              {onVerArbol && enMiPlan(f) && (
+                <button
+                  className="gr-arbol"
+                  type="button"
+                  title="Ver en el árbol"
+                  aria-label={`Ver ${f.nombre} en el árbol de correlativas`}
+                  onClick={() => onVerArbol(f.cod)}
+                >
+                  <ArbolIco />
+                </button>
+              )}
             </span>
             {conNombres && <Personas fila={f} yo={yo} />}
           </li>
@@ -451,7 +495,17 @@ function Seccion({
   )
 }
 
-function DetalleGrupo({ grupo, yo, onSalir }: { grupo: Grupo; yo: string; onSalir: () => void }) {
+function DetalleGrupo({
+  grupo,
+  yo,
+  onSalir,
+  onVerArbol,
+}: {
+  grupo: Grupo
+  yo: string
+  onSalir: () => void
+  onVerArbol?: (cod: string) => void
+}) {
   const filas = useMemo(() => enComun(grupo.miembros, yo, ubicar), [grupo.miembros, yo])
   const n = grupo.miembros.length
   const link = linkDeInvitacion(grupo.codigo, location.origin + base)
@@ -521,9 +575,21 @@ function DetalleGrupo({ grupo, yo, onSalir }: { grupo: Grupo; yo: string; onSali
         </div>
       ) : (
         <>
-          <Seccion titulo="Todo el grupo puede cursarlas" filas={todas} yo={yo} conNombres={false} />
-          <Seccion titulo="Vos y alguien más" filas={conmigo} yo={yo} conNombres />
-          <Seccion titulo="Entre otras personas del grupo" filas={otras} yo={yo} conNombres />
+          <Seccion
+            titulo="Todo el grupo puede cursarlas"
+            filas={todas}
+            yo={yo}
+            conNombres={false}
+            onVerArbol={onVerArbol}
+          />
+          <Seccion titulo="Vos y alguien más" filas={conmigo} yo={yo} conNombres onVerArbol={onVerArbol} />
+          <Seccion
+            titulo="Entre otras personas del grupo"
+            filas={otras}
+            yo={yo}
+            conNombres
+            onVerArbol={onVerArbol}
+          />
         </>
       )}
 
