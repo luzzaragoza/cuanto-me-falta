@@ -18,6 +18,7 @@ Estas historias son la **vista ágil del mismo alcance** definido en los requeri
 | E6 · Mi avance en todos lados | Cuenta opcional y sincronización entre dispositivos | HU-18, HU-19 |
 | E7 · Planes que se mantienen | Que el plan se corrija sin que el estudiante pierda nada | HU-20 |
 | E8 · Cargar y mantener un plan | Que una universidad mantenga sus propios planes, sin código ni deploy | HU-21 a HU-25 |
+| E9 · Cursar con amigos | Saber qué materias se pueden cursar juntas, sin mostrar el avance propio | HU-26 |
 
 Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien mantiene los datos académicos (§2.2). Se incorporaron cuando la carga de planes dejó de ser código y pasó a ser una pantalla.
 
@@ -59,7 +60,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 
 **Criterios de aceptación**
 
-1. **Dado** el selector de estado de una materia, **cuando** lo abro, **entonces** veo las cuatro opciones con su descripción en primera persona (por ejemplo, «Aprobé la cursada, me falta rendir»).
+1. **Dado** el selector de estado de una materia, **cuando** lo abro, **entonces** veo las cuatro opciones, cada una con el glifo y el color con que se ve en el resto de la aplicación.
 2. **Dado** que elijo un estado, **cuando** confirmo, **entonces** el cambio se guarda de inmediato en mi dispositivo: cerrar la pestaña no lo pierde.
 3. **Dado** un cambio de estado, **cuando** se aplica, **entonces** el porcentaje de avance, los conteos por estado, el avance por año y los hitos de título se actualizan sin recargar la página.
 4. **Dado** que cierro el selector sin elegir, **cuando** vuelvo al plan, **entonces** nada cambió.
@@ -74,7 +75,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 
 1. **Dado** una materia común cuyas previas no están al menos en curso, **cuando** la marco como «Cursando» o «Pendiente de final», **entonces** veo un aviso con el detalle exacto de lo que falta (por ejemplo, «Para cursar Programación II te falta: Programación I»).
 2. **Dado** una materia cuyas previas no están aprobadas, **cuando** la marco como «Aprobada», **entonces** el aviso aplica la regla de aprobación (previas aprobadas) y lo indica con ese verbo.
-3. **Dado** el aviso en pantalla, **cuando** toco «Ver árbol de correlativas», **entonces** se abre el árbol con foco en esa materia.
+3. **Dado** el aviso en pantalla, **cuando** toco «Ver en el árbol», **entonces** se abre el árbol con foco en esa materia.
 4. **Dado** el aviso, **cuando** se muestra, **entonces** mi cambio de estado **se mantiene**: la aplicación informa pero no bloquea.
 5. **Dado** que la materia es optativa o especial, **cuando** cambio su estado, **entonces** no se muestra ningún aviso.
 
@@ -152,10 +153,11 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 
 **Criterios de aceptación**
 
-1. **Dado** el árbol, **cuando** lo abro desde el tablero, **entonces** veo todas las materias como nodos organizados por año y las correlativas como aristas.
-2. **Dado** una materia, **cuando** la pongo en foco, **entonces** se resalta su cadena completa: los prerrequisitos por nivel («necesitás») y todo lo que habilita, también por nivel.
+1. **Dado** el árbol, **cuando** lo abro desde el tablero, **entonces** veo todas las materias en una columna por cuatrimestre, agrupadas por año, y las correlativas como curvas hacia la derecha.
+2. **Dado** una materia, **cuando** paso por ella o la toco, **entonces** se resalta en el lugar su cadena completa: todo lo que necesita antes («necesitás», naranja) y todo lo que habilita después (verde), y el resto se apaga.
 3. **Dado** el aviso de correlativas (HU-04), **cuando** toco su botón, **entonces** el árbol se abre ya enfocado en esa materia.
 4. **Dado** el árbol abierto, **cuando** presiono `Escape` o el botón de cierre, **entonces** vuelvo al plan.
+5. **Dado** una cadena fijada, **cuando** hago clic en el fondo, **entonces** se suelta y vuelvo a ver el plan entero sin resaltar.
 
 ## C.6 Épica E4 · Mis datos, míos
 
@@ -200,8 +202,8 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 
 **Criterios de aceptación**
 
-1. **Dado** el menú Opciones, **cuando** elijo «Reiniciar», **entonces** se me pide una confirmación explícita antes de borrar nada.
-2. **Dado** que confirmo, **cuando** se ejecuta, **entonces** se borra únicamente el progreso del plan activo y la aplicación vuelve a su estado inicial.
+1. **Dado** el menú Opciones, **cuando** elijo «Reiniciar todo», **entonces** se me pide una confirmación explícita antes de borrar nada.
+2. **Dado** que confirmo, **cuando** se ejecuta, **entonces** se borran los estados y las notas del plan activo —mi perfil se conserva— y la aplicación vuelve a su estado inicial.
 3. **Dado** que cancelo, **cuando** se cierra la confirmación, **entonces** no se borra nada.
 
 ## C.7 Épica E5 · Una app cómoda
@@ -225,7 +227,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 
 **Criterios de aceptación**
 
-1. **Dado** el menú Opciones, **cuando** elijo «Ver tutorial», **entonces** el recorrido guiado vuelve a ejecutarse sobre la pantalla principal.
+1. **Dado** el menú Opciones, **cuando** elijo «Ver el tutorial», **entonces** el recorrido guiado vuelve a ejecutarse sobre la pantalla principal.
 2. **Dado** que lo termino o lo cierro, **cuando** sigo usando la aplicación, **entonces** no vuelve a aparecer por sí solo.
 
 ### HU-17 · Instalarla y usarla sin conexión
@@ -304,18 +306,20 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 
 ### HU-22 · Cargar una carrera sin escribir código
 
-> **Como** responsable académica, **quiero** cargar las materias de una carrera escribiendo directamente sobre la grilla, **para** tener el plan completo en un par de horas y sin depender de un programador.
+> **Como** responsable académica, **quiero** cargar las materias de una carrera pegando la lista del PDF de la facultad y corregirlas escribiendo directamente sobre la grilla, **para** tener el plan completo en un par de horas y sin depender de un programador.
 
-**Prioridad:** Alta · **Refs:** RF-25, RF-26, RF-28 · CU-18, CU-19, CU-21 · RN-17, RN-19
+**Prioridad:** Alta · **Refs:** RF-25, RF-26, RF-28 · CU-18, CU-19, CU-21 · RN-17, RN-19, RN-23
 
 **Criterios de aceptación**
 
-1. **Dado** un plan nuevo, **cuando** escribo sobre una fila, **entonces** cargo código, nombre, año y cuatrimestre sin abrir ningún formulario, y con `Tab` paso a la siguiente.
-2. **Dado** que mi universidad no numera sus materias, **cuando** dejo el código vacío, **entonces** la aplicación le asigna uno y me deja seguir.
-3. **Dado** que prefiero escribir todas las materias y **después** acomodarlas, **cuando** mando una a un año que todavía no existe, **entonces** puedo hacerlo, y el hueco aparece como **aviso** al revisar, no como error.
-4. **Dado** que muevo o borro una materia, **cuando** confirmo, **entonces** la aplicación me dice **antes** qué correlativas rompe y qué materias la tenían como previa, nombrándolas por nombre y código.
-5. **Dado** que estoy cargando hace una hora, **cuando** se me cierra la pestaña, **entonces** no pierdo nada: el borrador se guarda solo.
-6. **Dado** que la universidad llegó a su cupo de planes, **cuando** intento crear otro, **entonces** no puedo, y la pantalla dice por qué.
+1. **Dado** la lista de materias copiada del PDF, **cuando** la pego al crear el plan, **entonces** veo en el momento cada materia en su año y cuatrimestre, cuántas son, y aparte lo que la aplicación descartó; y si pego las correlativas, veo cuáles se van a cargar y cuáles no —las que no coinciden con ninguna materia y las imposibles—.
+2. **Dado** un plan nuevo, **cuando** escribo sobre una fila, **entonces** cargo código, nombre, año y cuatrimestre sin abrir ningún formulario, y con `Tab` paso a la siguiente.
+3. **Dado** que mi universidad no numera sus materias, **cuando** dejo el código vacío, **entonces** la aplicación le asigna uno y me deja seguir.
+4. **Dado** que prefiero escribir todas las materias y **después** acomodarlas, **cuando** mando una a un año que todavía no existe, **entonces** puedo hacerlo, y el hueco aparece como **aviso** al revisar, no como error.
+5. **Dado** que muevo o borro una materia, **cuando** confirmo, **entonces** la aplicación me dice **antes** qué correlativas rompe y qué materias la tenían como previa, nombrándolas por nombre y código.
+6. **Dado** que estoy cargando hace una hora, **cuando** se me cierra la pestaña, **entonces** no pierdo nada: el borrador se guarda solo.
+7. **Dado** que la universidad llegó a su cupo de planes, **cuando** intento crear otro, **entonces** no puedo, y la pantalla dice por qué.
+8. **Dado** que elegí conectar las correlativas después, **cuando** se crea el plan, **entonces** el editor abre en la pestaña de correlativas mostrando las materias que todavía no tienen previas.
 
 ### HU-23 · Marcar las correlativas sin equivocarme
 
@@ -349,7 +353,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 
 ### HU-25 · Dar acceso a otra persona
 
-> **Como** superadministradora, **quiero** habilitar a alguien en su universidad y fijarle un cupo de planes, **para** que la facultad mantenga sus carreras sola sin que yo tenga que tocar nada.
+> **Como** superadministradora, **quiero** dar de alta una institución, habilitar a alguien en ella y fijarle un cupo de planes, **para** que la facultad mantenga sus carreras sola sin que yo tenga que tocar nada.
 
 **Prioridad:** Alta · **Refs:** RF-31 · CU-24 · RN-16, RN-17
 
@@ -361,3 +365,24 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 4. **Dado** que fijo el cupo de una universidad, **cuando** sus administradores crean planes, **entonces** el límite es el mismo para todos, sin importar quién lo cree.
 5. **Dado** que soy administradora de universidad y no superadministradora, **cuando** entro, **entonces** **no veo** esta pantalla ni ninguna forma de repartir permisos.
 6. **Dado** cualquier rol, incluido el mío, **cuando** busco el avance de un estudiante, **entonces** **no existe** ninguna consulta que me lo muestre.
+7. **Dado** una institución nueva, **cuando** la doy de alta con su nombre y su sigla, **entonces** aparece con un cupo de 3; y si la sigla ya está en uso, no me deja crearla.
+8. **Dado** una institución con lugar en su cupo, **cuando** toco «+ Cargar un plan», **entonces** empiezo el alta de un plan con esa institución ya elegida.
+
+## C.11 Épica E9 · Cursar con amigos
+
+### HU-26 · Ver qué podemos cursar juntas
+
+> **Como** estudiante que se anota con sus amigas, **quiero** ver qué materias tenemos disponibles en común, **para** elegir juntas qué cursar sin mostrarle a nadie mis notas ni mi avance.
+
+**Prioridad:** Media · **Refs:** RF-33 · CU-26 · RN-06, RN-21, RN-22
+
+**Criterios de aceptación**
+
+1. **Dado** que tengo la sesión iniciada, **cuando** creo un grupo, **entonces** obtengo un código y un link para mandar por mensaje.
+2. **Dado** un link de invitación, **cuando** lo abro, **entonces** caigo en «Sumarme a un grupo» con el código ya puesto.
+3. **Dado** que estoy en un grupo, **cuando** lo abro, **entonces** veo las materias que tienen disponibles dos o más personas: primero las de todo el grupo, después las que puedo yo con alguien más (con quiénes), y al final las del resto.
+4. **Dado** una materia en común, **cuando** la miro, **entonces** dice de qué año y cuatrimestre es en **mi** plan, aunque en la carrera de otra persona caiga en otro lado.
+5. **Dado** una materia en común que está en mi plan, **cuando** toco el árbol, **entonces** se abre enfocado en ella, y al volver sigo en el grupo.
+6. **Dado** que marco una materia como aprobada, **cuando** las demás abren el grupo, **entonces** mi lista ya está actualizada, sin que yo haga nada.
+7. **Dado** que estoy en un grupo, **cuando** alguien del grupo mira lo que comparto, **entonces** ve mi nombre, mi carrera y mi lista de disponibles, y **nada más**: ni notas, ni estados, ni el resto de mi avance.
+8. **Dado** que salgo del grupo, **cuando** confirmo, **entonces** mi lista se borra de ahí.

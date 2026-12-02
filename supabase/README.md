@@ -17,16 +17,20 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 7 | `006-correcciones-de-esquema.sql` | Las 5 correcciones de la auditoría del 11-ago: el límite de planes pasa a `universidad`, se va `plan.version`, entra el índice de `correlativa (plan_id, requiere)`, sale el índice redundante de `plan_version`, y `auditar()` deja de duplicar filas | una vez · **se puede correr cuando quieras** |
 | 8 | `007-sacar-limite-de-admin-uni.sql` | Borra `admin_uni.limite_planes` (el paso "contraer") | una vez · **DESPUÉS de deployar el código nuevo** |
 | 9 | `008-habilitar-admins.sql` | `admins_de()`, `habilitar_admin()` y `revocar_admin()`: el superadmin da y saca permisos desde `#admin`, sin tocar el SQL Editor | una vez |
-| 10 | `012-grupos.sql` | `grupo` y `grupo_miembro` (la lista de disponibles que cada una comparte), RLS para que solo las del grupo se vean, y `crear_grupo()`, `unirse_grupo()`, `salir_grupo()`. **No toca `progreso`** | una vez · **se puede correr cuando quieras** (antes o después del deploy) |
-| 11 | `013-verificar-grupos.sql` | **Prueba** las 18 reglas de los grupos simulando tres cuentas. Termina en `ROLLBACK` | después de 012 |
+| 10 | `009-cambios-sin-publicar-de-verdad.sql` | La vista `plan_editable` decide "cambios sin publicar" comparando el JSON del borrador contra el de la foto, no dos fechas | una vez |
+| 11 | `010-tres-roles-sin-intermedios.sql` | Tres roles y nada en el medio: un admin habilitado puede todo en su universidad; `habilitar_admin()` pasa a pedir solo mail y universidad. Deja las columnas `crear`/`editar`/`eliminar` vestigiales (el paso "expandir") | una vez · antes de la 011 |
+| 12 | `011-borrar-permisos-por-accion.sql` | Borra esas tres columnas (el paso "contraer") | una vez · **DESPUÉS de deployar el código que ya no las lee** |
+| 13 | `012-grupos.sql` | `grupo` y `grupo_miembro` (la lista de disponibles que cada una comparte), RLS para que solo las del grupo se vean, y `crear_grupo()`, `unirse_grupo()`, `salir_grupo()`. **No toca `progreso`** | una vez · **se puede correr cuando quieras** (antes o después del deploy) |
+| 14 | `013-verificar-grupos.sql` | **Prueba** las 18 reglas de los grupos simulando tres cuentas. Termina en `ROLLBACK` | después de 012 |
 
-### Por qué la 006 y la 007 están separadas
+### Por qué la 006 y la 007 (y la 010 y la 011) están separadas
 
 Patrón **expandir → contraer**. La 006 solo agrega: deja conviviendo `universidad.limite_planes`
 (nueva) y `admin_uni.limite_planes` (vieja), así que se puede correr con el código viejo todavía
 en producción sin romper nada. Una vez que el código nuevo está deployado y `#admin` muestra bien
 el cupo, la 007 borra la vieja. Si se hiciera todo junto habría una ventana —entre la migración y
-el deploy— en la que la base y el código no se entienden.
+el deploy— en la que la base y el código no se entienden. La 010 y la 011 repiten el patrón con
+los permisos por acción de `admin_uni`.
 
 Todos son **re-ejecutables**: correrlos dos veces deja la base igual.
 
@@ -62,17 +66,22 @@ node scripts/gen-seed-planes.mjs
 Lo genera desde `src/data/planes/*.ts` y **se niega a emitir un plan que no pase
 `validarPlan()`**. No editar `seed-planes.sql` a mano.
 
-## Los permisos (002) en una tabla
+## Los permisos en una tabla
+
+Desde la 010 hay tres roles y nada en el medio: un admin habilitado en una universidad puede
+todo sobre sus planes, hasta el cupo.
+
 
 | Acción | Estudiante | Admin de universidad | Superadmin |
 |---|---|---|---|
 | Ver planes publicados | ✓ | ✓ | ✓ |
 | Ver los borradores de su universidad | — | ✓ | ✓ |
-| Crear un plan | — | ✓ con permiso `crear` y por debajo de `limite_planes` | ✓ en cualquiera |
-| Editar materias / correlativas / títulos | — | ✓ con permiso `editar`, solo en planes de su universidad | ✓ |
-| Eliminar un plan | — | ✓ solo con permiso `eliminar` | ✓ |
+| Crear un plan | — | ✓ en su universidad, por debajo de `universidad.limite_planes` | ✓ en cualquiera |
+| Editar materias / correlativas / títulos | — | ✓ solo en planes de su universidad | ✓ |
+| Publicar y volver a una versión | — | ✓ solo en planes de su universidad | ✓ |
+| Eliminar un plan | — | ✓ solo en planes de su universidad | ✓ |
 | Mudar un plan a otra universidad | — | **✕** | ✓ |
-| Repartir roles y límites | — | — | ✓ |
+| Dar de alta universidades, repartir habilitaciones y cupos | — | — | ✓ |
 | **Ver el avance de un alumno** | **✕** | **✕** | **✕** |
 | Ver la lista de disponibles de alguien de **tu** grupo (012) | ✓ | ✓ | ✓ |
 | Ver la de alguien que **no** está en tu grupo | **✕** | **✕** | **✕** |
@@ -81,7 +90,8 @@ Los permisos se guardan en la base, **no en el token**: revocar es un `UPDATE` c
 inmediato (un claim en el JWT quedaría cacheado hasta que se refresque la sesión).
 
 Cómo convertirte en superadmin: está comentado al pie de `002-perfiles-y-permisos.sql`.
-**Habilitar a alguien ya no necesita SQL**: se hace desde `#admin` → *Permisos* (008).
+**Habilitar a alguien ya no necesita SQL**: se hace desde `#admin` → *Permisos y cupos* (008), donde
+también se fija el cupo y se da de alta una universidad.
 
 ## Correr la verificación de permisos (003)
 
@@ -121,6 +131,12 @@ Ver el historial de un plan:
 select version, publicado_at, nota, jsonb_array_length(data->'materias') as materias
   from public.plan_version where plan_id = 'uade-ing-informatica' order by version desc;
 ```
+
+## El alta de un plan no necesita nada nuevo
+
+Crear un plan pegando el listado del PDF (`#admin` → *+ Plan nuevo*) inserta el plan, sus materias y
+sus correlativas en lote con las mismas políticas de escritura de la 002: no hay migración para
+eso. La lectura del texto y el descarte de correlativas imposibles pasan en el navegador.
 
 ## Lo que NO está acá
 

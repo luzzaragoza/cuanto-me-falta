@@ -6,7 +6,7 @@
 
 1. Entrá a **[cuantomefalta.app](https://cuantomefalta.app)**.
 2. Poné tu nombre y elegí tu carrera. Listo: ya estás viendo tu plan completo, por año y cuatrimestre.
-3. La primera vez, un mini tutorial te muestra dónde está cada cosa. Si querés repetirlo: **Opciones → Ver tutorial**.
+3. La primera vez, un mini tutorial te muestra dónde está cada cosa. Si querés repetirlo: **Opciones → Ver el tutorial**.
 
 ## Marcar tus materias
 
@@ -14,10 +14,10 @@ Tocá el estado de cualquier materia y elegí cómo venís:
 
 | Estado | Significa |
 |---|---|
-| **Pendiente** | Todavía no la empecé |
-| **Cursando** | La estoy cursando ahora |
-| **Pendiente de final** | Aprobé la cursada, me falta rendir |
-| **Aprobada** | Final aprobado 🎉 |
+| **Pendiente** ☐ | Todavía no la empezaste |
+| **Cursando** (violeta, con un punto) | La estás cursando ahora |
+| **Pendiente de final** (naranja, mitad llena) | Aprobaste la cursada y te falta rendir |
+| **Aprobada** ✓ (verde) | Final aprobado 🎉 |
 
 Con cada cambio se actualizan solos el porcentaje de avance, el avance por año y cuánto te falta para cada título.
 
@@ -25,12 +25,12 @@ Con cada cambio se actualizan solos el porcentaje de avance, el avance por año 
 
 **¿Ya tenés años enteros aprobados?** No los marques de a una: al costado de cada año hay un botón **“Aprobar todo el año”** que marca todas sus materias de una sola vez. Si te arrepentís, el aviso que aparece abajo trae **Deshacer** y deja todo exactamente como estaba. Cuando el año ya está entero aprobado, el mismo botón pasa a decir **“Desmarcar el año”** y las deja en blanco. Dos detalles: las **optativas no se tocan** (esas las elegís vos, la app no sabe cuál cursaste) y las **notas nunca se borran**.
 
-**¿Y si marco algo que no cumple las correlativas?** La app no te frena — te avisa. Te dice exactamente qué materias te faltan y te ofrece un botón para verlo en el árbol. Vos decidís (capaz tenés una equivalencia que la app no conoce).
+**¿Y si marco algo que no cumple las correlativas?** La app no te frena — te avisa. Te dice exactamente qué materias te faltan y te ofrece **Ver en el árbol**. Vos decidís (capaz tenés una equivalencia que la app no conoce).
 
 ## Correlativas
 
 - **Consulta rápida:** abrí el panel de una materia y vas a ver qué **necesitás** antes (naranja) y qué **habilita** después (verde). Podés dejar varios paneles abiertos para comparar.
-- **El árbol completo:** desde el tablero abrís el **mapa de toda la carrera** — la malla con cada año como un bloque y cada cuatrimestre como una fila, con las flechas de las correlativas cercanas dibujadas en gris para que se vea de dónde sale cada materia. Tocá una materia y su línea de correlatividades **se junta como un árbol**: la vista se encuadra en esa cadena (naranja lo que necesita, verde lo que destraba, con el año·cuatrimestre de cada escalón al costado) y el resto queda desenfocado detrás. El árbol no dibuja las flechas que ya se deducen de otras (si una materia pide A y B, y B ya pide A, la flecha desde A sobra): así la rama se lee como una cadena y no como una madeja — el panel de correlativas de cada materia sí te lista todas. Un clic en cualquier otro lado (o `Escape`) te devuelve a la malla; tocar otra materia de la rama salta a su cadena. Se cierra con la ✕ o con `Escape`.
+- **El árbol completo:** desde el tablero abrís la **carrera entera como una línea de tiempo**: una columna por cuatrimestre, de izquierda a derecha, agrupadas por año, y las correlativas como líneas suaves que van siempre hacia adelante. Pasá por una materia (o tocala, en el celu) y se ilumina **toda su cadena**: naranja lo que necesitás antes, verde lo que destraba después, y el resto se apaga. Un clic la deja fija y te muestra arriba cuántas necesita y cuántas habilita; **Soltar** (o un clic en el fondo) la suelta. Con **+** y **–** acercás y alejás, **Ver todo** te muestra el plan entero, y los chips de arriba te llevan a cada año. El árbol no dibuja las flechas que ya se deducen de otras (si una materia pide A y B, y B ya pide A, la flecha desde A sobra) — el panel de correlativas de cada materia sí te lista todas. Se cierra con la flecha de volver o con `Escape`.
 
 ## Notas y promedio
 
@@ -73,7 +73,8 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
   persona cae en otro lado, igual ves dónde la tenés vos). Con el botón del **árbol** al
   lado de cada una la ves en el árbol de correlativas, y al volver seguís en el grupo.
 - "Disponible" es lo mismo que en tu plan: pendiente y con las correlativas al menos en
-  curso. Si cursás dos carreras, cuentan las dos.
+  curso. Si cursás otra carrera y marcaste algo ahí, cuenta también. Las optativas no
+  entran: la tuya y la de otra persona casi nunca son la misma materia.
 - La lista de cada persona **se actualiza sola** cuando marca materias. Al lado de cada
   nombre dice cuándo fue la última vez.
 - **Qué se comparte:** tu nombre, tu carrera y la lista de materias disponibles. **Nada
@@ -115,7 +116,21 @@ Si eso pasa **con la carrera que tenés abierta**, la app te avisa y vos decidí
 
 ## Empezar de cero
 
-Opciones → **Reiniciar** (el botón rojo). Te pide confirmación porque borra todo el progreso de esa carrera. Si tenés dudas, exportá un backup antes.
+Opciones → **Reiniciar todo** (el botón rojo). Te pide confirmación porque borra los estados y las notas de esa carrera (tu perfil queda). Si tenés dudas, exportá un backup antes.
+
+## Para quien carga los planes (administración)
+
+La administración está en **[cuantomefalta.app/#admin](https://cuantomefalta.app/#admin)** y se entra con la cuenta de Google que te habilitaron. La primera vez, un recorrido corto te muestra la pantalla.
+
+**Cargar una carrera nueva.** En tu universidad tocá **+ Plan nuevo**. Son tres pasos:
+
+1. **La carrera:** nombre, código del plan, año de vigencia y duración. Abajo aparece el identificador del plan: no se puede cambiar después, así que revisalo.
+2. **Las materias:** abrí el PDF del plan de la facultad, copiá la lista y pegala. Al costado ves en el momento cómo quedó la grilla. Conviene que se copien también los títulos de cada año y cuatrimestre ("1° año — 2° cuatrimestre"): con eso cada materia cae en su lugar. Si algo no quedó bien, después lo corregís en el editor. También podés cargarlas **a mano**, de a una.
+3. **Las correlativas:** pegá una línea por materia con sus previas, por código o por nombre, por ejemplo `Programación II: Programación I, Álgebra`. Al costado ves cuáles se cargan, cuáles no coinciden con ninguna materia y cuáles no pueden ser (una previa del mismo cuatrimestre o posterior). O elegí **conectarlas en el editor**, tocando el árbol.
+
+Al crear el plan se abre el editor. El plan queda en borrador: los alumnos no lo ven hasta que lo publicás desde **Revisar y publicar**.
+
+**Permisos y cupos** (solo superadmin). En el encabezado, **Permisos y cupos** muestra una tarjeta por institución: quién la administra (para sumar a alguien, escribí el mail con el que entra a Google; para sacarlo, **Quitar**) y cuántos planes puede tener (− y +). Desde ahí también se da de alta una institución nueva con su nombre y su sigla, y se empieza a cargar un plan con **+ Cargar un plan**.
 
 ## Preguntas frecuentes
 
