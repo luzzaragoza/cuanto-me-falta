@@ -19,6 +19,7 @@ import { ProfileModal } from './components/ProfileModal'
 import { InstalarSheet } from './components/InstalarSheet'
 import { StatePopover } from './components/StatePopover'
 import { SyncAviso } from './components/SyncAviso'
+import { PrivacidadAviso } from './components/PrivacidadAviso'
 import { SyncConflicto } from './components/SyncConflicto'
 import { ConsentModal } from './components/ConsentModal'
 import { Sync, useSyncEstado } from './state/sync'
@@ -290,6 +291,7 @@ export function App() {
         </header>
 
         {modal === 'closed' && <SyncAviso />}
+        {modal === 'closed' && <PrivacidadAviso />}
 
 
         <Dashboard

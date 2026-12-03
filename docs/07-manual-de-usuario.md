@@ -138,6 +138,8 @@ Al crear el plan se abre el editor. El plan queda en borrador: los alumnos no lo
 
 **¿Quién ve mi progreso?** Nadie. Sin cuenta queda en tu dispositivo; con cuenta se guarda cifrado en tránsito y solo tu cuenta puede leerlo — ni otras cuentas ni el público.
 
+**¿Qué son las estadísticas para universidades?** Si tenés cuenta y lo aceptás, tu avance suma a números de muchas personas juntas (por ejemplo, cuántas pueden cursar una materia), sin tu nombre, tu mail ni tus notas, y nunca de menos de 5 personas. Si no aceptás, todo sigue igual y tu cuenta queda afuera. El detalle, en la [Política de Privacidad](https://cuantomefalta.app/privacidad.html#estadisticas).
+
 **¿Los datos del plan son oficiales?** No — es un proyecto independiente, sin afiliación con UADE. Las materias y correlativas se cargan a mano —hoy, desde la administración de cada universidad— y pueden tener errores: ante cualquier decisión importante, verificá con la información oficial de la facultad.
 
 **Encontré un error o tengo una idea.** ¡Genial! Opciones → **Enviar feedback**. Si podés, contá también la **versión** que dice al pie del menú de Opciones (algo como `v2026.08.08·85803d8`): con eso sé exactamente qué estás viendo.

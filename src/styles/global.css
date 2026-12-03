@@ -5053,6 +5053,17 @@ mark {
 .sync-err {
   color: var(--peligro-fuerte);
 }
+/* la de privacidad va más callada: es un aviso, no una invitación */
+.priv-aviso {
+  background: transparent;
+  border-color: var(--line);
+}
+.priv-aviso .sa-tx {
+  color: var(--soft);
+}
+.priv-aviso .sa-tx a {
+  color: var(--ink);
+}
 
 /* ----- hoja de instalar (cierre del tutorial) ----- */
 .sheet-wrap {

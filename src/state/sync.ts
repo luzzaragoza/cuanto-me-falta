@@ -326,6 +326,18 @@ export class Sync {
     aceptar()
   }
 
+  /**
+   * Aceptó la versión nueva de la Privacidad desde la franja. A diferencia del primer
+   * consentimiento, acá el sync ya venía andando: solo se registra y se sube.
+   */
+  static actualizarConsentimiento(): void {
+    Consentimiento.aceptar()
+    Consentimiento.marcarAvisada()
+    if (userId && estado !== 'conflicto' && estado !== 'consentimiento' && estado !== 'off') {
+      void push()
+    }
+  }
+
   static rechazarConsentimiento(): void {
     rechazar()
   }
