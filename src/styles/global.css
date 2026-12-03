@@ -873,6 +873,91 @@ mark {
   white-space: nowrap;
 }
 
+/* Quiénes de tus amigos y grupos pueden cursarla: iniciales apiladas, nombres al pasar. */
+.comp {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 2px 0 2px 6px;
+  margin-left: -6px;
+  cursor: pointer;
+  font: inherit;
+}
+.comp-i {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 3px;
+  margin-left: -7px;
+  border-radius: 99px;
+  border: 2px solid var(--card);
+  background: var(--tinta-bg-2);
+  color: var(--tinta);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.comp-i:first-child {
+  margin-left: 0;
+}
+.comp-mas {
+  background: var(--line);
+  color: var(--soft);
+}
+.comp-mas-m {
+  display: none;
+}
+@media (max-width: 560px) {
+  .comp-i:nth-child(n + 2):not(.comp-mas-m) {
+    display: none;
+  }
+  .comp-mas-m {
+    display: inline-grid;
+  }
+}
+.comp-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+  max-width: 240px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(var(--ink-rgb), 0.18);
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+.comp-tip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.comp:hover .comp-tip,
+.comp:focus-visible .comp-tip,
+.comp.on .comp-tip {
+  opacity: 1;
+  transform: none;
+}
+
 /* ----- popover de estado ----- */
 @keyframes spop-in {
   from {
@@ -4850,6 +4935,85 @@ mark {
   background: var(--resalta);
   color: var(--ink);
   font-weight: 700;
+}
+.gr-bloque + .gr-bloque {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.gr-bloque-t {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--soft);
+  margin: 0 0 10px;
+}
+.gr-ini {
+  letter-spacing: -0.02em;
+}
+.gr-card .gr-ini {
+  font-size: 13px;
+}
+small.gr-mail {
+  color: var(--tinta);
+}
+/* Una solicitud que te llegó: va arriba de todo y se resuelve ahí mismo. */
+.am-solicitud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--tinta-bg-2);
+  background: var(--tinta-bg);
+  border-radius: var(--r-md);
+}
+.am-solicitud .gr-persona-tx {
+  flex: 1 1 150px;
+}
+.am-solicitud .gr-persona-tx small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-sol-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.am-sol-btns .btn {
+  width: auto;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.am-enviadas {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.am-enviadas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.am-enviadas b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.am-meta {
+  font-size: 13px;
+  color: var(--soft);
+  margin: -4px 0 14px;
 }
 .gr-personas {
   list-style: none;

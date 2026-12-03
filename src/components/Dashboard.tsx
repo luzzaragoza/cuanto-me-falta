@@ -200,7 +200,7 @@ export function Dashboard({ db, onOpenTree, onOpenNotas, onOpenGrupos }: Props) 
               <GrupoIcon />
             </span>
             <span className="nt-tx">
-              <span className="nt-t">Cursar en grupo</span>
+              <span className="nt-t">Amigos y grupos</span>
             </span>
             <span className="nt-fl" aria-hidden="true">
               <Flecha />

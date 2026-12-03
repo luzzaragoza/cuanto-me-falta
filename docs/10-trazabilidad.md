@@ -37,6 +37,8 @@ La trazabilidad conecta cada requerimiento con su historia de usuario, sus casos
 | RF-21 | Interruptor de año (aprobar / desmarcar todo el año) | HU-04 | CU-03 | RN-15 | Unit `Avance` (decidirAnio) + `Store` (setEstados e inverso) · E2E 21 |
 | RF-22 | Aviso de versión nueva del plan | HU-20 | CU-25 | RN-18 | Unit `Registro` (comparación estable) · Manual |
 | RF-33 | Cursar en grupo: materias disponibles en común | HU-26 | CU-26 | RN-06, RN-22 | Unit `grupos` (qué se comparte, el cruce, el código) · SQL `013` (18 chequeos) · Manual (con varias cuentas) |
+| RF-34 | Amigos: agregar con código, aceptar, comparar qué cursar | HU-27 | CU-27 | RN-06, RN-25 | Unit `amigos` (el cruce, las iniciales, el link) · SQL `015` (23 chequeos) · Manual (con varias cuentas) |
+| RF-35 | Iniciales de amigos y grupos en las materias del plan | HU-28 | CU-27 | RN-22, RN-25 | Unit `amigos` (`companerosPorMateria`: sin vos, cada persona una vez) · Manual |
 
 **Administración de planes** (§2.3). El *actor* de estas filas es el administrador de universidad, salvo RF-31, que es exclusivo del superadministrador.
 
@@ -81,6 +83,7 @@ La trazabilidad conecta cada requerimiento con su historia de usuario, sus casos
 | RN-22 | Un grupo ve una lista aparte, nunca el avance; salir la borra | `listaParaCompartir` / `enComun` (`lib/grupos`) · `state/grupos` · `grupo_miembro` con RLS `es_miembro` y permiso de escritura por columna (`supabase/012`, ADR-18) | Unit `grupos` (sin notas ni estados, sin optativas) · SQL `013` (18 chequeos) |
 | RN-23 | El alta no carga correlativas imposibles ni repite códigos | `leerCorrelativas` / `prepararMaterias` (`lib/altaPlan`, ADR-19) | Unit `altaPlan` |
 | RN-24 | Estadísticas para universidades: agregadas, opcionales, mínimo 5 | `Consentimiento` con versión (`lib/sync`) · `PrivacidadAviso` · Política de Privacidad (ADR-21); las vistas agregadas aún no existen | Unit `sync` (franja, versión aceptada último) · Manual |
+| RN-25 | La amistad es de a dos, se acepta, y solo con código o link | `amigo_lista`, `amigo_codigo`, `amistad` con RLS y `mis_amigos()` que filtra por estado (`supabase/014`, ADR-22) · `state/amigos` | SQL `015` (23 chequeos: nadie lee la lista de otro desde la tabla, la solicitud pendiente no muestra materias, al quitar se deja de ver, `progreso` sigue cerrado) · Unit `amigos` |
 
 ## D.4 Requerimientos no funcionales: mecanismo → verificación
 
@@ -101,15 +104,16 @@ La trazabilidad conecta cada requerimiento con su historia de usuario, sus casos
 
 ## D.5 Resumen de cobertura y brechas
 
-**Cobertura de los 33 RF:**
+**Cobertura de los 35 RF:**
 
 - **21 con verificación automatizada** (unitaria y/o end-to-end): RF-01, RF-03 a RF-08, RF-10, RF-11, RF-12, RF-15, RF-16, RF-21 y, en la administración, RF-23 a RF-29 y RF-31.
 - **8 con cobertura parcial:** RF-02 (el e2e cubre la elección de carrera en la bienvenida, no el cambio posterior), RF-13 (las iniciales del avatar tienen test; la carga de foto es manual), RF-19/RF-20 (la lógica de merge y consentimiento tiene tests unitarios; el flujo OAuth real y el sync entre dispositivos se verifican manualmente — el e2e no puede loguearse en Google), RF-22 (la comparación estable tiene tests; el aviso en pantalla es manual), RF-30 (la validación estructural al publicar corre en SQL, fuera del pipeline), RF-18 (a quién se le ofrece instalar tiene tests; la instalación en sí es manual) y RF-33 (las reglas de qué se comparte y el cruce tienen tests, y el RLS su script; el flujo con varias cuentas reales es manual).
 - **4 con verificación manual:** RF-09, RF-14, RF-17 y RF-32.
+- **RF-34 y RF-35** (amigos e iniciales en el plan): la lógica pura tiene tests unitarios y las reglas de la base, 23 chequeos en SQL; las pantallas se probaron en el navegador contra un Supabase simulado, y el ida y vuelta con dos cuentas reales es manual.
 
-**Cobertura de las 24 RN:** 21 verificadas de forma automatizada en el pipeline (RN-22 además en SQL; de RN-24, la parte que existe hoy: la versión del consentimiento y la franja); RN-11 combina test de persistencia con verificación manual del cambio de plan, y **RN-18 y RN-21 se verifican en SQL** (`supabase/003-verificar-permisos.sql` y `013-verificar-grupos.sql`), fuera de CI (§6.6).
+**Cobertura de las 25 RN:** 21 verificadas de forma automatizada en el pipeline (RN-22 además en SQL; de RN-24, la parte que existe hoy: la versión del consentimiento y la franja); RN-11 combina test de persistencia con verificación manual del cambio de plan, y **RN-18, RN-21 y RN-25 se verifican en SQL** (`supabase/003-verificar-permisos.sql`, `013-verificar-grupos.sql` y `015-verificar-amigos.sql`), fuera de CI (§6.6).
 
-**El límite estructural, dicho de frente:** todo lo que depende de una **sesión real** —el flujo de OAuth, las políticas de RLS respondiendo a un usuario concreto, el I/O de la administración con datos verdaderos— no puede correr en el pipeline, porque CI no tiene con qué loguearse. La mitigación es doble: en el cliente se testea **qué consulta se arma** (con el cliente de Supabase inyectado por constructor), y del lado de la base se corren los scripts de verificación (17 chequeos de permisos y 18 de grupos). Lo que queda afuera de las dos redes se verifica a mano, y así está marcado en la matriz.
+**El límite estructural, dicho de frente:** todo lo que depende de una **sesión real** —el flujo de OAuth, las políticas de RLS respondiendo a un usuario concreto, el I/O de la administración con datos verdaderos— no puede correr en el pipeline, porque CI no tiene con qué loguearse. La mitigación es doble: en el cliente se testea **qué consulta se arma** (con el cliente de Supabase inyectado por constructor), y del lado de la base se corren los scripts de verificación (17 chequeos de permisos, 18 de grupos y 23 de amigos). Lo que queda afuera de las dos redes se verifica a mano, y así está marcado en la matriz.
 
 **Brechas conocidas y próximos tests candidatos** (mejoras honestas, no defectos):
 
@@ -117,7 +121,7 @@ La trazabilidad conecta cada requerimiento con su historia de usuario, sus casos
 2. **RF-14:** un e2e de ida y vuelta del backup (exportar → reiniciar → importar → verificar estado).
 3. **RF-02:** un e2e del cambio de carrera posterior al onboarding, verificando que el progreso de cada plan se conserva (RN-11).
 4. **RF-25 a RF-31:** un e2e del camino completo de la administración (crear un plan pegando el listado → conectar una correlativa → publicar, y habilitar a alguien en *Permisos y cupos*), con las respuestas del backend interceptadas. Hoy cada pieza tiene tests unitarios y el recorrido se prueba en el navegador contra un Supabase simulado, pero ese script no vive en el repo ni corre en CI.
-5. **RF-33:** el mismo enfoque para los grupos (crear, sumarse con el link, ver lo común, salir), con dos sesiones simuladas.
+5. **RF-33 y RF-34:** el mismo enfoque para los grupos y los amigos (crear, sumarse o mandar solicitud con el link, aceptar, ver lo común, salir o quitar), con dos sesiones simuladas. El script ya existe (fuera del repo); falta sumarlo a CI.
 6. **Estabilidad:** los otros dos escenarios que interactúan con un aviso flotante (E2E 3 y 4) pertenecen a la misma familia que el que se corrigió congelando el reloj (§6.6): tocan el aviso enseguida, así que su ventana es chica, pero si alguno empieza a fallar de forma intermitente, la causa es esa y no otra.
 
 > La matriz se mantiene junto con el código: al agregar un requerimiento o un test, se agrega su fila o su referencia aquí.

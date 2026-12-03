@@ -22,6 +22,8 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 12 | `011-borrar-permisos-por-accion.sql` | Borra esas tres columnas (el paso "contraer") | una vez · **DESPUÉS de deployar el código que ya no las lee** |
 | 13 | `012-grupos.sql` | `grupo` y `grupo_miembro` (la lista de disponibles que cada una comparte), RLS para que solo las del grupo se vean, y `crear_grupo()`, `unirse_grupo()`, `salir_grupo()`. **No toca `progreso`** | una vez · **se puede correr cuando quieras** (antes o después del deploy) |
 | 14 | `013-verificar-grupos.sql` | **Prueba** las 18 reglas de los grupos simulando tres cuentas. Termina en `ROLLBACK` | después de 012 |
+| 15 | `014-amigos.sql` | `amigo_lista`, `amigo_codigo` y `amistad`, RLS de "lo tuyo", y `mi_codigo_amigo()`, `renovar_codigo_amigo()`, `pedir_amistad()`, `responder_amistad()`, `quitar_amistad()`, `mis_amigos()`. **No toca `progreso`** | una vez · **antes del deploy** (la app la usa al entrar con la cuenta) |
+| 16 | `015-verificar-amigos.sql` | **Prueba** las 23 reglas de los amigos simulando tres cuentas. No deja nada | después de 014 |
 
 ### Por qué la 006 y la 007 (y la 010 y la 011) están separadas
 
@@ -85,6 +87,8 @@ todo sobre sus planes, hasta el cupo.
 | **Ver el avance de un alumno** | **✕** | **✕** | **✕** |
 | Ver la lista de disponibles de alguien de **tu** grupo (012) | ✓ | ✓ | ✓ |
 | Ver la de alguien que **no** está en tu grupo | **✕** | **✕** | **✕** |
+| Ver la lista y el mail de un **amigo aceptado** (014) | ✓ | ✓ | ✓ |
+| Ver la de alguien que **no** es tu amigo (o no te aceptó todavía) | **✕** | **✕** | **✕** |
 
 Los permisos se guardan en la base, **no en el token**: revocar es un `UPDATE` con efecto
 inmediato (un claim en el JWT quedaría cacheado hasta que se refresque la sesión).

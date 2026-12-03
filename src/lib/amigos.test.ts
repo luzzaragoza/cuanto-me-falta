@@ -1,0 +1,83 @@
+import { describe, it, expect } from 'vitest'
+import { Amigo, compararConAmigo, companerosPorMateria, iniciales, linkDeAmistad } from './amigos'
+import { normalizarCodigo, type MateriaCompartida } from './grupos'
+
+const mat = (c: string, u = 'uade'): MateriaCompartida => ({ u, c, n: `Materia ${c}` })
+
+describe('Amigo.desde · el dato de red se desconfía', () => {
+  it('arma el amigo y descarta las materias sin forma', () => {
+    const a = Amigo.desde({
+      user_id: 'u1',
+      estado: 'amigo',
+      nombre: 'Ana',
+      email: 'ana@mail.com',
+      carreras: 'Ing.',
+      disponibles: [mat('A'), { c: 'sin-universidad' }, 'basura'],
+      actualizado_at: '2026-12-03T10:00:00Z',
+    })
+    expect(a?.disponibles).toEqual([mat('A')])
+    expect(a?.email).toBe('ana@mail.com')
+  })
+  it('una solicitud enviada llega sin mail ni lista', () => {
+    const a = Amigo.desde({ user_id: 'u1', estado: 'enviada', nombre: 'Ana', email: null, disponibles: [] })
+    expect(a?.email).toBeNull()
+    expect(a?.disponibles).toEqual([])
+  })
+  it('sin estado conocido, sin user_id o sin nombre no es un amigo', () => {
+    expect(Amigo.desde({ user_id: 'u1', estado: 'bloqueado', nombre: 'Ana' })).toBeNull()
+    expect(Amigo.desde({ estado: 'amigo', nombre: 'Ana' })).toBeNull()
+    expect(Amigo.desde(null)).toBeNull()
+  })
+})
+
+describe('companerosPorMateria · quién puede cursar cada materia con vos', () => {
+  const ana = { userId: 'ana', nombre: 'Ana', disponibles: [mat('A'), mat('B')] }
+  const bea = { userId: 'bea', nombre: 'Bea', disponibles: [mat('A')] }
+  const yo = { userId: 'yo', nombre: 'Luz', disponibles: [mat('A'), mat('B')] }
+
+  it('junta a amigos y grupos por materia, sin vos', () => {
+    const m = companerosPorMateria([bea, ana, yo], 'yo')
+    expect(m.get('uade:A')?.map((c) => c.nombre)).toEqual(['Ana', 'Bea'])
+    expect(m.get('uade:B')?.map((c) => c.nombre)).toEqual(['Ana'])
+  })
+
+  it('alguien que es amiga y está en dos grupos cuenta una sola vez, con el primer nombre', () => {
+    const anaEnGrupo = { userId: 'ana', nombre: 'Anita', disponibles: [mat('A')] }
+    const m = companerosPorMateria([ana, anaEnGrupo, anaEnGrupo], 'yo')
+    expect(m.get('uade:A')).toEqual([{ userId: 'ana', nombre: 'Ana' }])
+  })
+
+  it('el mismo código en otra universidad es otra materia', () => {
+    const otra = { userId: 'ota', nombre: 'Ota', disponibles: [mat('A', 'otra-uni')] }
+    expect(companerosPorMateria([otra], 'yo').get('uade:A')).toBeUndefined()
+  })
+})
+
+describe('iniciales', () => {
+  it('primera y última palabra; una sola si hay una', () => {
+    expect(iniciales('Ana María Pérez')).toBe('AP')
+    expect(iniciales('  bea ')).toBe('B')
+    expect(iniciales('')).toBe('?')
+    expect(iniciales('Ñandú')).toBe('Ñ')
+  })
+})
+
+describe('compararConAmigo · lo que pueden cursar juntos y lo que puede él', () => {
+  const ubicar = (_u: string, c: string) => ({ A: { anio: 2, cuatri: 1 }, B: { anio: 1, cuatri: 2 } })[c]
+  it('parte en comunes y solo suyas, ordenadas como el plan', () => {
+    const r = compararConAmigo([mat('A'), mat('Z')], [mat('A'), mat('B'), mat('C')], ubicar)
+    expect(r.comunes.map((f) => f.cod)).toEqual(['A'])
+    expect(r.soloSuyas.map((f) => f.cod)).toEqual(['B', 'C']) // C sin ubicación va al final
+  })
+})
+
+describe('el link y el código de amigo', () => {
+  it('el link no arrastra el hash de donde estabas', () => {
+    expect(linkDeAmistad('ABCD2345', 'https://cuantomefalta.app/#admin')).toBe(
+      'https://cuantomefalta.app/#amigo=ABCD2345',
+    )
+  })
+  it('el código se lee también del link de amigo', () => {
+    expect(normalizarCodigo('https://cuantomefalta.app/#amigo=abcd-2345')).toBe('ABCD2345')
+  })
+})

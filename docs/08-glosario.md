@@ -29,6 +29,9 @@
 | **Backup** | Archivo JSON con todo el progreso local, exportable e importable por el usuario. |
 | **Grupo** | Personas con cuenta que se suman con un **código de invitación** (8 letras y números) para ver qué materias pueden cursar juntas. Cada una comparte solo su nombre, su carrera y su lista de disponibles. |
 | **En común** | Materia que tienen disponible dos o más integrantes de un grupo: mismo código en la misma universidad. |
+| **Amigo** | Otra cuenta con la que hay una amistad **aceptada** por las dos. Se ven el nombre, el mail, la carrera y la lista de disponibles; nunca las notas ni el resto del avance. |
+| **Solicitud** (de amistad) | Pedido de amistad que espera respuesta. Quien la recibe ve el nombre y el mail de quien la mandó, y la acepta o la rechaza. |
+| **Código personal** | Las 8 letras y números con que alguien te agrega como amigo (o el link `#amigo=…`). Sin él no hay forma de encontrarte. Se puede cambiar, y el viejo deja de andar. |
 | **Borrador** (de un plan) | El plan tal como se está editando en la administración. Existe solo para quien lo edita: el estudiante nunca lo ve. |
 | **Versión publicada** | La "foto" del plan que ven los estudiantes. Publicar guarda una versión nueva y numerada; volver atrás es apuntar a una anterior. |
 | **Administrador de universidad** | Quien mantiene los planes de su universidad desde la administración. Puede crear, editar, publicar y eliminar, solo ahí adentro y hasta el cupo. |

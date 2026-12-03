@@ -57,10 +57,34 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
 
 **¿Es obligatorio?** No. Sin cuenta, la app funciona completa y tus datos no salen de tu dispositivo.
 
-## Cursar en grupo: qué pueden cursar en común
+## Amigos y grupos: qué pueden cursar juntos
 
-¿Querés anotarte con tus amigos en la misma materia? Tocá **Cursar en grupo** (debajo del
+¿Querés anotarte con tus amigos en la misma materia? Tocá **Amigos y grupos** (debajo del
 árbol y las notas). Hace falta entrar con tu cuenta de Google.
+
+### Amigos
+
+- **Invitá:** tocá **Invitar a un amigo**, poné tu nombre y **Ver mi código**. Mandá el link
+  (o el código, 8 letras y números) por WhatsApp. Quien lo abre cae en «Agregar un amigo»
+  con el código puesto y te manda una **solicitud**.
+- **Aceptá:** las solicitudes aparecen arriba, con el nombre y el mail de quien te la mandó.
+  Hasta que no aceptes, no ve nada tuyo. Las que mandaste vos dicen «esperando».
+- **Nadie te encuentra sin tu código.** No hay buscador ni lista de gente: la app sigue siendo
+  entre ustedes.
+- Tocá a un amigo y ves **qué pueden cursar juntos** y **qué más puede cursar él**, cada
+  materia en el año y cuatrimestre de **tu** plan, con el botón del árbol.
+- **Qué ve un amigo de vos:** tu nombre, tu mail, tu carrera y tus materias disponibles.
+  Nada más.
+- **Quitar de amigos** (al pie) corta todo en los dos sentidos. **Cambiar mi código** hace que
+  el link viejo deje de andar (los amigos que ya tenés siguen).
+
+### En tu plan
+
+Al lado de cada materia **disponible** aparecen unos circulitos con la inicial de los amigos y
+la gente de tus grupos que también la puede cursar. Pasá el mouse (o tocalos en el celu) y ves
+los nombres completos.
+
+### Grupos
 
 - **Creá un grupo**, ponele nombre y tocá **Copiar link** (o **Invitar** en el celu) para
   mandarlo por WhatsApp. Quien abre el link cae directo en «Sumarme a un grupo», con el

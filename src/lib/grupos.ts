@@ -11,6 +11,12 @@ import type { PlanDef } from '../data/model'
 import { Plan } from '../domain/Plan'
 import { Avance } from '../domain/Avance'
 
+/** Un link de invitación que llegó a la app: a un grupo o para agregarte de amigo. */
+export interface Invitacion {
+  tipo: 'grupo' | 'amigo'
+  codigo: string
+}
+
 /** Una materia que alguien puede cursar. `u` va porque el código es único por universidad. */
 export interface MateriaCompartida {
   /** universidad */
@@ -241,10 +247,11 @@ const CODIGO_OK = /^[A-HJKMNP-Z2-9]{8}$/
 
 /**
  * Lee un código como lo pegue o lo dicte la gente: con guión, en minúsculas, con
- * espacios, o el link entero de invitación. Devuelve los 8 caracteres o `null`.
+ * espacios, o el link entero de invitación (de un grupo o de un amigo: el formato es
+ * el mismo). Devuelve los 8 caracteres o `null`.
  */
 export function normalizarCodigo(texto: string): string | null {
-  const desdeLink = /grupo=([^&\s]+)/i.exec(texto)
+  const desdeLink = /(?:grupo|amigo)=([^&\s]+)/i.exec(texto)
   const crudo = (desdeLink ? desdeLink[1] : texto).toUpperCase().replace(/[^A-Z0-9]/g, '')
   return CODIGO_OK.test(crudo) ? crudo : null
 }

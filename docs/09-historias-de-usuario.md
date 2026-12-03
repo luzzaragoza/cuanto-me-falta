@@ -18,7 +18,7 @@ Estas historias son la **vista ágil del mismo alcance** definido en los requeri
 | E6 · Mi avance en todos lados | Cuenta opcional y sincronización entre dispositivos | HU-18, HU-19 |
 | E7 · Planes que se mantienen | Que el plan se corrija sin que el estudiante pierda nada | HU-20 |
 | E8 · Cargar y mantener un plan | Que una universidad mantenga sus propios planes, sin código ni deploy | HU-21 a HU-25 |
-| E9 · Cursar con amigos | Saber qué materias se pueden cursar juntas, sin mostrar el avance propio | HU-26 |
+| E9 · Cursar con amigos | Saber qué materias se pueden cursar juntas, sin mostrar el avance propio | HU-26 a HU-28 |
 
 Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien mantiene los datos académicos (§2.2). Se incorporaron cuando la carga de planes dejó de ser código y pasó a ser una pantalla.
 
@@ -386,3 +386,32 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 6. **Dado** que marco una materia como aprobada, **cuando** las demás abren el grupo, **entonces** mi lista ya está actualizada, sin que yo haga nada.
 7. **Dado** que estoy en un grupo, **cuando** alguien del grupo mira lo que comparto, **entonces** ve mi nombre, mi carrera y mi lista de disponibles, y **nada más**: ni notas, ni estados, ni el resto de mi avance.
 8. **Dado** que salgo del grupo, **cuando** confirmo, **entonces** mi lista se borra de ahí.
+
+### HU-27 · Agregar a mis amigas y ver qué pueden cursar
+
+> **Como** estudiante, **quiero** agregar a mis amigas con un código y ver qué materias pueden cursar ellas, **para** ponernos de acuerdo en qué anotarnos, sin que la app se vuelva pública.
+
+**Prioridad:** Media · **Refs:** RF-34 · CU-27 · RN-21, RN-25
+
+**Criterios de aceptación**
+
+1. **Dado** que tengo la sesión iniciada, **cuando** toco «Invitar a un amigo» y pongo mi nombre, **entonces** veo mi código personal y un link para mandar.
+2. **Dado** el link de una amiga, **cuando** lo abro, **entonces** caigo en «Agregar un amigo» con el código ya puesto.
+3. **Dado** que mandé una solicitud, **cuando** mi amiga abre la app, **entonces** ve mi nombre y mi mail y puede aceptarla o rechazarla; hasta que acepte, no ve mis materias.
+4. **Dado** que me aceptó, **cuando** la toco, **entonces** veo su mail, su carrera, las materias que **podemos cursar juntas** y las que **además puede cursar ella**, cada una en el año y cuatrimestre de **mi** plan.
+5. **Dado** que alguien no es mi amiga, **cuando** usa la app, **entonces** no hay forma de encontrarme: sin mi código, no existo para ella.
+6. **Dado** que quito a una amiga, **cuando** confirmo, **entonces** ninguna de las dos ve más nada de la otra.
+7. **Dado** que cambio mi código, **cuando** alguien abre el link viejo, **entonces** no le encuentra a nadie; mis amigas de antes siguen.
+
+### HU-28 · Ver en mi plan quién puede cursar cada materia conmigo
+
+> **Como** estudiante, **quiero** ver en mi propio plan quiénes de mis amigas y mis grupos pueden cursar cada materia, **para** decidir sin tener que entrar a cada una.
+
+**Prioridad:** Media · **Refs:** RF-35 · CU-27 · RN-22, RN-25
+
+**Criterios de aceptación**
+
+1. **Dado** una materia disponible que también puede cursar una amiga o alguien de mis grupos, **cuando** miro el plan, **entonces** veo un círculo con su inicial al lado de la materia.
+2. **Dado** que hay más de tres personas, **cuando** miro el plan, **entonces** veo tres círculos y un «+N».
+3. **Dado** los círculos, **cuando** paso el mouse (o los toco en el celu), **entonces** veo los nombres completos.
+4. **Dado** alguien que es mi amiga y además está en mi grupo, **cuando** miro el plan, **entonces** aparece una sola vez.
