@@ -12,15 +12,16 @@
 -- La app sigue siendo íntima: no hay buscador, no se encuentra a nadie por el mail,
 -- y sin aceptar no se ve nada.
 --
--- QUÉ VE UN AMIGO de vos (y vos de él): tu nombre, tu MAIL, tu carrera y tu lista
--- de materias disponibles. Lo mismo que un grupo, más el mail — el mail solo lo ven
+-- QUÉ VE UN AMIGO de vos (y vos de él): tu nombre, tu MAIL, tu FOTO de Google, tu
+-- carrera y tu lista de materias disponibles. Lo mismo que un grupo, más el mail — el mail solo lo ven
 -- los amigos ACEPTADOS (decisión de producto, 3-dic). Quien te manda una solicitud
 -- te muestra su nombre y su mail para que sepas quién es: eligió mandarla.
 --
 -- LA DECISIÓN QUE ORDENA TODO (la misma que la 012): `progreso` NO SE TOCA. Lo que
 -- ve un amigo es una FOTO aparte (`amigo_lista`) que sube la app de cada uno, con
 -- códigos y nombres de materias. Y el mail no se copia a ninguna tabla: lo lee
--- `mis_amigos()` de `auth.users` en el momento, solo para amigos aceptados.
+-- `mis_amigos()` de `auth.users` en el momento, solo para amigos aceptados. La foto
+-- de Google, igual (la que guarda Supabase en `raw_user_meta_data`, solo si es https).
 
 -- ── Tablas ────────────────────────────────────────────────────────────────
 -- Lo que tus amigos ven de vos. Una fila por cuenta (no una por amigo, como en los
@@ -252,15 +253,18 @@ end;
 $$;
 
 -- ── Lo que ves ────────────────────────────────────────────────────────────
--- estado: 'amigo'    → nombre, mail, carrera y lista
---         'recibida' → nombre y mail de quien te la mandó (nada de su lista todavía)
+-- estado: 'amigo'    → nombre, mail, foto, carrera y lista
+--         'recibida' → nombre, mail y foto de quien te la mandó (nada de su lista todavía)
 --         'enviada'  → solo el nombre (todavía no aceptó: no muestra nada más)
-create or replace function public.mis_amigos()
+-- (drop: si cambian las columnas que devuelve, `create or replace` no alcanza)
+drop function if exists public.mis_amigos();
+create function public.mis_amigos()
 returns table (
   user_id uuid,
   estado text,
   nombre text,
   email text,
+  foto text,
   carreras text,
   disponibles jsonb,
   actualizado_at timestamptz
@@ -283,6 +287,9 @@ as $$
          m.estado,
          coalesce(l.nombre, '—'),
          case when m.estado in ('amigo', 'recibida') then u.email::text end,
+         case when m.estado in ('amigo', 'recibida')
+               and u.raw_user_meta_data->>'avatar_url' like 'https://%'
+              then u.raw_user_meta_data->>'avatar_url' end,
          case when m.estado = 'amigo' then coalesce(l.carreras, '') else '' end,
          case when m.estado = 'amigo' then coalesce(l.disponibles, '[]'::jsonb) else '[]'::jsonb end,
          case when m.estado = 'amigo' then l.actualizado_at end

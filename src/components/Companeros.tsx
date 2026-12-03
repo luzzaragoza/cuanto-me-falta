@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { iniciales, type Companero } from '../lib/amigos'
+import { type Companero } from '../lib/amigos'
+import { FotoPersona } from './FotoPersona'
 
 const MAX_VISIBLES = 3
 
 /**
- * Los circulitos con las iniciales de quienes pueden cursar la materia con vos. Al pasar
+ * Los circulitos con la foto (o la inicial) de quienes pueden cursar la materia con vos. Al pasar
  * el mouse (o con el foco, o tocándolos en el celu) se ven los nombres completos.
  */
 export function Companeros({ personas }: { personas: readonly Companero[] }) {
@@ -40,9 +41,7 @@ export function Companeros({ personas }: { personas: readonly Companero[] }) {
     >
       {/* una letra por persona: dos no entran en el círculo sin pisarse con el de al lado */}
       {visibles.map((p) => (
-        <span key={p.userId} className="comp-i" aria-hidden="true">
-          {iniciales(p.nombre)[0]}
-        </span>
+        <FotoPersona key={p.userId} className="comp-i" nombre={p.nombre} foto={p.foto} una />
       ))}
       {resto > 0 && (
         <span className="comp-i comp-mas" aria-hidden="true">

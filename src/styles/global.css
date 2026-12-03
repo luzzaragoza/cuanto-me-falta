@@ -5015,6 +5015,219 @@ small.gr-mail {
   color: var(--soft);
   margin: -4px 0 14px;
 }
+/* La foto de Google en el círculo de una persona (si no carga, quedan las iniciales). */
+.gr-ini.con-foto,
+.comp-i.con-foto {
+  padding: 0;
+  overflow: hidden;
+  background: var(--line);
+}
+.gr-ini.con-foto img,
+.comp-i.con-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.comp-i.con-foto {
+  width: 24px;
+}
+.am-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -4px 0 14px;
+}
+.am-cabeza .am-meta {
+  margin: 0;
+}
+.gr-ini.am-foto {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+.am-pack {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+.am-pack small {
+  color: var(--soft);
+}
+
+/* ── Inscripción: packs ── */
+.pk-num {
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.pk-cuando {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 0 12px;
+}
+.pk-cuando small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.pk-periodo {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 6px 8px;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-sm, 8px);
+  background: var(--card);
+}
+.pk-mio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--resalta);
+  color: var(--ink);
+}
+.pk-mio-tx {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.pk-mio-tx .pk-num {
+  font-size: 22px;
+}
+.pk-mio-tx small {
+  font-size: 13px;
+}
+.pk-mio-btns {
+  display: flex;
+  gap: 12px;
+}
+.pk-form .gr-aviso {
+  margin-top: 10px;
+}
+.pk-campos {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.pk-campo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pk-campo .flabel {
+  margin: 0 0 4px;
+}
+.pk-campo:first-child {
+  flex: 0 0 108px;
+}
+.pk-campo-num {
+  flex: 1 1 auto;
+}
+.pk-campo-num .gr-input {
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+}
+.pk-campos .btn {
+  height: 46px;
+  flex: none;
+}
+.pk-sub {
+  display: block;
+  margin: 14px 0 8px;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.pk-amigos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pk-amigos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pk-amigo-tx {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pk-amigo-tx small {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.pk-amigos .pk-num {
+  font-size: 15px;
+}
+.pk-juntos {
+  font-size: 12px;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: var(--r-xs);
+  background: var(--resalta);
+  color: var(--ink);
+  font-weight: 700;
+}
+.pk-conocidos {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pk-conocidos .pk-sub {
+  margin-bottom: 0;
+}
+.pk-anio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.pk-anio > span:first-child {
+  flex: 0 0 52px;
+  color: var(--soft);
+}
+.pk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pk-chip {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line-fuerte);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.pk-chip:hover:not(:disabled) {
+  background: var(--tinta-bg-2);
+}
+.pk-chip.mio {
+  background: var(--resalta);
+  border-color: transparent;
+}
+.pk-chip:disabled {
+  cursor: default;
+}
 .gr-personas {
   list-style: none;
   margin: 0;

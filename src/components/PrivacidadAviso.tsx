@@ -43,7 +43,8 @@ export function PrivacidadAviso() {
         <a href={`${base}privacidad.html#estadisticas`} target="_blank" rel="noreferrer">
           Privacidad
         </a>
-        : estadísticas anónimas para universidades, sin nombres ni notas.
+        : estadísticas anónimas para universidades (sin nombres ni notas) y tu foto de Google en
+        tus grupos.
       </span>
       <div className="sa-acts">
         <button className="btn sa-btn" onClick={aceptar}>

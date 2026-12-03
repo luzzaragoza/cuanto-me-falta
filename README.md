@@ -25,7 +25,7 @@
 - 📊 **Seguí tu avance** — el % aprobado y cuánto te falta para cada título (Analista, Ingeniero, Técnico…).
 - ✏️ **Cargá tus notas** — y mirá tu promedio.
 - ☁️ **Sincronizá entre dispositivos** — entrá con Google (opcional) y tu avance te sigue del celu a la compu.
-- 👯 **Amigos y grupos** — agregá a tus amigos con un código, mirá qué pueden cursar juntos y, en tu plan, quién puede cursar cada materia con vos. También grupos para ver qué tienen en común. Solo se comparte la lista de disponibles (y tu mail, con los amigos que aceptaste), nunca tus notas.
+- 👯 **Amigos y grupos** — agregá a tus amigos con un código, mirá qué pueden cursar juntos y, en tu plan, quién puede cursar cada materia con vos. En la inscripción, a qué pack se anota cada uno. También grupos para ver qué tienen en común. Solo se comparte la lista de disponibles (y tu mail, con los amigos que aceptaste), nunca tus notas.
 - 📱 **Instalala en el celu** — "agregar a inicio" y la usás como una app más.
 
 Si cursás dos carreras que comparten materias, lo que aprobaste en una figura aprobado en la otra: no la marcás dos veces.

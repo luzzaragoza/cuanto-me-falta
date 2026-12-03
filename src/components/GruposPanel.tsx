@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useSession, Auth } from '../state/auth'
 import { Grupos, useGrupos, type Grupo } from '../state/grupos'
 import { Amigos, useAmigos } from '../state/amigos'
-import { compararConAmigo, iniciales, linkDeAmistad, type Amigo, type FilaAmigo } from '../lib/amigos'
+import { compararConAmigo, linkDeAmistad, type Amigo, type FilaAmigo } from '../lib/amigos'
+import { Packs, usePacks } from '../state/packs'
+import { textoPeriodo } from '../lib/packs'
+import { FotoPersona } from './FotoPersona'
+import { PackBloque } from './PackBloque'
 import { useDB } from '../state/store'
 import {
   MAX_NOMBRE,
@@ -79,8 +83,8 @@ function QueSeComparte({ amigos = false }: { amigos?: boolean }) {
   return (
     <p className="gr-aviso">
       {amigos
-        ? 'Si te acepta, se ven el nombre, el mail, la carrera y las materias disponibles. Nada más.'
-        : 'El grupo ve tu nombre, tu carrera y tus materias disponibles. Nada más.'}{' '}
+        ? 'Si te acepta, se ven el nombre, el mail, la foto de Google, la carrera y las materias disponibles. Nada más.'
+        : 'El grupo ve tu nombre, tu foto de Google, tu carrera y tus materias disponibles. Nada más.'}{' '}
       <a href={`${base}privacidad.html`} target="_blank" rel="noreferrer">
         Privacidad
       </a>
@@ -97,7 +101,7 @@ export function GruposPanel({
   onVerArbol,
 }: Props) {
   const session = useSession()
-  const { grupos, cargando, error } = useGrupos()
+  const { grupos, fotos, cargando, error } = useGrupos()
   const amigos = useAmigos()
   const { closing, requestClose, onExitEnd } = useExitAnimation(onClose)
   const { pedir, dialogo } = useConfirmar()
@@ -114,10 +118,12 @@ export function GruposPanel({
     if (!session) return
     void Grupos.cargar()
     void Amigos.cargar()
+    void Packs.cargar()
     const t = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return
       void Grupos.cargar()
       void Amigos.cargar()
+      void Packs.cargar()
     }, REFRESCO_MS)
     return () => window.clearInterval(t)
   }, [session])
@@ -246,6 +252,7 @@ export function GruposPanel({
               grupo={abierto}
               yo={session.user.id}
               mails={mails}
+              fotos={fotos}
               onVerArbol={onVerArbol && ((cod) => onVerArbol(cod, { tipo: 'grupo', id: abierto.id }))}
               onSalir={() =>
                 pedir({
@@ -271,6 +278,7 @@ export function GruposPanel({
                 onInvitar={() => setVista({ tipo: 'invitarAmigo' })}
                 onAgregar={() => setVista({ tipo: 'agregarAmigo' })}
               />
+              <PackBloque amigos={amigos.amigos ?? []} />
               <Inicio
                 grupos={grupos}
                 cargando={cargando}
@@ -574,6 +582,7 @@ function DetalleGrupo({
   grupo,
   yo,
   mails,
+  fotos,
   onSalir,
   onVerArbol,
 }: {
@@ -581,6 +590,8 @@ function DetalleGrupo({
   yo: string
   /** el mail de quienes además son tus amigos (a los demás no se les ve) */
   mails: ReadonlyMap<string, string>
+  /** la foto de Google de cada integrante, si la tiene */
+  fotos: ReadonlyMap<string, string>
   onSalir: () => void
   onVerArbol?: (cod: string) => void
 }) {
@@ -670,9 +681,7 @@ function DetalleGrupo({
         <ul className="gr-personas">
           {grupo.miembros.map((m) => (
             <li key={m.userId}>
-              <span className="gr-ini" aria-hidden="true">
-                {(m.nombre.trim()[0] ?? '?').toUpperCase()}
-              </span>
+              <FotoPersona className="gr-ini" nombre={m.nombre} foto={fotos.get(m.userId)} una />
               <span className="gr-persona-tx">
                 <b>{m.userId === yo ? `${m.nombre} (vos)` : m.nombre}</b>
                 {mails.get(m.userId) && <small className="gr-mail">{mails.get(m.userId)}</small>}
@@ -739,9 +748,7 @@ function InicioAmigos(props: {
         <ul className="gr-lista">
           {recibidas.map((a) => (
             <li key={a.userId} className="am-solicitud">
-              <span className="gr-ini" aria-hidden="true">
-                {iniciales(a.nombre)}
-              </span>
+              <FotoPersona className="gr-ini" nombre={a.nombre} foto={a.foto} />
               <span className="gr-persona-tx">
                 <b>{a.nombre}</b>
                 {a.email && <small className="gr-mail">{a.email}</small>}
@@ -776,9 +783,7 @@ function InicioAmigos(props: {
             return (
               <li key={a.userId}>
                 <button type="button" className="gr-card" onClick={() => props.onAbrir(a.userId)}>
-                  <span className="gr-ini" aria-hidden="true">
-                    {iniciales(a.nombre)}
-                  </span>
+                  <FotoPersona className="gr-ini" nombre={a.nombre} foto={a.foto} />
                   <span className="gr-card-tx">
                     <b>{a.nombre}</b>
                     <small>{[a.email, a.carreras].filter(Boolean).join(' · ')}</small>
@@ -878,8 +883,8 @@ function InvitarAmigo({
           autoFocus
         />
         <p className="gr-aviso">
-          Tus amigos ven tu nombre, tu mail, tu carrera y tus materias disponibles. Nada
-          más.{' '}
+          Tus amigos ven tu nombre, tu mail, tu foto de Google, tu carrera y tus materias
+          disponibles. Nada más.{' '}
           <a href={`${base}privacidad.html`} target="_blank" rel="noreferrer">
             Privacidad
           </a>
@@ -940,7 +945,7 @@ function InvitarAmigo({
       </div>
       <p className="gr-aviso">
         Te llega una solicitud y la aceptás vos. Recién ahí se ven el nombre, el mail, la
-        carrera y las materias disponibles.
+        foto, la carrera y las materias disponibles.
       </p>
       <button
         className="lnk gr-salir"
@@ -1095,6 +1100,7 @@ function DetalleAmigo({
   onVerArbol?: (cod: string) => void
 }) {
   const mias = useMiLista()
+  const packs = usePacks()
   const { comunes, soloSuyas } = useMemo(
     () => compararConAmigo(mias, amigo.disponibles, ubicar),
     [mias, amigo.disponibles],
@@ -1103,10 +1109,20 @@ function DetalleAmigo({
     amigo.carreras,
     amigo.actualizadoAt && `actualizado ${haceCuanto(amigo.actualizadoAt)}`,
   ].filter(Boolean)
+  const suPack = packs.deAmigos.find((p) => p.userId === amigo.userId)
 
   return (
     <>
-      {meta.length > 0 && <p className="am-meta">{meta.join(' · ')}</p>}
+      <div className="am-cabeza">
+        <FotoPersona className="gr-ini am-foto" nombre={amigo.nombre} foto={amigo.foto} />
+        {meta.length > 0 && <p className="am-meta">{meta.join(' · ')}</p>}
+      </div>
+      {suPack && (
+        <p className="am-pack">
+          Se anota al pack <b className="pk-num">{suPack.pack}</b>
+          <small>{textoPeriodo(suPack.periodo)}</small>
+        </p>
+      )}
       {amigo.disponibles.length === 0 ? (
         <div className="gr-vacio">
           <p>No tiene materias disponibles por ahora.</p>

@@ -6,6 +6,7 @@ import { Analytics } from './lib/analytics'
 import { Sync } from './state/sync'
 import { Grupos } from './state/grupos'
 import { Amigos } from './state/amigos'
+import { Packs } from './state/packs'
 import { RefrescoDePlanes } from './state/planesRemoto'
 import { store } from './state/store'
 import { toast } from './lib/toast'
@@ -16,6 +17,7 @@ Analytics.sesion() // retención: día activo + regreso (la vuelta-a-mirar)
 Sync.iniciar() // no-op sin backend configurado (dev/CI sin credenciales)
 Grupos.iniciar() // ídem: mantiene al día la lista que compartís con tus grupos
 Amigos.iniciar() // ídem, con tus amigos
+Packs.iniciar() // a qué pack te anotás vos y tus amigos
 // Planes del backend al caché, en idle. No reemplaza nada en caliente: si el plan que
 // estás mirando cambió, se avisa y decidís vos cuándo — nada se mueve debajo del mouse.
 RefrescoDePlanes.programar(() => {

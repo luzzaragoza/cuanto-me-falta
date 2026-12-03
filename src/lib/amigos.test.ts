@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Amigo, compararConAmigo, companerosPorMateria, iniciales, linkDeAmistad } from './amigos'
+import { Amigo, compararConAmigo, companerosPorMateria, fotoValida, iniciales, linkDeAmistad } from './amigos'
 import { normalizarCodigo, type MateriaCompartida } from './grupos'
 
 const mat = (c: string, u = 'uade'): MateriaCompartida => ({ u, c, n: `Materia ${c}` })
@@ -42,9 +42,10 @@ describe('companerosPorMateria · quién puede cursar cada materia con vos', () 
   })
 
   it('alguien que es amiga y está en dos grupos cuenta una sola vez, con el primer nombre', () => {
-    const anaEnGrupo = { userId: 'ana', nombre: 'Anita', disponibles: [mat('A')] }
+    const anaEnGrupo = { userId: 'ana', nombre: 'Anita', foto: 'https://f/ana', disponibles: [mat('A')] }
     const m = companerosPorMateria([ana, anaEnGrupo, anaEnGrupo], 'yo')
-    expect(m.get('uade:A')).toEqual([{ userId: 'ana', nombre: 'Ana' }])
+    // el nombre, el de amiga; la foto, la del grupo (como amiga no tenía)
+    expect(m.get('uade:A')).toEqual([{ userId: 'ana', nombre: 'Ana', foto: 'https://f/ana' }])
   })
 
   it('el mismo código en otra universidad es otra materia', () => {
@@ -79,5 +80,29 @@ describe('el link y el código de amigo', () => {
   })
   it('el código se lee también del link de amigo', () => {
     expect(normalizarCodigo('https://cuantomefalta.app/#amigo=abcd-2345')).toBe('ABCD2345')
+  })
+})
+
+describe('fotoValida · solo una foto de verdad entra a un <img>', () => {
+  it('acepta la de Google (https)', () => {
+    expect(fotoValida('https://lh3.googleusercontent.com/a/abc=s96-c')).toBe(
+      'https://lh3.googleusercontent.com/a/abc=s96-c',
+    )
+  })
+  it('descarta todo lo demás', () => {
+    for (const x of ['javascript:alert(1)', 'data:image/svg+xml,<svg/>', 'http://x.com/a.png', '', null, 3, 'https://x.com/a b']) {
+      expect(fotoValida(x)).toBeNull()
+    }
+  })
+  it('Amigo.desde trae la foto, y una mala queda en nada', () => {
+    const base = { user_id: 'u1', estado: 'amigo', nombre: 'Ana' }
+    expect(Amigo.desde({ ...base, foto: 'https://lh3.googleusercontent.com/a/x' })?.foto).toBe(
+      'https://lh3.googleusercontent.com/a/x',
+    )
+    expect(Amigo.desde({ ...base, foto: 'javascript:alert(1)' })?.foto).toBeNull()
+  })
+  it('los compañeros de cada materia llevan su foto', () => {
+    const m = companerosPorMateria([{ userId: 'a', nombre: 'Ana', foto: 'https://f/a', disponibles: [mat('A')] }], 'yo')
+    expect(m.get('uade:A')).toEqual([{ userId: 'a', nombre: 'Ana', foto: 'https://f/a' }])
   })
 })

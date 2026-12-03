@@ -32,6 +32,7 @@
 | **Amigo** | Otra cuenta con la que hay una amistad **aceptada** por las dos. Se ven el nombre, el mail, la carrera y la lista de disponibles; nunca las notas ni el resto del avance. |
 | **Solicitud** (de amistad) | Pedido de amistad que espera respuesta. Quien la recibe ve el nombre y el mail de quien la mandó, y la acepta o la rechaza. |
 | **Código personal** | Las 8 letras y números con que alguien te agrega como amigo (o el link `#amigo=…`). Sin él no hay forma de encontrarte. Se puede cambiar, y el viejo deja de andar. |
+| **Pack** | En la inscripción de UADE, lo primero que se habilita: un número (por ejemplo `1478`) que agrupa las materias de un año académico, una carrera y un turno. En la app, cada uno carga a cuál se anota; sus amigos lo ven con su nombre y el resto de la carrera, solo el número. Las comisiones de cada materia (el «Curso») quedan para más adelante. |
 | **Borrador** (de un plan) | El plan tal como se está editando en la administración. Existe solo para quien lo edita: el estudiante nunca lo ve. |
 | **Versión publicada** | La "foto" del plan que ven los estudiantes. Publicar guarda una versión nueva y numerada; volver atrás es apuntar a una anterior. |
 | **Administrador de universidad** | Quien mantiene los planes de su universidad desde la administración. Puede crear, editar, publicar y eliminar, solo ahí adentro y hasta el cupo. |

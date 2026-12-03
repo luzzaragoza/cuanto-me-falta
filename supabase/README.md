@@ -24,6 +24,8 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 14 | `013-verificar-grupos.sql` | **Prueba** las 18 reglas de los grupos simulando tres cuentas. Termina en `ROLLBACK` | después de 012 |
 | 15 | `014-amigos.sql` | `amigo_lista`, `amigo_codigo` y `amistad`, RLS de "lo tuyo", y `mi_codigo_amigo()`, `renovar_codigo_amigo()`, `pedir_amistad()`, `responder_amistad()`, `quitar_amistad()`, `mis_amigos()`. **No toca `progreso`** | una vez · **antes del deploy** (la app la usa al entrar con la cuenta) |
 | 16 | `015-verificar-amigos.sql` | **Prueba** las 23 reglas de los amigos simulando tres cuentas. No deja nada | después de 014 |
+| 17 | `016-packs-y-fotos.sql` | `pack_eleccion` (a qué pack se anota cada uno), `packs_conocidos()` (solo año y número), `packs_de_mis_amigos()` y `fotos_de_mis_grupos()`. **No toca `progreso`** (de ahí solo lee la versión del consentimiento) | una vez · después de 012 y 014 · **antes del deploy** |
+| 18 | `017-verificar-packs-y-fotos.sql` | **Prueba** las 24 reglas de packs y fotos simulando tres cuentas. No deja nada | después de 016 |
 
 ### Por qué la 006 y la 007 (y la 010 y la 011) están separadas
 
@@ -89,6 +91,8 @@ todo sobre sus planes, hasta el cupo.
 | Ver la de alguien que **no** está en tu grupo | **✕** | **✕** | **✕** |
 | Ver la lista y el mail de un **amigo aceptado** (014) | ✓ | ✓ | ✓ |
 | Ver la de alguien que **no** es tu amigo (o no te aceptó todavía) | **✕** | **✕** | **✕** |
+| Ver a qué pack se anota un **amigo aceptado** (016) | ✓ | ✓ | ✓ |
+| Ver el pack de alguien que no es tu amigo: **solo el número**, sin quién ni cuántos | ✓ | ✓ | ✓ |
 
 Los permisos se guardan en la base, **no en el token**: revocar es un `UPDATE` con efecto
 inmediato (un claim en el JWT quedaría cacheado hasta que se refresque la sesión).

@@ -2,7 +2,7 @@
 
 ## 3.1 Actores
 
-- **Estudiante:** usuario de la aplicación (CU-01 a CU-16 y CU-25 a CU-27). No necesita cuenta; con una, además sincroniza, agrega amigos y arma grupos.
+- **Estudiante:** usuario de la aplicación (CU-01 a CU-16 y CU-25 a CU-28). No necesita cuenta; con una, además sincroniza, agrega amigos y arma grupos.
 - **Administrador de universidad:** carga y mantiene los planes de su universidad desde `#admin` (CU-17 a CU-23).
 - **Superadministrador:** además de lo anterior en cualquier universidad, da de alta instituciones, habilita administradores y fija cupos (CU-24). Ver §2.2.
 
@@ -40,7 +40,8 @@
 | CU-24 | Gestionar permisos, cupos e instituciones | RF-31, RF-25 |
 | CU-25 | Actualizar el plan cuando hay una versión nueva | RF-22 |
 | CU-26 | Ver qué cursar en común con un grupo | RF-33 |
-| CU-27 | Agregar amigos y comparar qué cursar | RF-34, RF-35 |
+| CU-27 | Agregar amigos y comparar qué cursar | RF-34, RF-35, RF-37 |
+| CU-28 | Ponerse de acuerdo en el pack de inscripción | RF-36 |
 
 ## 3.4 Especificación
 
@@ -544,4 +545,32 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 
 **Postcondiciones**
 
-- Un amigo aceptado ve **solo** el nombre, el mail, la carrera y la lista de disponibles; la lista se mantiene al día sola (RN-25). `progreso` no se toca (RN-21).
+- Un amigo aceptado ve **solo** el nombre, el mail, la foto de Google, la carrera y la lista de disponibles; la lista se mantiene al día sola (RN-25, RN-27). `progreso` no se toca (RN-21).
+
+---
+
+### CU-28 · Ponerse de acuerdo en el pack de inscripción
+
+| Campo | Detalle |
+|---|---|
+| **Actor** | Estudiante (con cuenta) |
+| **Precondiciones** | La sincronización está configurada en el sitio publicado. |
+| **Disparador** | Se abre la inscripción a packs: el estudiante toca **Amigos y grupos** y mira el bloque **Inscripción**. |
+
+**Flujo principal**
+
+1. El bloque muestra el cuatrimestre de la inscripción que viene (por ejemplo «2027 · 1° cuatrimestre») y la carrera activa.
+2. Ve a qué pack se anota cada uno de sus **amigos**, y los **números que ya cargó su carrera**, por año académico, sin nombres ni cantidades.
+3. Elige su pack: toca uno de la lista o escribe el número, con el año (de entrada, el de la mayoría de sus materias disponibles), y toca **Guardar**.
+4. El bloque muestra **Tu pack** y, al lado de los amigos que eligieron el mismo, «con vos». El detalle de cada amigo dice a qué pack se anota.
+
+**Flujos alternativos**
+
+- **1a. Otro cuatrimestre:** con el selector, el siguiente.
+- **3a. Lo que escribió no es un número:** no se puede guardar (el pack es el número, no la descripción como `3T1621B`).
+- **4a. Cambiar o borrar:** desde **Tu pack**.
+- **2a. Un amigo de otra carrera:** aparece con su carrera en lugar del año.
+
+**Postcondiciones**
+
+- Los amigos aceptados ven el pack con el nombre; el resto de la carrera, solo el número (RN-26). `progreso` no se toca (RN-21).

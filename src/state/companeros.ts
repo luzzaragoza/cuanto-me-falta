@@ -11,7 +11,7 @@ import { useSession } from './auth'
 export function useCompaneros(): Map<string, Companero[]> {
   const session = useSession()
   const { amigos } = useAmigos()
-  const { grupos } = useGrupos()
+  const { grupos, fotos } = useGrupos()
   const yo = session?.user.id ?? null
   return useMemo(
     () =>
@@ -19,10 +19,17 @@ export function useCompaneros(): Map<string, Companero[]> {
         [
           // los amigos primero: su nombre manda si además está en un grupo
           ...(amigos ?? []).filter((a) => a.estado === 'amigo'),
-          ...(grupos ?? []).flatMap((g) => g.miembros),
+          ...(grupos ?? []).flatMap((g) =>
+            g.miembros.map((m) => ({
+              userId: m.userId,
+              nombre: m.nombre,
+              foto: fotos.get(m.userId) ?? null,
+              disponibles: m.disponibles,
+            })),
+          ),
         ],
         yo,
       ),
-    [amigos, grupos, yo],
+    [amigos, grupos, fotos, yo],
   )
 }

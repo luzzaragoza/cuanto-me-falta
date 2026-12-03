@@ -2,7 +2,8 @@
 // base vive en `state/amigos.ts`; la base, en `supabase/014-amigos.sql`.
 //
 // Lo que ves de un amigo es lo mismo que de alguien de tu grupo (nombre, carrera y
-// materias disponibles) más su mail, y solo cuando la amistad está aceptada. Tu
+// materias disponibles) más su mail y su foto de Google, y solo cuando la amistad está
+// aceptada (o cuando te mandó una solicitud: nombre, mail y foto). Tu
 // `progreso` no lo ve nadie.
 
 import type { MateriaCompartida, Ubicacion } from './grupos'
@@ -16,6 +17,8 @@ export class Amigo {
   readonly nombre: string
   /** solo si es amigo o te mandó una solicitud */
   readonly email: string | null
+  /** la foto de Google, si la tiene (solo https) */
+  readonly foto: string | null
   readonly carreras: string
   readonly disponibles: readonly MateriaCompartida[]
   readonly actualizadoAt: string
@@ -25,6 +28,7 @@ export class Amigo {
     estado: EstadoAmistad,
     nombre: string,
     email: string | null,
+    foto: string | null,
     carreras: string,
     disponibles: MateriaCompartida[],
     actualizadoAt: string,
@@ -33,6 +37,7 @@ export class Amigo {
     this.estado = estado
     this.nombre = nombre
     this.email = email
+    this.foto = foto
     this.carreras = carreras
     this.disponibles = disponibles
     this.actualizadoAt = actualizadoAt
@@ -59,6 +64,7 @@ export class Amigo {
       o.estado,
       o.nombre,
       typeof o.email === 'string' && o.email ? o.email : null,
+      fotoValida(o.foto),
       typeof o.carreras === 'string' ? o.carreras : '',
       disponibles,
       typeof o.actualizado_at === 'string' ? o.actualizado_at : '',
@@ -66,16 +72,23 @@ export class Amigo {
   }
 }
 
+/** Una foto de perfil se muestra solo si es https: nada de `javascript:` ni `data:`. */
+export function fotoValida(x: unknown): string | null {
+  return typeof x === 'string' && /^https:\/\/[^\s"'<>]+$/.test(x) ? x : null
+}
+
 /** Alguien que puede cursar una materia con vos. */
 export interface Companero {
   userId: string
   nombre: string
+  foto?: string | null
 }
 
 /** Lo mínimo para cruzar listas: sirve tanto para un `Amigo` como para un `Miembro` de grupo. */
 interface ConLista {
   userId: string
   nombre: string
+  foto?: string | null
   disponibles: readonly MateriaCompartida[]
 }
 
@@ -90,13 +103,16 @@ export function companerosPorMateria(
 ): Map<string, Companero[]> {
   const porMateria = new Map<string, Companero[]>()
   const vistos = new Set<string>()
+  // la foto, de donde aparezca primero (como amiga capaz no la tiene y en el grupo sí)
+  const fotos = new Map<string, string>()
+  for (const p of personas) if (p.foto && !fotos.has(p.userId)) fotos.set(p.userId, p.foto)
   for (const p of personas) {
     if (p.userId === yo || vistos.has(p.userId)) continue
     vistos.add(p.userId)
     for (const d of p.disponibles) {
       const k = `${d.u}:${d.c}`
       const lista = porMateria.get(k) ?? []
-      lista.push({ userId: p.userId, nombre: p.nombre })
+      lista.push({ userId: p.userId, nombre: p.nombre, foto: fotos.get(p.userId) ?? null })
       porMateria.set(k, lista)
     }
   }
