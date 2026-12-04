@@ -31,6 +31,7 @@ declare
   sent    text;
   filas   bigint;
   obt     text;
+  motivo  text;   -- el error de la base, para mostrarlo si no era el esperado
   res     jsonb := '[]'::jsonb;   -- sobrevive al deshacer: no es dato de la base
 begin
   select id into v_ana  from auth.users order by created_at, id limit 1;
@@ -187,6 +188,7 @@ begin
                             'role', 'authenticated')::text, true);
         execute 'set local role authenticated';
       end if;
+      motivo := null;
       begin
         if caso->>'tipo' = 'cuenta' then
           execute 'select count(*) from (' || sent || ') q' into filas;
@@ -198,6 +200,7 @@ begin
         end if;
       exception when others then
         obt := 'ERROR';
+        motivo := sqlerrm;
       end;
       execute 'set local role postgres';
 
@@ -205,7 +208,8 @@ begin
         'n', (caso->>'n')::int,
         'chequeo', caso->>'desc',
         'esperado', caso->>'esperado',
-        'obtenido', obt,
+        'obtenido', case when obt <> caso->>'esperado' and motivo is not null
+                         then obt || ' — ' || motivo else obt end,
         'estado', case when obt = caso->>'esperado' then '✓' else '✗  REVISAR' end);
     end loop;
 

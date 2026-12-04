@@ -3348,9 +3348,11 @@ mark {
    LA HOJA DEL EXPORT — una carilla A4, visible solo al imprimir
    ══════════════════════════════════════════════════════════════════════════════════
 
-   Diseño de Luz (4-sep). Es un DOCUMENTO, no una pantalla: 794×1123 px = 210×297 mm a
-   96 dpi. Por eso `@page` va con `margin: 0` y los márgenes los pone la hoja — si el
-   margen lo pusiera el navegador, el fondo no llegaría al borde del papel.
+   Diseño de Luz (4-sep). Es un DOCUMENTO, no una pantalla: un A4 (en Chrome, 794×1123 px
+   = 210×297 mm a 96 dpi). Por eso `@page` va con `margin: 0` y los márgenes los pone la
+   hoja — si el margen lo pusiera el navegador, el fondo no llegaría al borde del papel.
+   Safari de iPhone ignora ese `margin: 0` y pone los suyos: por eso la hoja NO mide un
+   A4 fijo, sino el área que queda (ver abajo).
 
    Se imprime con `window.print()` sobre este HTML: nada de jspdf/html2canvas. El texto
    sale seleccionable y los códigos de materia (mono) no se rasterizan.
@@ -3364,9 +3366,18 @@ mark {
     size: A4;
     margin: 0;
   }
+  /* La hoja mide lo que mide la página que da el navegador, no un A4 supuesto. Chrome
+     respeta `margin: 0` y la página es el A4 entero; Safari de iPhone pone sus propios
+     márgenes (con la dirección y la fecha) y la página es más chica. Con 794×1123 fijos,
+     en el celu la hoja se cortaba a la derecha y el pie se iba a una segunda carilla.
+     En papel, el 100% de html es el área imprimible: se encadena hasta la hoja. */
   html,
-  body {
+  body,
+  #root {
     background: #fff;
+    height: 100%;
+    margin: 0;
+    padding: 0;
   }
   .wrap {
     display: none !important;
@@ -3407,8 +3418,10 @@ mark {
 
   display: none;
   box-sizing: border-box;
-  width: 794px;
-  min-height: 1123px;
+  /* el área imprimible: en Chrome, 794×1123 (A4 a 96 dpi); en Safari, lo que dejan sus
+     márgenes. El contenido es fluido (grillas en fracciones) y el pie va al fondo. */
+  width: 100%;
+  min-height: 100%;
   padding: 40px 46px 30px;
   background: var(--px-papel);
   color: var(--ink);

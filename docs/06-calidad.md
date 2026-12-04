@@ -73,7 +73,7 @@ Playwright ejercita la aplicación real en Chromium, como un usuario. Los escena
 16. Elegir otra carrera en la bienvenida carga ese plan.
 17. Una materia aprobada en una carrera figura aprobada en la otra que la comparte (y sin duplicar datos).
 18. El resumen en PDF usa la carrera del plan activo (no una fija).
-19. La hoja del PDF es **una carilla A4 exacta**, con cualquier avance.
+19. La hoja del PDF sale en **una sola carilla**, con cualquier avance: se genera el PDF de verdad y se cuentan las páginas, sin márgenes (Chrome) y con los márgenes que pone Safari de iPhone.
 20. El tutorial corre en la primera visita y no vuelve a aparecer.
 21. El interruptor de año aprueba el año entero y se puede deshacer (RN-15).
 22. **La administración vive en `#admin`**, en su propio chunk, y no deja entrar sin permiso: se monta su pantalla (no la del alumno), no se ve la lista de planes, y el botón vuelve a la app.

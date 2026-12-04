@@ -6,7 +6,8 @@ import { nombreUniversidad } from '../data/planes'
 import type { MateriaUbicada } from '../domain/Plan'
 
 /**
- * La hoja del export: UNA carilla A4 (794×1123 a 96dpi), visible solo al imprimir.
+ * La hoja del export: UNA carilla A4 (llena el área imprimible que da el navegador), visible
+ * solo al imprimir.
  *
  * No se rasteriza ni se arma con una librería de PDF: es HTML con `@media print`, así que
  * el texto sale seleccionable y los códigos de materia no quedan sucios. `window.print()`

@@ -33,6 +33,7 @@ declare
   sent     text;
   filas    bigint;
   obt      text;
+  motivo   text;   -- el error de la base, para mostrarlo si no era el esperado
   res      jsonb := '[]'::jsonb;   -- sobrevive al deshacer: no es dato de la base
 begin
   -- ── Tres cuentas reales y distintas ──────────────────────────────────────
@@ -138,6 +139,7 @@ begin
       perform set_config('request.jwt.claims',
                          json_build_object('sub', actor, 'role', 'authenticated')::text, true);
       execute 'set local role authenticated';
+      motivo := null;
       begin
         if caso->>'tipo' = 'cuenta' then
           execute 'select count(*) from (' || sent || ') q' into filas;
@@ -148,7 +150,8 @@ begin
           obt := 'OK:' || filas;
         end if;
       exception when others then
-        obt := 'ERROR';   -- la política lo rechazó
+        obt := 'ERROR';
+        motivo := sqlerrm;   -- la política lo rechazó
       end;
       execute 'set local role postgres';
 
@@ -156,7 +159,8 @@ begin
         'n', (caso->>'n')::int,
         'chequeo', caso->>'desc',
         'esperado', caso->>'esperado',
-        'obtenido', obt,
+        'obtenido', case when obt <> caso->>'esperado' and motivo is not null
+                         then obt || ' — ' || motivo else obt end,
         'estado', case when obt = caso->>'esperado' then '✓' else '✗  REVISAR' end);
     end loop;
 

@@ -472,22 +472,34 @@ test('el resumen PDF usa la carrera del plan activo (no hardcodeada)', async ({ 
   await expect(resumen).not.toContainText('Ingeniería en Informática')
 })
 
-test('la hoja del export es UNA carilla A4 exacta, con cualquier avance', async ({ page }) => {
-  // La hoja es un documento, no una pantalla: 794×1123 px = 210×297 mm a 96 dpi. Si
-  // alguien toca el padding, la tipografía o un bloque y se va de medida, el PDF sale a
-  // dos carillas — y eso no se nota mirando la app, porque la hoja vive en @media print.
+test('la hoja del export entra en UNA carilla, con cualquier avance y cualquier margen', async ({
+  page,
+}) => {
+  // La hoja es un documento, no una pantalla. Si alguien toca el padding, la tipografía
+  // o un bloque y se va de medida, el PDF sale a dos carillas — y eso no se nota mirando
+  // la app, porque la hoja vive en @media print. Así que se IMPRIME de verdad y se cuentan
+  // las páginas. Dos veces: como Chrome (respeta `@page { margin: 0 }`: la hoja es el A4
+  // entero) y como Safari de iPhone, que pone sus propios márgenes. La hoja fija de
+  // 794×1123 salía bien en Chrome y en el celu se cortaba a la derecha y se partía en dos.
   const hoja = page.locator('#print-summary')
+  const paginas = async (margen: string | null): Promise<number> => {
+    const estilo = margen
+      ? await page.addStyleTag({ content: `@page { margin: ${margen} !important; }` })
+      : null
+    const pdf = await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })
+    await estilo?.evaluate((e) => e.remove())
+    return (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length
+  }
   const medir = async () => ({
-    caja: (await hoja.boundingBox())!,
+    chrome: await paginas(null),
+    safari: await paginas('14mm'),
     desborde: await hoja.evaluate((e) => e.scrollWidth - e.clientWidth),
   })
 
   // ── 1. Plan vacío (alguien que recién entra) ──
   await page.emulateMedia({ media: 'print' })
   let m = await medir()
-  expect(Math.round(m.caja.width)).toBe(794)
-  expect(Math.round(m.caja.height)).toBe(1123)
-  expect(m.desborde).toBe(0)
+  expect(m).toEqual({ chrome: 1, safari: 1, desborde: 0 })
 
   // ── 2. Con TODO el plan en curso: el caso que más estira las listas ──
   // Los códigos se leen del DOM y se re-siembran con `addInitScript`, que corre DESPUÉS
@@ -507,9 +519,7 @@ test('la hoja del export es UNA carilla A4 exacta, con cualquier avance', async 
   await page.emulateMedia({ media: 'print' })
 
   m = await medir()
-  expect(Math.round(m.caja.width)).toBe(794)
-  expect(Math.round(m.caja.height)).toBe(1123)
-  expect(m.desborde).toBe(0)
+  expect(m).toEqual({ chrome: 1, safari: 1, desborde: 0 })
 
   // La lista está POBLADA de verdad (si no, lo de arriba mediría una hoja vacía).
   await expect(hoja.locator('.ps-lista').first()).toContainText('Cursando ahora')
