@@ -13,7 +13,7 @@
       /* El lienzo: 1080×1920, con la identidad de la app de hoy: papel cálido,
          tinta marrón, dorado, Fraunces para los títulos y Archivo para el texto.
          Nada se anima con CSS: `render(t)` calcula cada cuadro a partir del tiempo.
-         Las capas: papel → celular (canvas) → frase → gancho → cierre. */
+         Las capas: papel → celular (canvas) → respuesta → gancho → pregunta → cierre. */
       :root {
         --papel: #f5f3ee;
         --tinta: #232019;
@@ -97,26 +97,23 @@
       }
       #g-dos {
         margin-top: 44px;
-        font-size: 58px;
-        line-height: 70px;
+        font-size: 54px;
+        line-height: 66px;
         font-weight: 700;
         color: var(--marca);
-        text-wrap: balance;
       }
-      #g-dos b {
-        background: var(--resalta);
-        border-radius: 8px;
-        padding: 0 8px;
+      /* La pregunta: en grande, sola. */
+      #pregunta {
+        background: transparent;
       }
-      #g-marca {
-        margin-top: 70px;
-        display: flex;
-        align-items: center;
-        gap: 22px;
+      #p-texto {
+        max-width: 720px; /* que no llegue a la columna de TikTok */
         font-family: 'Fraunces', serif;
-        font-size: 64px;
-        line-height: 72px;
-        font-weight: 800;
+        font-size: 108px;
+        line-height: 114px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
       }
       #c-marca {
         display: flex;
@@ -129,48 +126,28 @@
         font-weight: 900;
         letter-spacing: -0.015em;
       }
-      #c-gratis {
-        margin-top: 34px;
-        font-size: 46px;
-        line-height: 56px;
-        font-weight: 700;
-        color: var(--marca);
-      }
       #c-url {
-        margin-top: 30px;
+        margin-top: 40px;
       }
       #c-url b {
         display: inline-block;
         padding: 6px 26px 12px;
         border-radius: 12px;
         background: linear-gradient(var(--resalta), var(--resalta)) no-repeat left center;
-        font-size: 76px;
-        line-height: 90px;
+        font-size: 80px;
+        line-height: 94px;
         font-weight: 800;
         font-stretch: 108%;
         letter-spacing: -0.025em;
       }
-      #c-carreras {
-        margin-top: 46px;
-        font-size: 33px;
-        line-height: 46px;
-        font-weight: 600;
-        color: var(--marca);
-        text-wrap: balance;
-      }
-      #c-pedido {
-        margin-top: 22px;
-        font-size: 36px;
-        line-height: 46px;
-        font-weight: 700;
-        color: var(--oro-tx);
-      }
       #c-chico {
-        margin-top: 46px;
-        font-size: 27px;
-        line-height: 38px;
+        margin-top: 56px;
+        max-width: 760px;
+        font-size: 29px;
+        line-height: 42px;
         font-weight: 500;
         color: var(--suave);
+        text-wrap: balance;
       }
     </style>
   </head>
@@ -181,26 +158,17 @@
       <div id="gancho" class="pantalla">
         <div id="g-uno"></div>
         <div id="g-dos"></div>
-        <div id="g-marca">
-          <svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
-            <rect x="4" y="4" width="92" height="92" rx="22" fill="#ffe45c" />
-            <path class="trazo" transform="translate(21.95 64.73) scale(0.083)" fill="#24388a" />
-          </svg>
-          <span></span>
-        </div>
       </div>
+      <div id="pregunta" class="pantalla"><div id="p-texto"></div></div>
       <div id="cierre" class="pantalla">
         <div id="c-marca">
-          <svg viewBox="0 0 100 100" width="160" height="160" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="170" height="170" aria-hidden="true">
             <rect x="4" y="4" width="92" height="92" rx="22" fill="#ffe45c" />
             <path class="trazo" transform="translate(21.95 64.73) scale(0.083)" fill="#24388a" />
           </svg>
           <span></span>
         </div>
-        <div id="c-gratis"></div>
         <div id="c-url"><b></b></div>
-        <div id="c-carreras"></div>
-        <div id="c-pedido"></div>
         <div id="c-chico"></div>
       </div>
     </div>
@@ -249,16 +217,10 @@
         document.querySelectorAll('.trazo').forEach((p) => p.setAttribute('d', G.trazo))
         const g = G.gancho
         $('#g-uno').textContent = g.uno.texto
-        // "el plan, las correlativas y los packs": lo que pierde a la gente, resaltado
-        $('#g-dos').innerHTML = g.dos.texto.replace(/(el plan|las correlativas|los packs)/g, '<b>$1</b>')
-        $('#g-marca span').textContent = g.marca.texto
+        $('#g-dos').textContent = g.dos.texto
         const C = G.cierre
         $('#c-marca span').textContent = C.marca.texto
-        $('#c-gratis').textContent = C.gratis.texto
         $('#c-url b').textContent = C.url.texto
-        // un renglón por línea: así no se parte en cualquier lado
-        $('#c-carreras').innerHTML = C.carreras.texto.map((l) => `<div>${l}</div>`).join('')
-        $('#c-pedido').textContent = C.pedido.texto
         $('#c-chico').textContent = C.chico.texto
         for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 40px Archivo`)
         for (const w of [800, 900]) await document.fonts.load(`${w} 40px Fraunces`)
@@ -314,18 +276,26 @@
 
       function dibujarGancho(t, firma) {
         const g = G.gancho
-        const fin = G.marcas.app
-        const o = r(clamp((fin - t) / 0.2))
+        const fin = G.marcas.finGancho
         $('#gancho').style.display = t < fin ? 'flex' : 'none'
         if (t >= fin) return
+        const o = r(clamp((fin - t) / 0.2))
         $('#gancho').style.opacity = o
         const v1 = vida(t, g.uno.t, fin + 1, 0.3, 0.2, 26)
         const v2 = vida(t, g.dos.t, fin + 1, 0.3, 0.2, 22)
-        const v3 = vida(t, g.marca.t, fin + 1, 0.3, 0.2, 18)
         pon($('#g-uno'), v1)
         pon($('#g-dos'), v2)
-        pon($('#g-marca'), v3)
-        firma.push('g', o, v1.o, v1.y, v2.o, v2.y, v3.o, v3.y)
+        firma.push('g', o, v1.o, v1.y, v2.o, v2.y)
+      }
+
+      /** La pregunta, en grande, mientras dura su compás. */
+      function dibujarPregunta(t, p, firma) {
+        $('#pregunta').style.display = p ? 'flex' : 'none'
+        if (!p) return
+        $('#p-texto').textContent = p.texto
+        const v = vida(t, p.t0, p.t1, 0.25, 0.16, 26)
+        pon($('#p-texto'), v)
+        firma.push('p', p.texto, v.o, v.y)
       }
 
       function dibujarCierre(t, firma) {
@@ -337,10 +307,7 @@
         const fin = G.dur + 1
         const partes = [
           ['#c-marca', C.marca.t],
-          ['#c-gratis', C.gratis.t],
           ['#c-url', C.url.t],
-          ['#c-carreras', C.carreras.t],
-          ['#c-pedido', C.pedido.t],
           ['#c-chico', C.chico.t],
         ]
         for (const [sel, t0] of partes) {
@@ -358,7 +325,8 @@
         const firma = []
         let toma = null
         for (const x of G.tomas) if (x.t <= t + 1e-6) toma = x.img
-        const enApp = toma && t >= G.marcas.app && t < G.cierre.t0
+        const pregunta = G.preguntas.find((p) => t >= p.t0 && t < p.t1)
+        const enApp = toma && !pregunta && t >= G.marcas.finGancho && t < G.cierre.t0
         await dibujarCelular(t, enApp ? toma : null, firma)
         const ti = G.titulos.find((x) => t >= x.t0 && t < x.t1)
         const vTi = ti ? vida(t, ti.t0, ti.t1, 0.22, 0.15, 12) : { o: 0, y: 0 }
@@ -366,6 +334,7 @@
         pon($('#titulo'), vTi)
         firma.push(ti?.texto, vTi.o, vTi.y)
         dibujarGancho(t, firma)
+        dibujarPregunta(t, pregunta, firma)
         dibujarCierre(t, firma)
         return firma.join('|')
       }

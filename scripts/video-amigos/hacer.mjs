@@ -22,16 +22,19 @@ if (toca('capturar')) await capturar()
 if (toca('componer')) await componer()
 if (toca('sonido')) {
   writeFileSync(join(TMP, 'guion.json'), JSON.stringify(construirGuion(), null, 1))
-  correr('python3', [join(AQUI, 'sonido.py'), join(TMP, 'guion.json'), join(TMP, 'sonido.wav')])
+  correr('python3', [join(AQUI, 'sonido.py'), join(TMP, 'guion.json'), join(TMP, 'sonido.wav'), join(TMP, 'efectos.wav')])
 }
 if (toca('unir')) {
-  const destino = join(SALIDA, `${NOMBRE}.mp4`)
-  correr('ffmpeg', [
-    '-loglevel', 'error', '-y',
-    '-i', join(TMP, 'imagen.mp4'), '-i', join(TMP, 'sonido.wav'),
-    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
-    '-movflags', '+faststart', '-shortest', destino,
-  ])
-  console.log(`✓ video → ${destino}`)
+  // Dos versiones: con la canción, y con solo los efectos (para ponerle una de TikTok).
+  for (const [audio, sufijo] of [['sonido.wav', ''], ['efectos.wav', '-sin-musica']]) {
+    const destino = join(SALIDA, `${NOMBRE}${sufijo}.mp4`)
+    correr('ffmpeg', [
+      '-loglevel', 'error', '-y',
+      '-i', join(TMP, 'imagen.mp4'), '-i', join(TMP, audio),
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+      '-movflags', '+faststart', '-shortest', destino,
+    ])
+    console.log(`✓ video → ${destino}`)
+  }
 }
 if (toca('hoja')) await hoja()
