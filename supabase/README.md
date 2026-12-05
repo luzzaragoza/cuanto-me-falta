@@ -11,7 +11,7 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 1 | `001-datos-academicos.sql` | Crea `universidad`, `plan`, `materia`, `correlativa`, `titulo`, los triggers de "última edición", el RLS de **solo lectura** y la vista `plan_publicado` | una vez |
 | 2 | `seed-planes.sql` | Carga los 4 planes del repo (152 materias, 89 correlativas) | cada vez que cambien los planes del repo |
 | 3 | `002-perfiles-y-permisos.sql` | Crea `perfil`, `admin_uni` y `auditoria`, las funciones que deciden permisos y las políticas de **escritura** (con límite de planes por universidad) | una vez |
-| 4 | `003-verificar-permisos.sql` | **Prueba** las 17 reglas de permisos simulando tres usuarios. Termina en `ROLLBACK`: no deja nada | después de 002, y cada vez que se toque una política |
+| 4 | `003-verificar-permisos.sql` | **Prueba** las 22 reglas de permisos de hoy (tres roles, cupo por universidad) simulando tres usuarios. No deja nada. Reescrita el 4-dic: la versión vieja probaba el modelo de la 002 y frenaba desde la 011 | después de 018, y cada vez que se toque una política |
 | 5 | `004-versiones-de-plan.sql` | `plan_version` (las fotos), `publicar_plan()`, `revertir_plan()`, y la vista pasa a leer la foto publicada. Publica la versión 1 de los 4 planes ya cargados | una vez |
 | 6 | `005-renombrar-codigos.sql` | `on update cascade` en las FKs de `correlativa`, para poder corregir un código mal tipeado sin perder el grafo | una vez |
 | 7 | `006-correcciones-de-esquema.sql` | Las 5 correcciones de la auditoría del 11-ago: el límite de planes pasa a `universidad`, se va `plan.version`, entra el índice de `correlativa (plan_id, requiere)`, sale el índice redundante de `plan_version`, y `auditar()` deja de duplicar filas | una vez · **se puede correr cuando quieras** |
@@ -26,6 +26,7 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 16 | `015-verificar-amigos.sql` | **Prueba** las 23 reglas de los amigos simulando tres cuentas. No deja nada | después de 014 |
 | 17 | `016-packs-y-fotos.sql` | `pack_eleccion` (a qué pack se anota cada uno), `packs_conocidos()` (solo año y número), `packs_de_mis_amigos()` y `fotos_de_mis_grupos()`. **No toca `progreso`** (de ahí solo lee la versión del consentimiento) | una vez · después de 012 y 014 · **antes del deploy** |
 | 18 | `017-verificar-packs-y-fotos.sql` | **Prueba** las 24 reglas de packs y fotos simulando tres cuentas. No deja nada | después de 016 |
+| 19 | `018-lo-que-ya-estaba-en-produccion.sql` | Lo que se había creado directo en el editor y faltaba en el repo, copiado tal cual: el cupo no baja de lo ya cargado, las materias anuales (`cuatri = 0`) y `publicar_plan()` pidiendo que cada previa termine antes. **En producción no cambia nada** | en una base nueva, después de 017 · en producción, cuando quieras (no hace falta) |
 
 ### Por qué la 006 y la 007 (y la 010 y la 011) están separadas
 
@@ -103,14 +104,15 @@ también se fija el cupo y se da de alta una universidad.
 
 ## Correr la verificación de permisos (003)
 
-Se puede correr sobre producción: todo lo que hace lo deshace. En el panel de resultados
-tiene que aparecer, en los avisos (`NOTICE`):
+Se puede correr sobre producción: todo lo que hace lo deshace. Devuelve una tabla de 22
+filas y un TOTAL al final, que tiene que decir:
 
 ```
-✓ 17/17 chequeos de permisos PASARON
+99 | TOTAL | 22 ✓ | 22 de 22 | ✓✓✓  TODO BIEN
 ```
 
-Si alguno falla, el script termina con `EXCEPTION` y lista cuáles. Necesita **al menos 3
+Si un chequeo falla, su fila dice `✗  REVISAR` y la columna «obtenido» trae el error de la
+base que lo explica. Necesita **al menos 3
 cuentas** en `auth.users` (hay 47, así que alcanza) porque se hace pasar por tres usuarios
 distintos en vez de abrir tres sesiones de Google.
 

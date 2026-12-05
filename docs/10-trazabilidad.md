@@ -54,7 +54,7 @@ La trazabilidad conecta cada requerimiento con su historia de usuario, sus casos
 | RF-28 | Títulos del plan | HU-22 | CU-21 | RN-09 | Unit `Borrador` · `Validacion` (título a un año inexistente = error) |
 | RF-29 | Revisar antes de publicar (qué cambia + validación + deshacer) | HU-24 | CU-22 | RN-19, RN-20 | Unit `Diff` (round-trip: deshacer todo deja el borrador idéntico a lo publicado) + `Validacion` + `Historial` |
 | RF-30 | Publicar como versión numerada y volver atrás | HU-24 | CU-22, CU-23 | RN-18 | SQL (`publicar_plan` / `revertir_plan`, con su validación estructural) · Manual |
-| RF-31 | Permisos, cupos e instituciones | HU-25 | CU-24 | RN-16, RN-17 | Unit `AdminHabilitado` + `Cupo` + `UniversidadNueva` · SQL `003` (17 chequeos) · Manual (navegador contra Supabase simulado) |
+| RF-31 | Permisos, cupos e instituciones | HU-25 | CU-24 | RN-16, RN-17 | Unit `AdminHabilitado` + `Cupo` + `UniversidadNueva` · SQL `003` (22 chequeos) · Manual (navegador contra Supabase simulado) |
 | RF-32 | Tutorial de la administración | HU-21 | CU-17, CU-19 | — | Manual |
 
 ## D.3 Reglas de negocio: definición → implementación → verificación

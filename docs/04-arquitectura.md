@@ -216,7 +216,7 @@ cuanto-me-falta/
 │   ├── lib/               # Borrador · Diff · Validacion · SesionAdmin · arbolPlano · RemoteData · grupos · amigos · packs · altaPlan …
 │   ├── styles/global.css  # Design tokens + estilos
 │   └── types.ts           # DB · Perfil · Espejo · MateriaCustom — el avance del alumno
-├── supabase/              # Migraciones SQL, en orden (001 … 017)
+├── supabase/              # Migraciones SQL, en orden (001 … 018)
 ├── e2e/                   # Tests end-to-end (Playwright)
 ├── public/                # PWA: manifest, service worker, íconos, OG
 ├── .github/workflows/     # Pipeline CI/CD
