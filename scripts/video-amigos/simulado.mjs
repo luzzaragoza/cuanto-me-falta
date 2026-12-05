@@ -16,7 +16,7 @@ export const SUPABASE = 'https://fbrlgqwejleriephhovd.supabase.co'
 export const ENV = { VITE_SUPABASE_URL: SUPABASE, VITE_SUPABASE_ANON_KEY: 'sb_publishable_simulada' }
 
 const PLAN = 'uade-ing-informatica'
-const GESTION = 'uade-gestion-tecnologia'
+const GESTION = 'uade-lic-gestion-ti'
 const CICLO = 2027 // la inscripción que viene (de agosto en adelante ya se piensa en el año siguiente)
 
 /** Materias de 2° año, como las comparte la app: universidad, código y nombre. */

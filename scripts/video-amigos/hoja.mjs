@@ -39,7 +39,7 @@ export async function hoja() {
   figcaption { margin-top: 12px; font-size: 21px; line-height: 1.35; }
   figcaption span { color: #6b655b; }
 </style>
-<h1>Anótense juntos · hoja de revisión</h1>
+<h1>¿Vas a la UADE? · hoja de revisión</h1>
 <p><i></i>Franjas donde TikTok pone su interfaz (guía aproximada: 12 % arriba, 22 % abajo, 12 % a la derecha). Ahí no tiene que caer ningún texto importante.</p>
 <div class="grilla">
 ${celdas

@@ -1,5 +1,5 @@
-// Arma los cuadros del video: la captura de la app en un celular, los chats y
-// los textos, sobre un lienzo de 1080×1920.
+// Arma los cuadros del video: la captura de la app en un celular y los textos,
+// sobre un lienzo de 1080×1920.
 //
 // La composición es una página (componer.html) con una función `render(t)` que
 // dibuja el instante t. Acá se la recorre cuadro por cuadro, se le saca una
@@ -22,7 +22,7 @@ export function guionCompleto() {
   g.toques = g.toques.map((q) => ({ ...q, ...cap.toques[q.id] }))
   g.escala = ESCALA
   g.T = T
-  g.camara = construirCamara(g, cap.cajas)
+  g.camara = construirCamara(g)
   delete g.T
   g.base = pathToFileURL(join(TMP, 'app')).href
   // El "¿" de la marca: el mismo trazo que usa la app, leído de su componente.
