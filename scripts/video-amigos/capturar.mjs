@@ -152,9 +152,11 @@ export async function capturar() {
   // ── 5. Las materias: bajar hasta "Guardar" y guardar ──
   await sinToasts()
   const guardar = page.locator('.drawer button', { hasText: /^Guardar/ }).last()
+  // hasta que el botón quede a media pantalla: el video no hace zoom, y más abajo lo tapa TikTok
   const yGuardar = await guardar.evaluate((el) => {
     const c = document.querySelector('.drawer-body')
-    return el.getBoundingClientRect().bottom - c.getBoundingClientRect().top + c.scrollTop - c.clientHeight + 120
+    const b = el.getBoundingClientRect()
+    return Math.min(c.scrollHeight - c.clientHeight, c.scrollTop + b.top + b.height / 2 - 500)
   })
   await recorrer('materias', (p) => scrollCuerpo(yGuardar * p))
   toques.guardar = await centro(guardar)
