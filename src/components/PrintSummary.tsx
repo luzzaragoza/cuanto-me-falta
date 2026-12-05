@@ -4,9 +4,11 @@ import type { Avance } from '../domain/Avance'
 import { plan } from '../domain/Plan'
 import { nombreUniversidad } from '../data/planes'
 import type { MateriaUbicada } from '../domain/Plan'
+import { Logo } from './Logo'
 
 /**
- * La hoja del export: UNA carilla A4 (794×1123 a 96dpi), visible solo al imprimir.
+ * La hoja del export: UNA carilla A4 (llena el área imprimible que da el navegador), visible
+ * solo al imprimir.
  *
  * No se rasteriza ni se arma con una librería de PDF: es HTML con `@media print`, así que
  * el texto sale seleccionable y los códigos de materia no quedan sucios. `window.print()`
@@ -74,7 +76,12 @@ export function PrintSummary() {
           </div>
         </div>
         <div className="ps-marca">
-          <span className="ps-logo">¿Cuánto me falta?</span>
+          {/* La marca como en la app: el casillero amarillo con el ¿ azul (la
+              personalidad, fija en cualquier tema) y el nombre al lado. */}
+          <span className="ps-logo">
+            <Logo size={30} />
+            ¿Cuánto me falta?
+          </span>
           <span className="ps-plan">Plan {plan.def.codigo}</span>
         </div>
       </header>
@@ -156,7 +163,9 @@ export function PrintSummary() {
         <div className="ps-anios-g">
           {av.porAnio.map((y) => (
             <div className="ps-anio" key={y.year}>
-              <span className="ps-anio-l">{y.year}° año</span>
+              <span className="ps-anio-l">
+                <b>{y.year}°</b> año
+              </span>
               <Barra
                 total={y.total}
                 aprobadas={y.aprobadas}

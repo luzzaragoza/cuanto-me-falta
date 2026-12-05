@@ -33,9 +33,20 @@ describe('Instalar · a quién se le vuelve a ofrecer', () => {
     expect(Instalar.rechazado()).toBe(true)
   })
 
-  // La razón de ser del rediseño: cerrar la hoja sin decir que no NO la gasta.
-  it('"Ahora no" no escribe nada: la próxima apertura vuelve a ofrecer', () => {
-    expect(localStorage.length).toBe(0)
+  // Cerrar la hoja sin decir que no NO la gasta para siempre, pero tampoco vuelve
+  // en la apertura siguiente (5-dic: "es muy molesto que te pida instalar a cada rato").
+  it('"Ahora no" la pausa 10 días, y después vuelve', () => {
+    const hoy = Date.UTC(2026, 11, 5, 12)
+    const dia = 24 * 60 * 60 * 1000
+    Instalar.posponer(hoy)
+    expect(Instalar.rechazado(hoy + dia)).toBe(true)
+    expect(Instalar.rechazado(hoy + 9.9 * dia)).toBe(true)
+    expect(Instalar.rechazado(hoy + 10 * dia + 1)).toBe(false)
+    expect(localStorage.getItem('cmf-instalar')).toBeNull()
+  })
+
+  it('una pausa ilegible no bloquea para siempre', () => {
+    localStorage.setItem('cmf-instalar-hasta', 'basura')
     expect(Instalar.rechazado()).toBe(false)
   })
 

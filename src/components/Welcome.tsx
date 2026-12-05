@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Perfil } from '../types'
 import { store } from '../state/store'
 import { PlanActivo } from '../state/planActivo'
@@ -10,6 +10,8 @@ import { GoogleG } from './AccountBox'
 import { ArbolFondo } from './ArbolFondo'
 import { Logo } from './Logo'
 import { Auth } from '../state/auth'
+import { useSyncEstado } from '../state/sync'
+import { RemoteData } from '../lib/sync'
 
 const EstadosIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -38,9 +40,9 @@ const Check = () => (
 )
 
 const FEATURES = [
-  { Icon: EstadosIcon, t: 'Marcá cada materia', d: 'Pendiente, cursando, con el final pendiente o aprobada.' },
-  { Icon: CorrIcon, t: 'Mirá las correlativas', d: 'Qué necesitás antes y qué habilita después.' },
-  { Icon: AvanceIcon, t: 'Seguí tu avance', d: 'Cuánto te falta para cada título, siempre a la vista.' },
+  { Icon: EstadosIcon, t: 'Marcá cada materia' },
+  { Icon: CorrIcon, t: 'Mirá las correlativas' },
+  { Icon: AvanceIcon, t: 'Seguí tu avance' },
 ]
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
@@ -54,29 +56,35 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 const tactil = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
 /**
- * Bienvenida de primera visita, en TRES pasos (rediseño 3-sep):
- *   1. Marca + qué hace la app → "Empezar".
+ * Bienvenida de primera visita, en TRES pasos:
+ *   1. Marca + qué hace la app → "Entrar con Google" o "Empezar sin cuenta".
  *   2. Elegir carrera. Cada plan es una tarjeta, y la elegida despliega de qué
  *      tamaño es (materias · años · títulos): eso contesta "¿es la mía?" sin
  *      obligar a entrar para verlo.
  *   3. El nombre → "Empezá". Debajo, y como opción secundaria, entrar con Google.
  *
- * El orden importa: antes Google estaba en el PRIMER paso, o sea que lo primero
- * que la app pedía era una cuenta. Ahora primero se elige lo propio (la carrera,
- * el nombre) y recién al final aparece la sincronización, para quien la quiera.
+ * El orden (5-dic): la cuenta se ofrece en el PRIMER paso. Quien ya usó la app en
+ * otro dispositivo entraba, elegía de nuevo la carrera y escribía el nombre, y recién
+ * al final encontraba "Entrar con Google" — con lo que lo elegido se pisaba igual con
+ * lo de su cuenta. Ahora entra, la app busca su progreso y, si lo tiene, lo baja y
+ * listo: no ve ni la carrera ni el nombre. Si la cuenta es nueva, sigue a la carrera
+ * con el nombre de Google ya puesto. "Empezar sin cuenta" queda al lado, igual de
+ * cerca: la app sigue funcionando entera sin registrarse.
+ *
+ * Quien llega por un link de AMISTAD (`invitado`) ve primero eso: que lo invitaron y
+ * que para sumarse hace falta la cuenta. Antes veía la bienvenida de siempre, sin una
+ * palabra de la invitación, y si entraba sin cuenta recién se enteraba al final, en el
+ * panel de Amigos. Con la cuenta, la invitación sobrevive el viaje a Google (está en
+ * sessionStorage) y el panel se abre solo con la solicitud lista para mandar.
  */
-export function Welcome({ onClose }: { onClose: () => void }) {
+export function Welcome({ onClose, invitado = false }: { onClose: () => void; invitado?: boolean }) {
   const session = useSession()
   const [paso, setPaso] = useState<1 | 2 | 3>(1)
   const [name, setName] = useState('')
   const [planId, setPlanId] = useState(PlanActivo.id())
   const [entrando, setEntrando] = useState(false)
 
-  // volvió del redirect de Google ya logueado → al último paso, con el nombre puesto
-  useEffect(() => {
-    if (session) setPaso(3)
-  }, [session])
-
+  const sync = useSyncEstado()
   const metaGoogle = session?.user.user_metadata as
     | { full_name?: string; name?: string; avatar_url?: string }
     | undefined
@@ -98,6 +106,21 @@ export function Welcome({ onClose }: { onClose: () => void }) {
       PlanActivo.cambiarA(planId, perfil, true)
     }
   }
+
+  // Volvió de Google con la cuenta: primero se busca su progreso. Si lo tenía, la
+  // sincronización lo baja y recarga (esta pantalla ni llega a verse de nuevo); si
+  // ya estaba acá (la cuenta no tenía nombre guardado), se entra directo; si la
+  // cuenta es nueva, se sigue a elegir la carrera.
+  const resuelto = useRef(false)
+  const buscando = session !== null && !resuelto.current && (sync === 'off' || sync === 'consentimiento')
+  useEffect(() => {
+    if (!session || resuelto.current) return
+    if (sync === 'off' || sync === 'consentimiento' || sync === 'conflicto') return
+    resuelto.current = true
+    if (RemoteData.local().hayProgreso) void start(true)
+    else setPaso(2)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, sync])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -130,44 +153,82 @@ export function Welcome({ onClose }: { onClose: () => void }) {
           ))}
         </div>
 
-        {paso === 1 && (
+        {buscando && (
+          <div className="w-buscando" role="status">
+            <span className="w-logo">
+              <Logo size={52} />
+            </span>
+            <h1 className="w-tit">¡Hola{nombreGoogle ? `, ${nombreGoogle.split(/\s+/)[0]}` : ''}!</h1>
+            <p className="w-tag">Buscando tu progreso…</p>
+          </div>
+        )}
+
+        {!buscando && paso === 1 && (
           <>
+            {invitado && authHabilitado && !session && (
+              <p className="w-invitado" role="status">
+                <b>Te invitaron a ser amigos</b>
+                Entrá con Google para mandarle la solicitud y ver qué materias pueden cursar juntos.
+              </p>
+            )}
             <span className="w-logo">
               <Logo size={52} />
             </span>
             <h1 className="w-brand">¿Cuánto me falta?</h1>
-            <p className="w-tag">
-              Seguí el avance de tu carrera de un vistazo. Sin planillas, sin contar materias a
-              mano.
-            </p>
+            <p className="w-tag">El avance de tu carrera, de un vistazo.</p>
 
-            <div className="w-features">
-              {FEATURES.map(({ Icon, t, d }) => (
+            {/* invitado, la lista de qué hace la app se va: en el celu empujaba el botón
+                de Google fuera de la pantalla, y ese botón es a lo que vino */}
+            {!(invitado && authHabilitado && !session) && <div className="w-features">
+              {FEATURES.map(({ Icon, t }) => (
                 <div className="w-feat" key={t}>
                   <span className="w-feat-ic">
                     <Icon />
                   </span>
                   <span className="w-feat-tx">
                     <b>{t}</b>
-                    <small>{d}</small>
                   </span>
                 </div>
               ))}
-            </div>
+            </div>}
 
-            <button className="btn w-go" onClick={() => setPaso(2)}>
-              Empezar
-            </button>
-            <p className="w-priv">Toma menos de un minuto.</p>
+            {authHabilitado && !session ? (
+              <>
+                <button className="btn w-go gbtn w-cuenta" onClick={() => void Auth.entrarConGoogle()}>
+                  <GoogleG />
+                  Entrar con Google
+                </button>
+                <p className="w-priv">
+                  {invitado
+                    ? 'Para tener amigos hace falta la cuenta. Si ya la usaste, seguís donde lo dejaste.'
+                    : 'Si ya la usaste, seguís donde lo dejaste: tu carrera y tus materias.'}
+                </p>
+                <button className="btn ghost w-go w-sin" onClick={() => setPaso(2)}>
+                  {invitado ? 'Ahora no, empezar sin cuenta' : 'Empezar sin cuenta'}
+                </button>
+                <p className="acct-hint w-legal">
+                  Al entrar aceptás los{' '}
+                  <a href="/terminos.html" target="_blank" rel="noopener noreferrer">
+                    Términos
+                  </a>{' '}
+                  y la{' '}
+                  <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">
+                    Privacidad
+                  </a>
+                  .
+                </p>
+              </>
+            ) : (
+              <button className="btn w-go" onClick={() => setPaso(2)}>
+                Empezar
+              </button>
+            )}
           </>
         )}
 
-        {paso === 2 && (
+        {!buscando && paso === 2 && (
           <>
             <h1 className="w-tit">¿Qué estás estudiando?</h1>
-            <p className="w-sub">
-              Podés cambiar de carrera después: cada plan guarda su propio avance.
-            </p>
 
             <div className="w-planes">
               {PLANES.map((p) => {
@@ -202,19 +263,27 @@ export function Welcome({ onClose }: { onClose: () => void }) {
               })}
             </div>
 
-            <button className="btn w-go" onClick={() => setPaso(3)}>
-              Seguir
-            </button>
-            <button className="lnk w-back" onClick={() => setPaso(1)}>
-              ← Volver
-            </button>
+            {session ? (
+              // con la cuenta, el nombre ya viene de Google: no hace falta el paso 3
+              <button className="btn w-go" disabled={entrando} onClick={() => void start(true)}>
+                {entrando ? 'Entrando…' : 'Empezá'}
+              </button>
+            ) : (
+              <button className="btn w-go" onClick={() => setPaso(3)}>
+                Seguir
+              </button>
+            )}
+            {!session && (
+              <button className="lnk w-back" onClick={() => setPaso(1)}>
+                ← Volver
+              </button>
+            )}
           </>
         )}
 
-        {paso === 3 && (
+        {!buscando && paso === 3 && (
           <>
             <h1 className="w-tit">¿Cómo te llamás?</h1>
-            <p className="w-sub">Para saludarte al entrar. Nada más.</p>
 
             {session ? (
               <div className="w-hola">
@@ -222,8 +291,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
                   <img className="acct-pic" src={metaGoogle.avatar_url} alt="" referrerPolicy="no-referrer" />
                 )}
                 <span>
-                  ¡Hola, <b>{nombreGoogle || session.user.email}</b>! Tu avance va a quedar
-                  sincronizado con tu cuenta.
+                  ¡Hola, <b>{nombreGoogle || session.user.email}</b>!
                 </span>
               </div>
             ) : (
@@ -255,7 +323,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
               <>
                 <div className="w-o">
                   <span />
-                  <em>o si usás la app en varios lados</em>
+                  <em>o</em>
                   <span />
                 </div>
                 <div className="w-google">
@@ -264,9 +332,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
                     Entrar con Google y sincronizar
                   </button>
                   <p className="acct-hint">
-                    Guardamos en tu cuenta el estado de tus materias, tus notas, los nombres de
-                    tus optativas y tu nombre de perfil, para que te sigan entre dispositivos.
-                    Nadie más puede verlo — ni siquiera otras cuentas. Al entrar aceptás los{' '}
+                    Al entrar aceptás los{' '}
                     <a href="/terminos.html" target="_blank" rel="noopener noreferrer">
                       Términos
                     </a>{' '}

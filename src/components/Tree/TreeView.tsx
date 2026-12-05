@@ -159,9 +159,12 @@ export function TreeView({
   focus,
   planExterno,
   edicion,
+  volverA = 'Inicio',
 }: {
   onClose: () => void
   focus: string | null
+  /** A dónde lleva el botón de volver (se abre también desde un grupo de cursada). */
+  volverA?: string
   /** Plan a dibujar. Sin esto usa el del alumno (el singleton del dominio). */
   planExterno?: Plan
   edicion?: ModoEdicion
@@ -495,9 +498,14 @@ export function TreeView({
   return (
     <div className={`treeview${closing ? ' closing' : ''}`} onAnimationEnd={onExitEnd}>
       <header className="tv-head">
-        <button className="tv-volver" type="button" onClick={requestClose} aria-label="Volver al inicio">
+        <button
+          className="tv-volver"
+          type="button"
+          onClick={requestClose}
+          aria-label={`Volver ${volverA === 'Inicio' ? 'al inicio' : `a ${volverA.toLowerCase()}`}`}
+        >
           <BackIcon />
-          {!esMobile && <span>Inicio</span>}
+          {!esMobile && <span>{volverA}</span>}
         </button>
         <div className="tv-tit">
           <h2>Árbol de correlativas</h2>
@@ -550,8 +558,7 @@ export function TreeView({
             </div>
           ) : (
             <span className="tv-status-hint">
-              Pasá el mouse sobre una materia para ver su cadena completa. Click para fijarla;
-              arrastrá el fondo para moverte y usá la rueda para acercar.
+              Pasá el mouse sobre una materia para ver su cadena.
             </span>
           )}
           {sel && (
@@ -729,7 +736,7 @@ export function TreeView({
             </div>
           ) : (
             <div className="tv-hint-m">
-              Tocá una materia para ver su cadena. Arrastrá para moverte, pellizcá para acercar.
+              Tocá una materia para ver su cadena.
             </div>
           )}
         </div>

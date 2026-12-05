@@ -33,7 +33,7 @@ export function CorrPanel({ cod, db, onGoTo, onVerArbol }: Props) {
                 ))}
               </div>
             ) : (
-              <div className="cb-none">Ninguna — se cursa desde el arranque</div>
+              <div className="cb-none">Ninguna</div>
             )}
           </div>
           <div className="corr-block unlock">
@@ -47,13 +47,13 @@ export function CorrPanel({ cod, db, onGoTo, onVerArbol }: Props) {
                 ))}
               </div>
             ) : (
-              <div className="cb-none">No habilita otras materias</div>
+              <div className="cb-none">Ninguna</div>
             )}
           </div>
         </div>
       )}
       <button className="corr-tree" type="button" onClick={() => onVerArbol(cod)}>
-        ver árbol de correlativas →
+        ver en el árbol →
       </button>
     </div>
   )

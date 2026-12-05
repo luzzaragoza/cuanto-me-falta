@@ -6,12 +6,13 @@ import { store } from '../state/store'
 import { toast } from '../lib/toast'
 import { Analytics } from '../lib/analytics'
 import { Glifo } from './Glifo'
+import { OptativaPicker } from './OptativaPicker'
 
-const OPTS: { k: Estado; label: string; desc: string }[] = [
-  { k: 'pendiente', label: 'Pendiente', desc: 'Todavía no la empecé' },
-  { k: 'cursando', label: 'Cursando', desc: 'La estoy cursando ahora' },
-  { k: 'final', label: 'Pendiente de final', desc: 'Aprobé la cursada, me falta rendir' },
-  { k: 'aprobada', label: 'Aprobada', desc: 'Final aprobado' },
+const OPTS: { k: Estado; label: string }[] = [
+  { k: 'pendiente', label: 'Pendiente' },
+  { k: 'cursando', label: 'Cursando' },
+  { k: 'final', label: 'Pendiente de final' },
+  { k: 'aprobada', label: 'Aprobada' },
 ]
 
 // Ver MateriaRow: 'final' no lleva glifo, lo dice el medio relleno del círculo.
@@ -52,6 +53,14 @@ export function StatePopover({ cod, anchor, db, onClose, onVerArbol }: Props) {
 
   // reubicar al montar y cuando cambia el alto (aparece nota/aviso/rename)
   useLayoutEffect(reposition, [reposition, estado])
+  // y cuando cambia de tamaño por dentro (la lista de optativas se abre y se filtra)
+  useEffect(() => {
+    const pop = ref.current
+    if (!pop || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(reposition)
+    ro.observe(pop)
+    return () => ro.disconnect()
+  }, [reposition])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -90,7 +99,7 @@ export function StatePopover({ cod, anchor, db, onClose, onVerArbol }: Props) {
         const verbo = k === 'aprobada' ? 'aprobar' : 'cursar'
         const falta = faltan.length > 1 ? 'te faltan' : 'te falta'
         toast.show(`Para ${verbo} ${avDb.nombreDe(cod)} ${falta}: ${nombres}.`, 'warn', {
-          label: 'Ver árbol de correlativas',
+          label: 'Ver en el árbol',
           run: () => onVerArbol(cod),
         })
       }
@@ -100,8 +109,6 @@ export function StatePopover({ cod, anchor, db, onClose, onVerArbol }: Props) {
 
   return (
     <div className="spop spop-in" ref={ref} role="menu">
-      <div className="sp-head">Estado de la materia</div>
-
       {OPTS.map((o) => (
         <button
           key={o.k}
@@ -109,10 +116,7 @@ export function StatePopover({ cod, anchor, db, onClose, onVerArbol }: Props) {
           onClick={() => select(o.k)}
         >
           <Glifo estado={o.k} />
-          <span className="sp-name">
-            {o.label}
-            <small>{o.desc}</small>
-          </span>
+          <span className="sp-name">{o.label}</span>
           <span className="sp-chk">
             <Check />
           </span>
@@ -121,33 +125,14 @@ export function StatePopover({ cod, anchor, db, onClose, onVerArbol }: Props) {
 
       {special && (
         <div className="sp-note">
-          Se habilita por <b>requisito especial</b> (por año o % de carrera). Consultá en UADE.
+          Se habilita por año o % de la carrera.
         </div>
       )}
 
       {isOpt && (
         <>
           <div className="sp-sep" />
-          <div className="sp-nota sp-rename">
-            <label htmlFor="sp-opt-in">
-              Nombre de la optativa <span>(editable)</span>
-            </label>
-            <input
-              id="sp-opt-in"
-              type="text"
-              maxLength={48}
-              placeholder="Optativa…"
-              defaultValue={db.optNames[cod] ?? ''}
-              onChange={(e) => store.setOptName(cod, e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  ;(e.target as HTMLInputElement).blur()
-                  onClose()
-                }
-              }}
-            />
-          </div>
+          <OptativaPicker cod={cod} db={db} onListo={onClose} />
         </>
       )}
     </div>

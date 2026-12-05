@@ -17,6 +17,7 @@ import { supabase } from '../lib/supabase'
 import { PlanAdmin, SesionAdmin } from '../lib/admin'
 import { Borrador, MateriaEdit } from '../lib/editorPlan'
 import { Correlativa, PlanDef, TituloPlan } from '../data/model'
+import type { MateriaAlta, ParCorrelativa } from '../lib/altaPlan'
 
 /** Una universidad tal como la lista la administración. */
 export class UniversidadAdmin {
@@ -415,6 +416,40 @@ export class RepositorioPlanes {
       anio: datos.anio,
       carrera: datos.carrera,
     })
+    if (error) throw new Error(error.message)
+  }
+
+  /** Las materias de un plan recién creado, de una vez (el alta pega la lista entera). */
+  async crearMaterias(planId: string, materias: readonly MateriaAlta[]): Promise<void> {
+    if (materias.length === 0) return
+    const db = this.exigir()
+    const { error } = await db.from('materia').insert(
+      materias.map((m) => ({
+        plan_id: planId,
+        cod: m.cod,
+        nom: m.nom,
+        anio: m.anio,
+        cuatri: m.cuatri,
+        opt: m.opt,
+        especial: false,
+        orden: m.orden,
+      })),
+    )
+    if (error) throw new Error(error.message)
+  }
+
+  /** Las correlativas de un plan recién creado, de una vez. */
+  async crearCorrelativas(planId: string, pares: readonly ParCorrelativa[]): Promise<void> {
+    if (pares.length === 0) return
+    const db = this.exigir()
+    const orden = new Map<string, number>()
+    const { error } = await db.from('correlativa').insert(
+      pares.map((p) => {
+        const i = orden.get(p.cod) ?? 0
+        orden.set(p.cod, i + 1)
+        return { plan_id: planId, cod: p.cod, requiere: p.requiere, orden: i }
+      }),
+    )
     if (error) throw new Error(error.message)
   }
 

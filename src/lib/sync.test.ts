@@ -276,3 +276,41 @@ describe('sync · snapshot y escritura local', () => {
     expect(RemoteData.decidir(snap, RemoteData.local())).toBe('nada')
   })
 })
+
+describe('sync · versión nueva de la Privacidad (franja, sin cortar el sync)', () => {
+  const vieja = new Consentimiento('2026-07', '2026-07-12T10:00:00.000Z')
+  const nueva = new Consentimiento(Consentimiento.VERSION, '2026-12-03T10:00:00.000Z')
+
+  it('la franja va solo a quien aceptó una versión anterior y todavía no la vio', () => {
+    expect(Consentimiento.pideActualizar(vieja, null)).toBe(true)
+    expect(Consentimiento.pideActualizar(nueva, null)).toBe(false) // ya está al día
+    expect(Consentimiento.pideActualizar(null, null)).toBe(false) // a quien entra por 1ª vez se la pide el modal
+    expect(Consentimiento.pideActualizar(vieja, Consentimiento.VERSION)).toBe(false) // ya la vio (aceptó o no)
+  })
+
+  it('marcarAvisada recuerda la versión en este dispositivo', () => {
+    expect(Consentimiento.avisada()).toBeNull()
+    Consentimiento.marcarAvisada()
+    expect(Consentimiento.avisada()).toBe(Consentimiento.VERSION)
+  })
+
+  it('de dos registros vale el que se aceptó último', () => {
+    expect(Consentimiento.masNuevo(vieja, nueva)).toBe(nueva)
+    expect(Consentimiento.masNuevo(nueva, vieja)).toBe(nueva)
+    expect(Consentimiento.masNuevo(undefined, vieja)).toBe(vieja)
+    expect(Consentimiento.masNuevo(undefined, undefined)).toBeUndefined()
+  })
+
+  it('al fusionar, la nube con la versión vieja no pisa la nueva aceptada acá', () => {
+    const base = remote({ p: db({ states: { A: 'aprobada' } }) })
+    const local = new RemoteData(PLAN_POR_DEFECTO, { p: db({ states: { A: 'aprobada', B: 'cursando' } }) }, nueva)
+    const nube = new RemoteData(PLAN_POR_DEFECTO, { p: db({ states: { A: 'aprobada', C: 'final' } }) }, vieja)
+    expect(base.fusionar(local, nube)!.consentimiento).toBe(nueva)
+  })
+
+  it('bajar datos con la versión vieja no pisa la nueva guardada en este dispositivo', () => {
+    nueva.guardar()
+    new RemoteData(PLAN_POR_DEFECTO, {}, vieja).escribirLocal()
+    expect(Consentimiento.leer()?.version).toBe(Consentimiento.VERSION)
+  })
+})

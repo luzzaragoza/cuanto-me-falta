@@ -26,8 +26,8 @@ test.beforeEach(async ({ page }) => {
 test('la app carga y muestra el dashboard de avance', async ({ page }) => {
   await expect(page.locator('.hero')).toBeVisible()
   await expect(page.locator('.bignum .num')).toContainText('0')
-  // el total del plan ya no es un chip suelto: vive en el titular del hero
-  await expect(page.locator('.hero-tit')).toHaveText('Te faltan 52 materias')
+  // el total del plan vive en el titular del hero (sin nada aprobado, la carrera entera)
+  await expect(page.locator('.hero-tit')).toHaveText('Tu carrera: 52 materias')
 
   // la versión vive al pie del menú de Opciones (fecha del commit + hash corto)
   await page.locator('.tool-btn').click()
@@ -42,6 +42,9 @@ test('marcar una materia como aprobada actualiza el avance', async ({ page }) =>
 
   await expect(page.locator('.counts')).toContainText('1 aprobadas')
   await expect(page.locator('.bignum .num')).toContainText('2') // 1/52 ≈ 2%
+  // primero lo hecho; lo que falta, debajo
+  await expect(page.locator('.hero-tit')).toHaveText('Llevás 1 de 52 materias')
+  await expect(page.locator('.hero-sub')).toHaveText('Te faltan 51 para recibirte')
 })
 
 test('marcar una materia sin las previas dispara el toast de correlativas', async ({ page }) => {
@@ -51,7 +54,33 @@ test('marcar una materia sin las previas dispara el toast de correlativas', asyn
   const toast = page.locator('.toaster .toast.warn')
   await expect(toast).toBeVisible()
   await expect(toast).toContainText('Fundamentos de Informática')
-  await expect(toast.locator('.toast-act')).toContainText('Ver árbol de correlativas')
+  await expect(toast.locator('.toast-act')).toContainText('Ver en el árbol')
+})
+
+test('una optativa se elige de la lista de la carrera, con buscador', async ({ page }) => {
+  await page.locator('[id="mat-OPT1"]').click()
+  const campo = page.getByRole('combobox', { name: '¿Cuál optativa es?' })
+  await campo.click()
+  // la lista entera de Ingeniería en Informática (plan 1621), en orden alfabético
+  const opciones = page.getByRole('listbox', { name: 'Optativas de tu carrera' }).getByRole('option')
+  await expect(opciones).toHaveCount(78)
+  await expect(opciones.first()).toContainText('Agricultura de Precisión')
+  // se busca sin tildes y se elige con el teclado
+  await campo.fill('diseno ux')
+  await expect(opciones).toHaveCount(1)
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(campo).toHaveValue('Diseño de Interfaces y UX')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[id="mat-OPT1"] .nom')).toHaveText('Diseño de Interfaces y UX')
+
+  // en la otra optativa ya no se ofrece; y si no está en la lista, queda lo que escribiste
+  await page.locator('[id="mat-OPT2"]').click()
+  await campo.fill('interfaces')
+  await expect(page.getByRole('listbox', { name: 'Optativas de tu carrera' })).toContainText('No está en la lista')
+  await campo.fill('Robótica Avanzada')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('[id="mat-OPT2"] .nom')).toHaveText('Robótica Avanzada')
 })
 
 test('el botón del toast abre el árbol de correlativas', async ({ page }) => {
@@ -244,26 +273,53 @@ test('en el teléfono el árbol abre lleno, no en vista de mapa', async ({ page 
   await expect(page.locator('.tv-plano.mapa')).toHaveCount(0)
 })
 
-test('el drawer de Notas abre, muestra el promedio y cierra', async ({ page }) => {
-  await page.getByRole('button', { name: 'Notas' }).click()
+test('Notas es una columna a la izquierda que se abre, se achica y se recuerda', async ({ page }) => {
+  // en la compu arranca achicada: una lengüeta a la izquierda que la abre al costado del plan
+  const panel = page.locator('.lat-izq .drawer')
+  await expect(panel).toHaveCount(0)
+  await page.getByRole('button', { name: 'Abrir Notas' }).click()
+  await expect(panel.getByRole('heading', { name: 'Notas' })).toBeVisible()
+  await expect(panel.locator('.np-num')).toHaveText('—') // sin notas aún
 
-  const drawer = page.locator('.drawer')
-  await expect(drawer).toBeVisible()
-  await expect(drawer.getByRole('heading', { name: 'Notas' })).toBeVisible()
-  await expect(drawer.locator('.np-num')).toHaveText('—') // sin notas aún
-
+  // se achica a una barra (Escape no la cierra: no tapa nada)
   await page.keyboard.press('Escape')
-  await expect(page.locator('.drawer')).toHaveCount(0)
+  await expect(panel).toBeVisible()
+  await page.getByRole('button', { name: 'Achicar Notas' }).click()
+  await expect(panel).toHaveCount(0)
+
+  // abierta sigue abierta al volver
+  await page.getByRole('button', { name: 'Abrir Notas' }).click()
+  await page.reload()
+  await expect(page.locator('.hero')).toBeVisible()
+  await expect(page.locator('.lat-izq .drawer')).toBeVisible()
 })
 
-test('cargar una nota en el drawer actualiza el promedio', async ({ page }) => {
+test.describe('en el teléfono', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('Notas es una pestaña a la izquierda que abre un panel desde ese lado', async ({ page }) => {
+    await expect(page.locator('.lat-izq')).toHaveCount(0) // sin columnas
+    await page.locator('.lat-tab-izq').click()
+    const panel = page.locator('.drawer-wrap.izq .drawer')
+    await expect(panel.getByRole('heading', { name: 'Notas' })).toBeVisible()
+    // entra desde la izquierda y deja ver una franja del plan a la derecha
+    await expect.poll(async () => (await panel.boundingBox())!.x).toBe(0)
+    expect((await panel.boundingBox())!.width).toBeLessThan(390)
+
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.drawer-wrap')).toHaveCount(0)
+    await expect(page.locator('.lat-tab-izq')).toBeVisible()
+  })
+})
+
+test('cargar una nota en Notas actualiza el promedio', async ({ page }) => {
   // 1) aprobar Fundamentos (sin previas → sin toast)
   await page.locator(`[id="mat-${FUNDAMENTOS}"]`).click()
   await page.locator('.spop .sp-opt').filter({ hasText: 'Aprobada' }).click()
 
-  // 2) abrir Notas y cargarle un 8. La nota ya no se escribe en un campo numérico:
-  // se toca la pastilla de la fila y se elige del teclado de 1 a 10.
-  await page.getByRole('button', { name: 'Notas' }).click()
+  // 2) en Notas (la columna de la izquierda) cargarle un 8. La nota no se escribe en
+  // un campo numérico: se toca la pastilla de la fila y se elige del teclado de 1 a 10.
+  await page.getByRole('button', { name: 'Abrir Notas' }).click()
   const fila = page.locator('.nota-row').filter({ hasText: 'Fundamentos de Informática' })
   await fila.locator('.nr-pill').click()
   await fila.locator('.nr-tecla').filter({ hasText: /^8$/ }).click()
@@ -394,7 +450,7 @@ test.describe('con el teléfono acostado', () => {
   test.use({ viewport: { width: 844, height: 340 }, hasTouch: true, isMobile: true })
 
   test('el árbol se queda con casi toda la pantalla', async ({ page }) => {
-    await page.locator('.nav-tiles .nav-tile').first().click()
+    await page.locator('.nt-arbol').click()
     const lienzo = page.locator('.tv-lienzo')
     await expect(lienzo).toBeVisible()
     const alto = page.viewportSize()!.height
@@ -472,22 +528,34 @@ test('el resumen PDF usa la carrera del plan activo (no hardcodeada)', async ({ 
   await expect(resumen).not.toContainText('Ingeniería en Informática')
 })
 
-test('la hoja del export es UNA carilla A4 exacta, con cualquier avance', async ({ page }) => {
-  // La hoja es un documento, no una pantalla: 794×1123 px = 210×297 mm a 96 dpi. Si
-  // alguien toca el padding, la tipografía o un bloque y se va de medida, el PDF sale a
-  // dos carillas — y eso no se nota mirando la app, porque la hoja vive en @media print.
+test('la hoja del export entra en UNA carilla, con cualquier avance y cualquier margen', async ({
+  page,
+}) => {
+  // La hoja es un documento, no una pantalla. Si alguien toca el padding, la tipografía
+  // o un bloque y se va de medida, el PDF sale a dos carillas — y eso no se nota mirando
+  // la app, porque la hoja vive en @media print. Así que se IMPRIME de verdad y se cuentan
+  // las páginas. Dos veces: como Chrome (respeta `@page { margin: 0 }`: la hoja es el A4
+  // entero) y como Safari de iPhone, que pone sus propios márgenes. La hoja fija de
+  // 794×1123 salía bien en Chrome y en el celu se cortaba a la derecha y se partía en dos.
   const hoja = page.locator('#print-summary')
+  const paginas = async (margen: string | null): Promise<number> => {
+    const estilo = margen
+      ? await page.addStyleTag({ content: `@page { margin: ${margen} !important; }` })
+      : null
+    const pdf = await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })
+    await estilo?.evaluate((e) => e.remove())
+    return (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length
+  }
   const medir = async () => ({
-    caja: (await hoja.boundingBox())!,
+    chrome: await paginas(null),
+    safari: await paginas('14mm'),
     desborde: await hoja.evaluate((e) => e.scrollWidth - e.clientWidth),
   })
 
   // ── 1. Plan vacío (alguien que recién entra) ──
   await page.emulateMedia({ media: 'print' })
   let m = await medir()
-  expect(Math.round(m.caja.width)).toBe(794)
-  expect(Math.round(m.caja.height)).toBe(1123)
-  expect(m.desborde).toBe(0)
+  expect(m).toEqual({ chrome: 1, safari: 1, desborde: 0 })
 
   // ── 2. Con TODO el plan en curso: el caso que más estira las listas ──
   // Los códigos se leen del DOM y se re-siembran con `addInitScript`, que corre DESPUÉS
@@ -507,9 +575,7 @@ test('la hoja del export es UNA carilla A4 exacta, con cualquier avance', async 
   await page.emulateMedia({ media: 'print' })
 
   m = await medir()
-  expect(Math.round(m.caja.width)).toBe(794)
-  expect(Math.round(m.caja.height)).toBe(1123)
-  expect(m.desborde).toBe(0)
+  expect(m).toEqual({ chrome: 1, safari: 1, desborde: 0 })
 
   // La lista está POBLADA de verdad (si no, lo de arriba mediría una hoja vacía).
   await expect(hoja.locator('.ps-lista').first()).toContainText('Cursando ahora')
@@ -653,7 +719,7 @@ test('un plan bajado del backend (caché) reemplaza al del bundle', async ({ pag
   await page.reload()
 
   await expect(page.locator('.head .sub')).toContainText('Carrera Del Backend')
-  await expect(page.locator('.hero-tit')).toHaveText('Te faltan 2 materias') // no las 52 del bundle
+  await expect(page.locator('.hero-tit')).toHaveText('Tu carrera: 2 materias') // no las 52 del bundle
   await expect(page.locator('#plan')).toContainText('Materia Del Backend')
 
   // y un caché ROTO (correlativa a una materia que no existe) se descarta: vuelve el bundle
@@ -665,7 +731,30 @@ test('un plan bajado del backend (caché) reemplaza al del bundle', async ({ pag
   })
   await page.reload()
 
-  // el total del plan ya no es un chip suelto: vive en el titular del hero
-  await expect(page.locator('.hero-tit')).toHaveText('Te faltan 52 materias')
+  // el total del plan vive en el titular del hero
+  await expect(page.locator('.hero-tit')).toHaveText('Tu carrera: 52 materias')
   await expect(page.locator('#plan')).toContainText('Fundamentos de Informática')
+})
+
+test('el link de una página de carrera (?carrera=) abre la app en esa carrera, solo la primera vez', async ({
+  page,
+}) => {
+  // primera vez: sin carrera guardada → queda la del link, y el parámetro se va de la barra
+  await page.evaluate(() => localStorage.removeItem('cmf-plan-activo'))
+  await page.goto('/?carrera=uade-tec-desarrollo-software')
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('cmf-plan-activo')))
+    .toBe('uade-tec-desarrollo-software')
+  expect(new URL(page.url()).search).toBe('')
+
+  // ya tiene carrera: el link no se la cambia
+  await page.goto('/?carrera=uade-ing-informatica')
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('cmf-plan-activo')))
+    .toBe('uade-tec-desarrollo-software')
+
+  // un id que no existe no rompe nada
+  await page.evaluate(() => localStorage.removeItem('cmf-plan-activo'))
+  await page.goto('/?carrera=no-existe')
+  expect(await page.evaluate(() => localStorage.getItem('cmf-plan-activo'))).toBeNull()
 })
