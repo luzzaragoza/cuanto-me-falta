@@ -1,34 +1,26 @@
-// El guion del video "Anótense juntos" — la ÚNICA fuente de tiempos.
+// El guion del video "¿Vas a la UADE?" — la ÚNICA fuente de tiempos.
 //
-// La historia: inscripciones. El grupo de la facu es un caos ("¿a qué pack se
-// anotan?", "¿qué podemos cursar juntos?"). Juli abre la app: en el plan ve qué
-// amigos pueden cursar cada materia, en Amigos cuántas tienen en común y a qué
-// pack van, y en Inscripción se anota al mismo pack que Sofi con un toque. Vuelve
-// al grupo con la respuesta.
+// Sin historia: el video vende. Un gancho ("¿Vas a la UADE? ¿Te perdés…?") y
+// después la app, función por función, cada una con una frase que dice qué
+// resuelve: cuánto te falta, qué podés cursar, el árbol de correlativas, qué
+// amigos pueden cursar con vos, anotarte al mismo pack y tu promedio.
 //
 // Todo va sobre una grilla musical: 100 pulsos por minuto, cuatro tiempos por
-// compás. Cada mensaje, corte y toque cae en un tiempo o en una fracción exacta.
+// compás. Cada corte, toque y frase cae en un tiempo exacto.
 //
-// De acá salen: qué captura se ve (capturar.mjs + componer.mjs), qué mensajes y
-// textos hay en pantalla (componer.html) y qué suena (sonido.py, vía guion.json).
+// De acá salen: qué captura se ve (capturar.mjs + componer.mjs), qué textos hay
+// en pantalla (componer.html) y qué suena (sonido.py, vía guion.json).
 
 export const FPS = 30
 export const COMPAS = 2.4 // segundos (cuatro tiempos de 0,6)
 /** El instante en que empieza un compás (y, si se pide, uno de sus cuatro tiempos). */
 export const T = (compas, tiempo = 0) => Math.round((compas * COMPAS + tiempo * (COMPAS / 4)) * 1000) / 1000
-export const DUR = T(24)
+export const DUR = T(21)
 
+/** La pantalla del celular que se graba: chica, para que entre entera en el video. */
+export const PANTALLA = { width: 390, height: 667 }
 /** Cuántos cuadros dura cada desplazamiento de pantalla (se graba uno por cuadro). */
-export const CUADROS = { baja: 45, sofi: 36, insc: 30, materias: 36 }
-
-/** Quiénes hablan, y el color de su inicial. */
-export const PERSONAS = {
-  juli: { nombre: 'Juli' },
-  mati: { nombre: 'Mati', color: '#e9e0cc' },
-  sofi: { nombre: 'Sofi', color: '#f6ebc9' },
-  cami: { nombre: 'Cami', color: '#e7f4ed' },
-  nico: { nombre: 'Nico', color: '#f2ecfb' },
-}
+export const CUADROS = { baja1: 30, sube: 30, baja2: 36, arbol: 66, insc: 24, materias: 30 }
 
 const r3 = (x) => Math.round(x * 1000) / 1000
 const cuadro = (base, i) => `${base}-${String(i).padStart(3, '0')}`
@@ -36,7 +28,6 @@ const cuadro = (base, i) => `${base}-${String(i).padStart(3, '0')}`
 export function construirGuion() {
   const tomas = [] //   { t, img }
   const sonido = [] //  { t, tipo, ... }
-  const chats = [] //   { t0, t1, titulo, mensajes: [{ t, quien, texto }] }
   const titulos = [] // la frase de arriba: { t0, t1, texto }
   const toques = [] //  { t, id }  → la posición sale de la captura
 
@@ -51,101 +42,104 @@ export function construirGuion() {
   }
   const corte = (t) => sonido.push({ t: r3(t - 0.1), tipo: 'whoosh' })
   const frase = (t0, t1, texto) => titulos.push({ t0, t1: t1 - 0.12, texto })
-  /** Un chat: la lista de mensajes, cada uno con su compás y tiempo. */
-  const chat = (t0, t1, titulo, subtitulo, mensajes) => {
-    // el quinto dato, si está: cuántos segundos se lo ve escribiendo antes
-    const ms = mensajes.map(([c, tiempo, quien, texto, tipea = 0]) => ({ t: T(c, tiempo), quien, texto, tipea }))
-    chats.push({ t0, t1, titulo, subtitulo, mensajes: ms })
-    for (const m of ms) sonido.push({ t: m.t, tipo: m.quien === 'juli' ? 'pop_yo' : 'pop', quien: m.quien })
-    return ms
+
+  // ── 0 · El gancho ──
+  const gancho = {
+    uno: { t: T(0, 0.25), texto: '¿Vas a la UADE?' },
+    dos: { t: T(0, 2), texto: '¿Te perdés con el plan, las correlativas y los packs?' },
+    marca: { t: T(1, 1.5), texto: '¿Cuánto me falta?' },
   }
+  sonido.push({ t: gancho.uno.t, tipo: 'golpe' }, { t: gancho.dos.t, tipo: 'golpe' }, { t: gancho.marca.t, tipo: 'marca' })
 
-  // Los mensajes van de a uno cada tres tiempos (1,8 s): da para leerlos.
-  // ── 0 · El grupo, en inscripciones. Todos preguntan, nadie sabe. ──
-  const app = T(5)
-  chat(0, app - 0.05, 'Los de 1°', 'Inscripciones 2027', [
-    [0, 1, 'mati', '¿A qué pack se anotan?'],
-    [1, 0, 'sofi', 'Yo al 1478. Creo.'],
-    [1, 3, 'nico', '¿Qué materias tiene el 1478?'],
-    [2, 2, 'mati', '¿Qué podemos cursar juntos?'],
-    [3, 1, 'cami', 'Me perdí'],
-    [4, 0, 'mati', '¿Y Juli?'],
-    [4, 1.75, 'juli', 'Pará, me fijo.', 1.0],
-  ])
-  // En "¿Y Juli?" se corta la música: hasta la app, solo el silencio y el redoble.
-  sonido.push({ t: T(4), tipo: 'freno' })
-
-  // ── 1 · En el plan: quién puede cursar cada materia con vos ──
+  // ── 1 · Marcás lo que aprobaste ──
+  const app = T(2)
   corte(app)
   toma(app, 'inicio')
-  const baja = T(5, 1)
-  recorrido(baja, 'baja')
-  frase(T(5, 2.5), T(7), 'Quién puede cursarla con vos')
+  frase(T(2, 0.5), T(4), 'Marcá lo que aprobaste')
+  recorrido(T(2, 2), 'baja1')
+  const aprobar = T(3, 1)
+  toque(aprobar, 'aprobar')
+  toma(aprobar + 0.1, 'anio1')
+  sonido.push({ t: aprobar + 0.1, tipo: 'aprobar', cuantas: 11 })
 
-  // ── 2 · Amigos: cuántas tienen en común y a qué pack van ──
-  corte(T(7))
-  toma(T(7), 'amigos')
-  sonido.push({ t: T(7), tipo: 'abre' })
-  frase(T(7, 0.5), T(9), 'Materias en común y su pack')
-  toque(T(8, 3.5), 'sofi')
+  // ── 2 · Y ves cuánto te falta ──
+  recorrido(T(4), 'sube')
+  toma(T(4, 2), 'hero')
+  frase(T(4), T(5, 2), 'Y ves cuánto te falta')
 
-  // ── 3 · La ficha de Sofi ──
-  toma(T(9), 'sofi')
-  frase(T(9, 0.5), T(11), 'Todo lo que pueden cursar juntos')
-  recorrido(T(10), 'sofi')
+  // ── 3 · Lo que ya podés cursar ──
+  recorrido(T(5, 2), 'baja2')
+  frase(T(5, 2), T(7), 'Lo que ya podés cursar')
 
-  // ── 4 · Inscripción: a qué pack van, y anotarse al mismo ──
-  toma(T(11), 'amigos-2')
-  toque(T(11, 1), 'inscripcion')
-  toma(T(11, 1.1), 'insc')
-  recorrido(T(11, 2), 'insc')
-  frase(T(11, 3), T(13), 'Sofi y Mati van al 1478')
-  const mismo = T(12, 3)
+  // ── 4 · El árbol de correlativas ──
+  toque(T(7), 'corr')
+  toma(T(7) + 0.1, 'corr')
+  frase(T(7), T(8), 'Qué necesita y qué habilita')
+  toque(T(8), 'verArbol')
+  const arbol = T(8) + 0.1
+  toma(arbol, cuadro('arbol', 0))
+  corte(arbol)
+  recorrido(T(8, 2), 'arbol')
+  frase(T(8), T(10), 'Todo el árbol de correlativas')
+
+  // ── 5 · Amigos ──
+  corte(T(10))
+  toma(T(10), 'circulitos')
+  frase(T(10), T(11), 'Qué amigos pueden cursarla')
+  toque(T(10, 3.5), 'amigos')
+  toma(T(11), 'amigos')
+  sonido.push({ t: T(11), tipo: 'abre' })
+  frase(T(11), T(12), 'Materias en común y su pack')
+
+  // ── 6 · Inscripción: el mismo pack que tus amigos ──
+  toque(T(12), 'inscripcion')
+  toma(T(12) + 0.1, 'insc')
+  recorrido(T(12, 1), 'insc')
+  frase(T(12), T(13), 'A qué pack va cada amigo')
+  const mismo = T(12, 3.5)
   toque(mismo, 'mismo')
   toma(mismo + 0.1, 'anotado')
   sonido.push({ t: mismo + 0.1, tipo: 'acento' })
-  frase(T(13), T(14), 'Te anotás con un toque')
+  frase(T(13), T(14), 'Anotate al mismo, con un toque')
   recorrido(T(14), 'materias')
   frase(T(14), T(15), 'Elegís en qué materias')
-  const guardar = T(14, 3)
+  const guardar = T(14, 2.5)
   toque(guardar, 'guardar')
   toma(guardar + 0.1, 'guardado')
-  toma(T(15), 'mismo')
-  frase(T(15), T(17), 'Mismo pack, mismas materias')
+  toma(T(15, 2), 'cerrado')
+  frase(T(15), T(16, 2), 'Y tu plan se actualiza solo')
 
-  // ── 5 · De vuelta en el grupo, con la respuesta ──
-  const vuelta = T(17)
-  corte(vuelta)
-  chat(vuelta, T(21) - 0.05, 'Los de 1°', 'Inscripciones 2027', [
-    [17, 0.5, 'juli', 'Me anoté al 1478.'],
-    [18, 0, 'sofi', '¡Somos tres!'],
-    [18, 3, 'mati', 'Programación II juntos'],
-    [19, 2, 'nico', '¿Cómo supiste?'],
-    [20, 1, 'juli', 'Te paso el link.', 0.9],
-  ])
+  // ── 7 · Notas ──
+  toque(T(16, 2), 'notas')
+  toma(T(16, 2) + 0.1, 'notas')
+  sonido.push({ t: T(16, 2) + 0.1, tipo: 'abre' })
+  frase(T(16, 2), T(18), 'Y tu promedio, al día')
 
-  // ── 6 · El cierre ──
-  corte(T(21))
+  // ── 8 · El cierre ──
   const cierre = {
-    t0: T(21),
-    frase: { t: T(21, 0.5), texto: 'Anótense juntos.' },
-    url: { t: T(21, 2), texto: 'cuantomefalta.app' },
-    link: { t: T(22), texto: 'Pasale el link a tu grupo.' },
-    chico: { t: T(22, 2), texto: 'Gratis · Amigos se usa con tu cuenta de Google · solo te ven los amigos que aceptás · no es oficial de UADE' },
+    t0: T(18),
+    marca: { t: T(18, 0.25), texto: '¿Cuánto me falta?' },
+    gratis: { t: T(18, 1.5), texto: 'Gratis. Para tu carrera de UADE.' },
+    url: { t: T(18, 2.5), texto: 'cuantomefalta.app' },
+    carreras: { t: T(19, 1.5), texto: ['Ing. en Informática · Desarrollo de Software', 'Gestión de TI · IA y Ciencia de Datos'] },
+    pedido: { t: T(19, 3), texto: '¿No está tu carrera? Comentá cuál.' },
+    chico: { t: T(20, 1), texto: 'Hecha por una estudiante de UADE · no es oficial de UADE' },
   }
 
   // Un cuadro por momento para la hoja de revisión.
   const hoja = [
-    { momento: 'El grupo', t: T(2, 3.5) },
-    { momento: 'El grupo', t: T(4, 3.8), nota: '«¿Y Juli?»' },
-    { momento: 'En tu plan', t: T(6, 2), nota: 'los circulitos de amigos' },
-    { momento: 'Amigos', t: T(8, 2), nota: 'en común y pack' },
-    { momento: 'Amigos', t: T(10, 3.8), nota: 'la ficha de Sofi' },
-    { momento: 'Inscripción', t: T(12, 2), nota: 'los packs de los amigos' },
-    { momento: 'Inscripción', t: T(13, 2), nota: 'anotarse al mismo' },
-    { momento: 'Inscripción', t: T(14, 2.5), nota: 'las materias' },
-    { momento: 'Inscripción', t: T(16), nota: 'mismo pack' },
-    { momento: 'El grupo', t: T(20, 3.5) },
+    { momento: 'Gancho', t: T(1, 1) },
+    { momento: 'Gancho', t: T(1, 3.5) },
+    { momento: 'Aprobadas', t: T(3, 3), nota: 'aprobar el año' },
+    { momento: 'Cuánto falta', t: T(5) },
+    { momento: 'Disponibles', t: T(6, 2) },
+    { momento: 'Árbol', t: T(7, 3), nota: 'qué necesita y qué habilita' },
+    { momento: 'Árbol', t: T(9, 3), nota: 'la cadena' },
+    { momento: 'Amigos', t: T(10, 2.5), nota: 'circulitos' },
+    { momento: 'Amigos', t: T(11, 2.5), nota: 'en común y pack' },
+    { momento: 'Inscripción', t: T(13, 2), nota: 'mismo pack' },
+    { momento: 'Inscripción', t: T(16), nota: 'plan actualizado' },
+    { momento: 'Notas', t: T(17, 2) },
     { momento: 'Cierre', t: DUR - 1.2 },
   ]
 
@@ -155,13 +149,13 @@ export function construirGuion() {
     fps: FPS,
     dur: DUR,
     compas: COMPAS,
-    marcas: { app, baja, mismo, guardar, vuelta, cierre: cierre.t0 },
+    pantalla: PANTALLA,
+    marcas: { app, aprobar, arbol, mismo, guardar, cierre: cierre.t0 },
     tomas,
-    chats,
     titulos,
     toques,
+    gancho,
     cierre,
-    personas: PERSONAS,
     sonido,
     hoja,
   }

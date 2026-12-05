@@ -1,14 +1,14 @@
-"""El sonido de "Anótense juntos", sintetizado. Nada de muestras ni música ajena:
+"""El sonido de "¿Vas a la UADE?", sintetizado. Nada de muestras ni música ajena:
 todo sale de senos y ruido con numpy (los instrumentos son los mismos del video
 de la abuela: scripts/video/sonido.py).
 
 Una base moderna a 100 pulsos por minuto, el mismo pulso de la imagen:
 
-  · el grupo      pulso nervioso, platillos en semicorcheas y un "pop" por mensaje
-                  (cada persona con su nota). En "¿Y Juli?" se corta todo
-  · la app        entra la base completa; un acento en "Anotarme al mismo"
-  · el grupo      la base sigue, más cálida
-  · el cierre     vuelve todo, y un acorde que queda sonando
+  · el gancho     golpes secos en cada pregunta, y un redoble que lleva a la app
+  · la app        la base completa; cada función que aparece cae en un compás.
+                  Al aprobar el año, una cascada de notas (una por materia); al
+                  anotarse al mismo pack, un acento
+  · el cierre     todo junto, con melodía, y un acorde que queda sonando
 
 Uso: python3 sonido.py guion.json salida.wav
 """
@@ -210,36 +210,24 @@ def compas(acorde, bateria=None, bajo_=0.0, teclas_=0.2, lento=False):
 
 
 # ── 1. El plan: qué suena en cada compás ─────────────────────────────────────
-VUELTA = ["Am", "F", "C", "G"]
 M = guion["marcas"]
-C_APP = round(M["app"] / B)  #        donde entra la app
-C_VUELTA = round(M["vuelta"] / B)  #  de vuelta en el grupo
+C_APP = round(M["app"] / B)
 C_CIERRE = round(M["cierre"] / B)
+VUELTA = ["C", "Am", "F", "G"]
 PLAN = {}
-for c in range(0, C_APP - 1):  #       el grupo: pulso nervioso
-    PLAN[c] = compas(VUELTA[c % 4], "nervio", 0.5 + 0.03 * c, 0.0)
-PLAN[C_APP - 1] = compas("G", "nervio", 0.0, 0.0)  # "¿Y Juli?": se corta (ver suena)
-for c in range(C_APP, C_VUELTA):  #   la app
-    PLAN[c] = compas(VUELTA[c % 4], "base", 0.6, 0.18)
-for c in range(C_VUELTA, C_CIERRE):  # de vuelta en el grupo, más cálido
-    PLAN[c] = compas(["C", "G", "Am", "F"][(c - C_VUELTA) % 4], "base", 0.6, 0.22)
-for c in range(C_CIERRE, COMPASES):  # el cierre
+PLAN[0] = compas("Am", None, 0.0, 0.2, lento=True)  #   el gancho: teclas y golpes
+PLAN[1] = compas("F", "plato", 0.45, 0.18)
+for c in range(C_APP, C_CIERRE):  #                   la app
+    PLAN[c] = compas(VUELTA[(c - C_APP) % 4], "base", 0.6, 0.17)
+for c in range(C_CIERRE, COMPASES):  #                el cierre
     ultimo = c == COMPASES - 1
-    PLAN[c] = compas(["Am", "F", "C"][min(c - C_CIERRE, 2)], None if ultimo else "fuerte", 0.0 if ultimo else 0.7, 0.24, lento=ultimo)
+    PLAN[c] = compas(["C", "F", "C"][min(c - C_CIERRE, 2)], None if ultimo else "fuerte", 0.0 if ultimo else 0.7, 0.24, lento=ultimo)
 
 PATRON = {
-    "nervio": dict(bombo=[0, 8], caja=[], plato=range(16), aro=[4, 12]),
+    "plato": dict(bombo=[0], caja=[], plato=range(0, 16, 2)),
     "base": dict(bombo=[0, 6, 10], caja=[4, 12], plato=range(0, 16, 2), abierto=[14]),
     "fuerte": dict(bombo=[0, 6, 10, 13], caja=[4, 12], palmas=[4, 12], plato=range(16), abierto=[14]),
 }
-
-# "¿Y Juli?" cae en el último tiempo del compás 2: desde ahí la base se calla.
-FRENO = next((e["t"] for e in guion["sonido"] if e["tipo"] == "freno"), None)
-
-
-def suena(c, paso):
-    return FRENO is None or not (FRENO - 0.01 <= T(c, paso) < M["app"])
-
 
 for c, p in PLAN.items():
     t0 = T(c)
@@ -247,24 +235,21 @@ for c, p in PLAN.items():
     fuerte = p["bateria"] == "fuerte"
     pat = PATRON.get(p["bateria"])
     if pat:
-        for paso in [x for x in pat["bombo"] if suena(c, x)]:
+        for paso in pat["bombo"]:
             capa.poner(BOMBO, T(c, paso), 0.62 if fuerte else 0.5, rev=0.03)
         for paso in pat.get("caja", []):
             capa.poner(CAJA, T(c, paso), 0.42 if fuerte else 0.35, rev=0.18)
         for paso in pat.get("palmas", []):
             capa.poner(PALMAS, T(c, paso), 0.26, pan=0.15, rev=0.25)
-        for paso in [x for x in pat.get("aro", []) if suena(c, x)]:
-            capa.poner(toquecito(820, 760, 0.012, 0.06), T(c, paso), 0.2, pan=0.2, rev=0.2)
-        for paso in [x for x in pat["plato"] if suena(c, x)]:
+        for paso in pat["plato"]:
             acento = 1.0 if paso % 4 == 2 else 0.6 if paso % 2 == 0 else 0.35
             capa.poner(PLATILLO, T(c, paso), 0.13 * acento * (1.15 if fuerte else 1), pan=0.3, rev=0.08)
         for paso in pat.get("abierto", []):
             capa.poner(PLATILLO_ABIERTO, T(c, paso), 0.1, pan=0.3, rev=0.1)
     if p["bajo"]:
         f = hz(bajo_nota)
-        if p["bateria"] == "nervio":  # corcheas repetidas: la ansiedad
-            for paso in [x for x in range(0, 16, 2) if suena(c, x)]:
-                capa.poner(bajo(f, S * 1.7), T(c, paso), 0.3 * p["bajo"], rev=0.03)
+        if p["bateria"] == "plato":
+            capa.poner(bajo(f, B * 0.9), t0, 0.3 * p["bajo"], rev=0.03)
         else:
             for paso, dur, k in ((0, 5, 1), (6, 3, 1), (10, 2, 1), (13, 2, 2 if c % 2 else 1.5)):
                 capa.poner(bajo(f * k, dur * S * 0.95), T(c, paso), 0.36 * p["bajo"], rev=0.03)
@@ -274,45 +259,48 @@ for c, p in PLAN.items():
             for i, nota in enumerate(notas):
                 capa.poner(teclas(hz(nota), 3.2 if p["lento"] else 2.2), T(c, paso) + i * 0.018, p["teclas"] * fuerza, pan=-0.3 + 0.2 * i, rev=0.3)
 
-# Un redoble que lleva del "Pará, me fijo" a la app, y aire que se junta.
+# Un redoble que lleva del gancho a la app, aire que se junta y el golpe de entrada.
 for i, paso in enumerate([8, 10, 12, 13, 14, 15]):
     capa.poner(CAJA, T(C_APP - 1, paso), 0.1 + 0.05 * i, rev=0.15)
-capa.poner(ruido(1.0, 1500, 9000) * (tiempo(1.0) / 1.0) ** 3, M["app"] - 1.0, 0.16, rev=0.1)
+capa.poner(ruido(1.0, 1500, 9000) * (tiempo(1.0) / 1.0) ** 3, M["app"] - 1.0, 0.15, rev=0.1)
 capa.poner(hacer_bombo(120, 42, 0.4, 1.4), M["app"], 0.7, rev=0.2)
-# Un remate de melodía en el cierre, sobre la base.
-for c, frase in ((C_CIERRE, [(0, "E5"), (4, "A5"), (8, "C6"), (14, "B5")]), (C_CIERRE + 1, [(0, "A5"), (6, "G5"), (10, "E5"), (12, "G5")])):
-    for paso, nota in frase:
-        s = punteo(hz(nota), 1.6, 1.1)
-        capa.poner(s, T(c, paso), 0.4, pan=-0.15, rev=0.3)
-        capa.poner(s, T(c, paso) + 3 * S, 0.14, pan=0.5, rev=0.4)
+capa.poner(ruido(2.0, 3500, 12000) * np.exp(-tiempo(2.0) / 0.5), M["app"], 0.08, rev=0.3)
+# El cierre: un golpe, melodía sobre la base, y el acorde final.
 capa.poner(hacer_bombo(120, 40, 0.5, 1.8), M["cierre"], 0.6, rev=0.2)
 capa.poner(ruido(2.6, 3500, 12000) * np.exp(-tiempo(2.6) / 0.7), M["cierre"], 0.1, rev=0.4)
-for i, nota in enumerate(["A2", "E3", "C4", "G4", "B4"]):
+for c, frase in ((C_CIERRE, [(0, "E5"), (4, "G5"), (8, "C6"), (14, "A5")]), (C_CIERRE + 1, [(0, "A5"), (6, "G5"), (10, "E5"), (12, "G5")])):
+    for paso, nota in frase:
+        s_ = punteo(hz(nota), 1.6, 1.1)
+        capa.poner(s_, T(c, paso), 0.4, pan=-0.15, rev=0.3)
+        capa.poner(s_, T(c, paso) + 3 * S, 0.14, pan=0.5, rev=0.4)
+for i, nota in enumerate(["C3", "G3", "E4", "B4", "D5"]):
     capa.poner(teclas(hz(nota), 5.0), T(COMPASES - 1) + i * 0.03, 0.2, pan=-0.4 + 0.2 * i, rev=0.4)
 
 # ── 2. Lo que pasa en pantalla ───────────────────────────────────────────────
-NOTA_DE = {"mati": "D5", "sofi": "G5", "cami": "E5", "nico": "A4"}
+ESCALA = ["C", "D", "E", "G", "A"]
 for e in guion["sonido"]:
     t, tipo = e["t"], e["tipo"]
-    if tipo == "pop":  # un mensaje de alguien: cada persona con su nota
-        f = hz(NOTA_DE.get(e.get("quien"), "D5"))
-        capa.poner(punteo(f, 0.9, 0.35), t, 0.3, pan=-0.35, rev=0.15)
-        capa.poner(toquecito(f * 0.75, f * 0.6, 0.03), t, 0.16, pan=-0.35, rev=0.05)
-    elif tipo == "pop_yo":
-        capa.poner(punteo(hz("C6"), 0.9, 0.35), t, 0.28, pan=0.35, rev=0.15)
-        capa.poner(toquecito(640, 760), t, 0.16, pan=0.35, rev=0.05)
+    if tipo == "golpe":  # cada pregunta del gancho
+        capa.poner(hacer_bombo(130, 48, 0.25, 0.8), t, 0.55, rev=0.15)
+        capa.poner(PLATILLO_ABIERTO, t, 0.08, rev=0.2)
+    elif tipo == "marca":  # aparece el nombre de la app
+        for i, nota in enumerate(["C5", "E5", "G5"]):
+            capa.poner(punteo(hz(nota), 1.6, 1.2), t + i * 0.05, 0.34, pan=-0.2 + 0.2 * i, rev=0.35)
+    elif tipo == "aprobar":  # el año entero en verde: una nota por materia, subiendo
+        for i in range(e["cuantas"]):
+            oct_, paso = divmod(i, 5)
+            nota = f"{ESCALA[paso]}{4 + oct_}"
+            capa.poner(punteo(hz(nota), 1.4, 0.7), t + i * S / 2, 0.3 + 0.015 * i, pan=-0.4 + 0.08 * i, rev=0.25)
     elif tipo == "toque":
         capa.poner(toquecito(700, 620, 0.012, 0.08), t, 0.18, rev=0.0)
     elif tipo == "whoosh":
         capa.poner(aire(), t, 0.05, rev=0.2)
-    elif tipo == "abre":  # se abre el panel de Amigos
+    elif tipo == "abre":  # se abre un panel
         capa.poner(aire(0.35), t - 0.05, 0.06, rev=0.2)
     elif tipo == "acento":  # anotado al mismo pack
         capa.poner(PLATILLO_ABIERTO, t, 0.14, rev=0.3)
         for i, nota in enumerate(["A4", "C5", "E5", "A5"]):
             capa.poner(punteo(hz(nota), 1.6, 1.4), t + i * 0.025, 0.36, pan=-0.3 + 0.2 * i, rev=0.35)
-    elif tipo == "lapiz":
-        capa.poner(lapiz(), t, 0.12, pan=-0.2, rev=0.05)
 
 # ── Mezcla ───────────────────────────────────────────────────────────────────
 def reverb(x):
@@ -357,5 +345,5 @@ def rms(t0, t1):
 
 
 print(f"✓ sonido: {DUR:.1f} s · pico {db(np.max(np.abs(mix))):.1f} dB")
-for nombre, t0, t1 in [("el grupo", 0, T(C_APP - 1)), ("el freno", T(C_APP - 1, 1), M["app"] - 1.0), ("la app", M["app"], M["vuelta"]), ("el grupo, de vuelta", M["vuelta"], M["cierre"]), ("el cierre", M["cierre"], DUR)]:
+for nombre, t0, t1 in [("el gancho", 0, M["app"]), ("la app", M["app"], M["cierre"]), ("el cierre", M["cierre"], DUR)]:
     print(f"  {nombre}: {rms(t0, t1):.1f} dB RMS")

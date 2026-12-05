@@ -1,4 +1,4 @@
-// Hace el video "Anótense juntos": graba la app (con Amigos simulados), compone
+// Hace el video "¿Vas a la UADE?": graba la app (con Amigos simulados), compone
 // los cuadros, sintetiza el sonido y los une. Correr con:
 //   node scripts/video-amigos/hacer.mjs
 // Pasos sueltos, para no rehacer todo cuando se toca una sola cosa:
