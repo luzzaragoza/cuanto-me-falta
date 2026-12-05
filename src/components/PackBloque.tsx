@@ -26,6 +26,8 @@ import { Analytics } from '../lib/analytics'
 export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
   const { periodo, mio, deAmigos, conocidos, cargando, error } = usePacks()
   const [editando, setEditando] = useState(false)
+  // recién guardado: el ticket entra con un golpe de sello (no al abrir la pestaña)
+  const [recien, setRecien] = useState(false)
   const [prellenado, setPrellenado] = useState<{
     anio: number
     pack: string
@@ -76,13 +78,20 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
       {error && <p className="gr-error">{error}</p>}
 
       {mio && !editando ? (
-        <div className="pk-mio">
+        <div className={'pk-mio' + (recien ? ' recien' : '')}>
           <span className="pk-mio-tx">
             <small>Tu pack · {textoAnio(mio.anio)}</small>
             <b className="pk-num">{mio.pack}</b>
           </span>
           <span className="pk-mio-btns">
-            <button className="lnk" type="button" onClick={() => setEditando(true)}>
+            <button
+              className="lnk"
+              type="button"
+              onClick={() => {
+                setRecien(false)
+                setEditando(true)
+              }}
+            >
               Cambiar
             </button>
             <button
@@ -105,6 +114,7 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
             periodo={periodo}
             inicial={prellenado ?? (mio ? { anio: mio.anio, pack: mio.pack } : null)}
             onListo={() => {
+              setRecien(true)
               setEditando(false)
               setPrellenado(null)
             }}

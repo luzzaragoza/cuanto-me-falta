@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 import { useSession, Auth } from '../state/auth'
 import { Grupos, useGrupos, type Grupo } from '../state/grupos'
 import { Amigos, useAmigos } from '../state/amigos'
@@ -126,6 +135,16 @@ export function GruposPanel({
   )
   const recibidas = (amigos.amigos ?? []).filter((a) => a.estado === 'recibida').length
 
+  // Hacia qué lado entra el contenido al cambiar de pestaña (null = sin animación: al
+  // abrir el panel o al volver de un detalle, que ya entra con su propio movimiento).
+  const [haciaTab, setHaciaTab] = useState<'der' | 'izq' | null>(null)
+  const cambiarPestana = (p: Pestana) => {
+    if (p === pestana) return
+    const i = (x: Pestana) => PESTANAS.findIndex((o) => o.id === x)
+    setHaciaTab(i(p) > i(pestana) ? 'der' : 'izq')
+    setPestana(p)
+  }
+
   // al abrir y cada tanto: las listas de las demás cambian cuando ellas marcan algo
   useEffect(() => {
     if (!session) return
@@ -178,6 +197,7 @@ export function GruposPanel({
     vista.tipo !== 'inicio'
       ? () => {
           const deGrupos = vista.tipo === 'grupo' || vista.tipo === 'crear' || vista.tipo === 'unirse'
+          setHaciaTab(null)
           setPestana(deGrupos ? 'grupos' : 'amigos')
           setVista({ tipo: 'inicio' })
         }
@@ -200,6 +220,29 @@ export function GruposPanel({
     titulo = abierto.nombre
     bajada = `${abierto.miembros.length} ${plural(abierto.miembros.length, 'persona', 'personas')}`
   }
+
+  // Lo que se ve ahora en el cuerpo: cuando cambia, entra de nuevo y arranca desde arriba.
+  const claveVista = !session
+    ? 'sin-cuenta'
+    : amigo
+      ? `amigo-${amigo.userId}`
+      : abierto && vista.tipo === 'grupo'
+        ? `grupo-${abierto.id}`
+        : vista.tipo === 'grupo' || vista.tipo === 'amigo'
+          ? 'inicio'
+          : vista.tipo
+  // La primera vista entra con el drawer; desde que cambia por primera vez, cada una
+  // entra con su propio movimiento.
+  const [claveInicial] = useState(claveVista)
+  const [cambio, setCambio] = useState(false)
+  useEffect(() => {
+    if (claveVista !== claveInicial) setCambio(true)
+  }, [claveVista, claveInicial])
+  const animar = cambio || claveVista !== claveInicial
+  const cuerpo = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    cuerpo.current?.scrollTo({ top: 0 })
+  }, [claveVista, pestana])
 
   return (
     <div
@@ -226,7 +269,11 @@ export function GruposPanel({
           </button>
         </div>
 
-        <div className="drawer-body">
+        <div className="drawer-body" ref={cuerpo}>
+          <div
+            key={claveVista}
+            className={'gr-vista' + (animar ? (claveVista === 'inicio' ? ' atras' : ' adelante') : '')}
+          >
           {!session ? (
             <SinCuenta invitacion={invitacion} />
           ) : vista.tipo === 'crear' ? (
@@ -291,7 +338,12 @@ export function GruposPanel({
             />
           ) : (
             <>
-              <div className="gr-tabs" role="tablist" aria-label="Amigos y grupos">
+              <div
+                className="gr-tabs"
+                role="tablist"
+                aria-label="Amigos y grupos"
+                style={{ '--i': PESTANAS.findIndex((o) => o.id === pestana) } as CSSProperties}
+              >
                 {PESTANAS.map((p) => {
                   const n =
                     p.id === 'amigos' ? recibidas : p.id === 'grupos' ? (grupos?.length ?? 0) : 0
@@ -302,7 +354,7 @@ export function GruposPanel({
                       role="tab"
                       aria-selected={pestana === p.id}
                       className={'gr-tab' + (pestana === p.id ? ' on' : '')}
-                      onClick={() => setPestana(p.id)}
+                      onClick={() => cambiarPestana(p.id)}
                     >
                       {p.texto}
                       {p.id === 'amigos' && recibidas > 0 && (
@@ -315,6 +367,7 @@ export function GruposPanel({
                   )
                 })}
               </div>
+              <div key={pestana} role="tabpanel" className={'gr-panel' + (haciaTab ? ' ' + haciaTab : '')}>
               {pestana === 'amigos' ? (
                 <InicioAmigos
                   amigos={amigos.amigos}
@@ -337,8 +390,10 @@ export function GruposPanel({
               ) : (
                 <PackBloque amigos={amigos.amigos ?? []} />
               )}
+              </div>
             </>
           )}
+          </div>
         </div>
       </aside>
       {dialogo}
@@ -476,10 +531,10 @@ function Inicio(props: {
 
       {grupos && grupos.length > 0 && (
         <ul className="gr-lista">
-          {grupos.map((g) => {
+          {grupos.map((g, i) => {
             const juntas = enComun(g.miembros, yo, ubicar).filter((f) => f.conmigo).length
             return (
-              <li key={g.id}>
+              <li key={g.id} className="gr-entra" style={{ '--n': i } as CSSProperties}>
                 <button type="button" className="gr-gcard" onClick={() => props.onAbrir(g.id)}>
                   <span className="gr-gcard-arriba">
                     <Caras personas={g.miembros} fotos={fotos} />
@@ -923,11 +978,11 @@ function InicioAmigos(props: {
 
       {aceptados.length > 0 && (
         <ul className="am-grid">
-          {aceptados.map((a) => {
+          {aceptados.map((a, i) => {
             const juntos = compararConAmigo(mias, a.disponibles).comunes.length
             const suPack = packs.deAmigos.find((p) => p.userId === a.userId)
             return (
-              <li key={a.userId}>
+              <li key={a.userId} className="gr-entra" style={{ '--n': i } as CSSProperties}>
                 <button type="button" className="am-tile" onClick={() => props.onAbrir(a.userId)}>
                   <FotoPersona className="gr-ini am-tile-foto" nombre={a.nombre} foto={a.foto} />
                   <b className="am-tile-nom">{a.nombre}</b>
