@@ -57,6 +57,32 @@ test('marcar una materia sin las previas dispara el toast de correlativas', asyn
   await expect(toast.locator('.toast-act')).toContainText('Ver en el árbol')
 })
 
+test('una optativa se elige de la lista de la carrera, con buscador', async ({ page }) => {
+  await page.locator('[id="mat-OPT1"]').click()
+  const campo = page.getByRole('combobox', { name: '¿Cuál optativa es?' })
+  await campo.click()
+  // la lista entera de Ingeniería en Informática (plan 1621), en orden alfabético
+  const opciones = page.getByRole('listbox', { name: 'Optativas de tu carrera' }).getByRole('option')
+  await expect(opciones).toHaveCount(78)
+  await expect(opciones.first()).toContainText('Agricultura de Precisión')
+  // se busca sin tildes y se elige con el teclado
+  await campo.fill('diseno ux')
+  await expect(opciones).toHaveCount(1)
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(campo).toHaveValue('Diseño de Interfaces y UX')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[id="mat-OPT1"] .nom')).toHaveText('Diseño de Interfaces y UX')
+
+  // en la otra optativa ya no se ofrece; y si no está en la lista, queda lo que escribiste
+  await page.locator('[id="mat-OPT2"]').click()
+  await campo.fill('interfaces')
+  await expect(page.getByRole('listbox', { name: 'Optativas de tu carrera' })).toContainText('No está en la lista')
+  await campo.fill('Robótica Avanzada')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('[id="mat-OPT2"] .nom')).toHaveText('Robótica Avanzada')
+})
+
 test('el botón del toast abre el árbol de correlativas', async ({ page }) => {
   await page.locator(`[id="mat-${PROG1}"]`).click()
   await page.locator('.spop .sp-opt').filter({ hasText: 'Cursando' }).click()
@@ -247,9 +273,11 @@ test('en el teléfono el árbol abre lleno, no en vista de mapa', async ({ page 
   await expect(page.locator('.tv-plano.mapa')).toHaveCount(0)
 })
 
-test('Notas es una columna a la izquierda que se achica, vuelve y se recuerda', async ({ page }) => {
-  // en la compu arranca abierta, al costado del plan
+test('Notas es una columna a la izquierda que se abre, se achica y se recuerda', async ({ page }) => {
+  // en la compu arranca achicada: una lengüeta a la izquierda que la abre al costado del plan
   const panel = page.locator('.lat-izq .drawer')
+  await expect(panel).toHaveCount(0)
+  await page.getByRole('button', { name: 'Abrir Notas' }).click()
   await expect(panel.getByRole('heading', { name: 'Notas' })).toBeVisible()
   await expect(panel.locator('.np-num')).toHaveText('—') // sin notas aún
 
@@ -259,11 +287,10 @@ test('Notas es una columna a la izquierda que se achica, vuelve y se recuerda', 
   await page.getByRole('button', { name: 'Achicar Notas' }).click()
   await expect(panel).toHaveCount(0)
 
-  // achicada sigue achicada al volver
+  // abierta sigue abierta al volver
+  await page.getByRole('button', { name: 'Abrir Notas' }).click()
   await page.reload()
   await expect(page.locator('.hero')).toBeVisible()
-  await expect(page.locator('.lat-izq .drawer')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Abrir Notas' }).click()
   await expect(page.locator('.lat-izq .drawer')).toBeVisible()
 })
 
@@ -292,6 +319,7 @@ test('cargar una nota en Notas actualiza el promedio', async ({ page }) => {
 
   // 2) en Notas (la columna de la izquierda) cargarle un 8. La nota no se escribe en
   // un campo numérico: se toca la pastilla de la fila y se elige del teclado de 1 a 10.
+  await page.getByRole('button', { name: 'Abrir Notas' }).click()
   const fila = page.locator('.nota-row').filter({ hasText: 'Fundamentos de Informática' })
   await fila.locator('.nr-pill').click()
   await fila.locator('.nr-tecla').filter({ hasText: /^8$/ }).click()

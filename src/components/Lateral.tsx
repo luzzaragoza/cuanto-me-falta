@@ -5,8 +5,9 @@ import { useRef, type ReactNode } from 'react'
 // las materias").
 //
 // · En la compu (`fijo`) cada uno es una COLUMNA de la página: abierto muestra el panel
-//   entero; achicado queda una barra fina contra el borde, con su ícono y su nombre, que
-//   lo vuelve a abrir. Lo que elegiste se recuerda (ver App).
+//   entero; achicado queda una LENGÜETA flotante arriba, con el ícono en tinta, el nombre,
+//   un dato (el promedio, las solicitudes) y una flecha hacia el plan. Arrancan achicados
+//   (5-dic: "mucha info de repente") y lo que elegiste se recuerda (ver App).
 // · En el teléfono no hay lugar para columnas: queda una PESTAÑA pegada al borde (Notas a
 //   la izquierda, Amigos a la derecha) que se toca o se arrastra hacia el centro, y el
 //   panel entra deslizándose desde ese mismo lado.
@@ -22,13 +23,15 @@ interface Props {
   icono: ReactNode
   /** Algo que espera respuesta (solicitudes de amistad): un número en la pestaña. */
   aviso?: number
+  /** Un dato para adelantar en la barra de la compu (el promedio, en Notas). */
+  dato?: string
   abierto: boolean
   fijo: boolean
   onAbrir: () => void
   children?: ReactNode
 }
 
-export function Lateral({ lado, titulo, icono, aviso = 0, abierto, fijo, onAbrir, children }: Props) {
+export function Lateral({ lado, titulo, icono, aviso = 0, dato, abierto, fijo, onAbrir, children }: Props) {
   const desde = useRef<number | null>(null)
 
   const pestana = (cls: string) => (
@@ -58,7 +61,13 @@ export function Lateral({ lado, titulo, icono, aviso = 0, abierto, fijo, onAbrir
         {icono}
       </span>
       <span className="lat-tx">{titulo}</span>
+      {fijo && dato && <span className="lat-dato">{dato}</span>}
       {aviso > 0 && <span className="lat-aviso">{aviso}</span>}
+      {fijo && (
+        <span className="lat-abrir" aria-hidden="true">
+          <AchicarIco lado={lado === 'izq' ? 'der' : 'izq'} />
+        </span>
+      )}
     </button>
   )
 

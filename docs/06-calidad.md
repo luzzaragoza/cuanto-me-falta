@@ -6,21 +6,21 @@ La aplicación maneja el dato más sensible de un estudiante — su avance real 
 
 | Nivel | Herramienta | Qué protege | Cantidad |
 |---|---|---|---|
-| Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 394 tests |
+| Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 403 tests |
 | Integridad de datos | Vitest | Que los planes **reales** del repo pasen el validador sin errores | 10 tests |
-| End-to-end | Playwright (Chromium) | Los flujos reales del usuario en el navegador, en escritorio y en teléfono | 24 escenarios |
+| End-to-end | Playwright (Chromium) | Los flujos reales del usuario en el navegador, en escritorio y en teléfono | 25 escenarios |
 | Estático | TypeScript estricto + oxlint | Tipos y errores de código antes de ejecutar | — |
 
-En total, **428 tests automatizados** (404 de Vitest y 24 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
+En total, **438 tests automatizados** (413 de Vitest y 25 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
 
 > El comando que chequea los tipos es **`tsc -b`**, no `tsc --noEmit`: el `tsconfig.json` raíz es *solution-style* (`"files": []` + referencias), así que `--noEmit` sale en cero **sin mirar una línea**. Es el que corre `npm run build`.
 
-## 6.2 Tests unitarios (394)
+## 6.2 Tests unitarios (403)
 
 Gracias a que el dominio es TypeScript puro y orientado a objetos (ADR-03 y ADR-13), se testea sin navegador y en milisegundos:
 
 - **`Plan` (15):** construcción del plan por año/cuatrimestre, correlativas directas (`antes`/`después`), cadenas recursivas completas (`chainUp`/`chainDown`), niveles BFS para el árbol, y títulos con corte por cuatrimestre (`hastaCuatri`: dónde cuelga el hito y qué materias exige vía `materiasHasta`).
-- **`Store` (18):** mutaciones inmutables, persistencia y recuperación, valores por defecto, límites de nota (1–10, redondeo), nombres de optativas (recorte a 48 caracteres, vaciado), suscripciones, el **marcado en bloque** con su inverso exacto (RN-15: deshacer el interruptor de año devuelve cada materia a como estaba — las que no tenían marca quedan sin marca — y las notas no se tocan), y el **espejo de otras carreras** (RN-13: la materia compartida se ve con el avance heredado, la marca propia gana, y el espejo no se persiste ni se exporta).
+- **`Store` (18):** mutaciones inmutables, persistencia y recuperación, valores por defecto, límites de nota (1–10, redondeo), nombres de optativas (recorte a 80 caracteres —entra el más largo de la lista de UADE—, vaciado), suscripciones, el **marcado en bloque** con su inverso exacto (RN-15: deshacer el interruptor de año devuelve cada materia a como estaba — las que no tenían marca quedan sin marca — y las notas no se tocan), y el **espejo de otras carreras** (RN-13: la materia compartida se ve con el avance heredado, la marca propia gana, y el espejo no se persiste ni se exporta).
 - **`Avance` (28):** avance y porcentaje, promedio (solo aprobadas con nota; sin notas no rompe), previas faltantes por estado destino (la regla cursar vs. aprobar), disponibilidad, el **interruptor de año** (RN-15: aprueba mientras falte algo, deja en blanco cuando el año está completo, y las optativas nunca entran), hitos de título e iniciales del avatar.
 - **`RemoteData` y la sincronización (37):** conteos de progreso (las materias custom también cuentan), la decisión de merge al iniciar sesión (subir / bajar / nada / conflicto — el perfil no cuenta como diferencia), la **base de última sincronización** (RN-12: un dispositivo ya sincronizado baja o sube solo según quién avanzó; la huella es canónica — el orden de inserción no inventa diferencias), la **fusión de a tres** cuando avanzaron los dos lados (`merge3`: cambios en materias distintas se combinan sin perder nada; un borrado no resucita; la pregunta queda solo para la misma materia tocada distinto en ambos lados), la marca de **cambios sin subir** (si el usuario edita o borra y refresca antes del push, lo local es más nuevo y no se pisa con un pull), snapshot y escritura local de todas las carreras (ida y vuelta sin pérdida) y el registro de consentimiento que viaja con los datos, con su **versión**: a quién se le muestra la franja de la Privacidad nueva y que gane siempre el aceptado último, al fusionar y al bajar (RN-24).
 - **`DB`, `Perfil` y `Espejo` (7):** las materias compartidas entre carreras (RN-13): qué se hereda y qué no (optativas y otras universidades quedan afuera), entre varias carreras gana el estado más avanzado, y la nota acompaña al estado ganador. Incluye la **regresión del cast**: una `DB` que viene de `JSON.parse` hay que rehidratarla con la factory antes de espejarla — el `as DB` compilaba y reventaba recién en el navegador (ADR-13).
@@ -34,10 +34,11 @@ Gracias a que el dominio es TypeScript puro y orientado a objetos (ADR-03 y ADR-
 - **`Historial` (8):** la pila de deshacer (Ctrl+Z) de una sesión de carga: LIFO, inmutable, con tope de 30 (cada entrada guarda un borrador entero) y vaciado al publicar.
 - **Grupos (25, `grupos.test.ts`):** qué ve el grupo de cada una (RN-22): la lista que se comparte trae solo materias disponibles —sin optativas, que no son la misma materia de una persona a otra—, con universidad, código y nombre; nunca notas ni estados. Las otras carreras suman solo si marcaste algo ahí (mirarla no la vuelve tuya) y una materia que está en dos carreras va una sola vez. Cubren además el cruce de listas (a igual cantidad de personas, el orden del plan; una materia es la misma solo con el mismo código **en la misma universidad**), el año y cuatrimestre de cada materia en común tomado del plan propio —o de otro de la misma universidad si no está en el tuyo—, el código de invitación (se acepta como lo dicten: minúsculas, con guión o espacios; sin 0/O ni 1/I/L), que el dato de red se desconfía (`Miembro.desde`) y que una lista igual a la última no se vuelve a subir.
 - **Amigos (15, `amigos.test.ts`):** lo que entra de la red (`Amigo.desde` descarta una fila sin forma o con un estado desconocido, y el mail vacío queda en nada), el cruce con un amigo partido en **juntos** y **además puede** en el orden del plan, las iniciales del plan (`companerosPorMateria`: sin vos, cada persona **una sola vez** aunque sea amiga y además esté en tres grupos), las letras de cada círculo, el link `#amigo=` y el mensaje de la invitación (dice que es para ser amigos en la app, lleva el link adentro, y pegado entero en «Tengo un código» igual da el código), y las fotos: solo una dirección `https` llega a un `<img>` (`fotoValida` descarta `javascript:`, `data:` y `http:`), y si alguien es amiga sin foto y está en un grupo con foto, se usa esa.
-- **Packs (15, `packs.test.ts`):** el año de la inscripción que viene según la fecha (el pack es anual: desde agosto, el año siguiente), el número tal como lo dictan (espacios, ceros adelante) y lo que no es un número (`3T1621B`), el año sugerido (el de la mayoría de tus disponibles; empate, el menor), lo que entra de la red (`PackElegido.desde`, con sus materias: sin lista o con basura queda vacía y el pack no se pierde), las materias (solo códigos, sin repetir, hasta 30), con cuáles arranca la lista (las de ese año que te faltan, sin optativas), cuáles se marcan «cursando» (solo las del 1° cuatrimestre y las anuales que estaban pendientes: ni las del 2° ni lo aprobado o de final), las que dos amigos tienen en común y los números de la carrera agrupados por año, sin repetidos.
+- **Packs (19, `packs.test.ts`):** el año de la inscripción que viene según la fecha (el pack es anual: desde agosto, el año siguiente), de qué cuatrimestre se pregunta «¿en qué materias te inscribiste?» (hasta junio del año lectivo el 1°; desde el 1 de julio, y en un año que ya pasó, el 2°), el número tal como lo dictan (espacios, ceros adelante) y lo que no es un número (`3T1621B`), el año sugerido (el de la mayoría de tus disponibles; empate, el menor), lo que entra de la red (`PackElegido.desde`, con sus materias: sin lista o con basura queda vacía y el pack no se pierde), las materias (solo códigos, sin repetir, hasta 30), con cuáles arranca la lista (las de ese año y ese cuatrimestre que te faltan, sin optativas; las anuales con el 1°), cuáles se marcan «cursando» (solo las de ese cuatrimestre que estaban pendientes: ni las del otro ni lo aprobado o de final), que guardar las de un cuatrimestre conserva las del otro, las que dos amigos tienen en común y los números de la carrera agrupados por año, sin repetidos.
 - **Alta de plan (15, `altaPlan.test.ts`):** la lectura del texto pegado (ADR-19) con un listado armado como los PDF reales: los encabezados ordenan lo que viene abajo, el código va adelante o entre paréntesis (también los numéricos sueltos, como en UTN), las optativas se reconocen por el nombre, el ruido de la facultad se descarta, y una materia con "año" en el nombre no se confunde con un encabezado. De las correlativas: por código o por nombre sin importar mayúsculas ni acentos, varias formas de escribirlas, lo que no coincide queda aparte y **las imposibles no se cargan** (RN-23).
 - **Instalar (7):** a quién se le vuelve a ofrecer instalar la app: "Ahora no" no escribe nada y "No mostrar más" es definitivo, sobrevive a recargar, respeta el descarte del aviso viejo de iOS y, con el almacenamiento bloqueado, no se ofrece (no habría cómo recordar la respuesta).
 - **Paleta (12, `paleta.test.ts`):** lee los tokens reales de `global.css` y mide las dos reglas de §5.4: que los colores de estado se distingan entre sí (ΔE2000 con vista normal, protanopia y deuteranopia; la implementación se valida contra la tabla de referencia publicada) y que se lean con contraste WCAG sobre el papel, la tarjeta y sus propios fondos.
+- **Optativas (5, `optativas.test.ts`):** la lista de UADE de cada carrera (Anexo I RD 89/25): hay una para cada plan con optativas y ninguna de un plan que no existe, las cantidades son las del PDF sin los nombres repetidos, cada una con código válido y nombre sin quedar en mayúsculas ni pasarse del largo, el orden alfabético castellano (la Á va con la A) y el buscador (sin tildes ni mayúsculas, por palabras o por código).
 - **`Analytics` (5):** la decisión de la medición de retención (`decidirSesion`) para una app "de mirar", donde el valor es volver aunque no se edite nada: el día activo se cuenta una vez por jornada, y el `regreso` (volver otro día habiendo armado el plan) una sola vez en la vida — quien nunca marcó una materia no cuenta como regreso.
 
 ## 6.3 Tests de integridad de datos académicos (10)
@@ -51,7 +52,7 @@ Dos verificaciones cubren el registro completo (los ids de plan son únicos; el 
 
 Agregar una carrera nueva es agregar datos — y estos tests la validan automáticamente sin escribir un test más: el archivo recorre el registro completo de planes.
 
-## 6.4 Tests end-to-end (24)
+## 6.4 Tests end-to-end (25)
 
 Playwright ejercita la aplicación real en Chromium, como un usuario. Los escenarios marcados *(teléfono)* emulan una pantalla de celular:
 
@@ -64,7 +65,7 @@ Playwright ejercita la aplicación real en Chromium, como un usuario. Los escena
 7. *(teléfono)* Elegir una materia en el árbol no achica el lienzo: la ficha flota y la última fila se puede sacar de abajo.
 8. Los chips de año saltan de año, también en la compu.
 9. *(teléfono)* El árbol abre lleno, no en vista de mapa.
-10. Notas es una columna a la izquierda: muestra el promedio, se achica a una barra y queda achicada al volver.
+10. Notas es una columna a la izquierda: arranca achicada en una lengüeta, se abre, muestra el promedio, se achica y queda como la dejaste al volver.
 11. Cargar una nota actualiza el promedio.
 12. La bienvenida de primera visita pide el nombre y entra a la app.
 13. *(teléfono)* La bienvenida entra en la pantalla y el "OK" del teclado no saltea la opción de Google.
@@ -79,6 +80,7 @@ Playwright ejercita la aplicación real en Chromium, como un usuario. Los escena
 22. **La administración vive en `#admin`**, en su propio chunk, y no deja entrar sin permiso: se monta su pantalla (no la del alumno), no se ve la lista de planes, y el botón vuelve a la app.
 23. **Un plan bajado del backend reemplaza al del bundle** (ADR-11): con un plan en el caché, la app entera se dibuja con ese plan; y si ese mismo caché queda roto (una correlativa a una materia que no existe), se descarta y vuelve el plan del bundle.
 24. *(teléfono)* Notas es una pestaña en el borde izquierdo: abre un panel que entra desde ese lado, deja ver una franja del plan y se cierra con `Escape`.
+25. **Una optativa se elige de la lista de la carrera** (RF-12): la lista entera en orden alfabético, el buscador sin tildes, elegir con flechas y Enter; en la otra optativa la ya elegida no se ofrece, y lo que no está en la lista queda escrito a mano.
 
 Cubren de punta a punta los flujos principales: primer ingreso y elección de carrera (CU-01), estados y aviso de correlativas (CU-03), notas y promedio (CU-04), árbol de correlativas (CU-06), materias compartidas entre carreras (RN-13), resumen en PDF (CU-11), tutorial (CU-12), marcado por año (RN-15), el origen de los datos académicos (ADR-11) y el acceso a la administración (ADR-12). Lo que necesita una sesión de Google —sincronizar, los grupos, editar un plan— no corre acá (§6.6).
 
@@ -90,8 +92,8 @@ Cada push a `main` dispara el pipeline en GitHub Actions. El **gate de calidad**
 %% svg:pipeline
 flowchart LR
     P["push a main"] --> L["lint · oxlint"]
-    L --> U["unit + integridad · vitest · 404"]
-    U --> E["end-to-end · Playwright · 24"]
+    L --> U["unit + integridad · vitest · 413"]
+    U --> E["end-to-end · Playwright · 25"]
     E --> B["build · tsc + Vite"]
     B --> D["deploy · GitHub Pages"]
     L -. falla .-> X["❌ no se publica"]

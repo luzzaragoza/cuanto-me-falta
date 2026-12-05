@@ -70,6 +70,8 @@ interface Props {
   onVerArbol?: (cod: string, vuelta: Vuelta) => void
   /** La columna fija de la compu (ver Lateral): se achica, no se cierra. */
   fijo?: boolean
+  /** Abrir en Inscripción, directo en "¿en qué materias te inscribiste?" de ese ciclo (el aviso de julio). */
+  materiasDe?: number
 }
 
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios)
@@ -119,6 +121,7 @@ export function GruposPanel({
   vueltaInicial,
   onVerArbol,
   fijo = false,
+  materiasDe,
 }: Props) {
   const session = useSession()
   const { grupos, fotos, cargando, error } = useGrupos()
@@ -135,7 +138,11 @@ export function GruposPanel({
 
   // La pestaña del inicio. Al volver de un grupo se vuelve a Grupos; de un amigo, a Amigos.
   const [pestana, setPestana] = useState<Pestana>(() =>
-    invitacion?.tipo === 'grupo' || vueltaInicial?.tipo === 'grupo' ? 'grupos' : 'amigos',
+    invitacion?.tipo === 'grupo' || vueltaInicial?.tipo === 'grupo'
+      ? 'grupos'
+      : materiasDe !== undefined && !invitacion && !vueltaInicial
+        ? 'inscripcion'
+        : 'amigos',
   )
   const recibidas = (amigos.amigos ?? []).filter((a) => a.estado === 'recibida').length
 
@@ -147,7 +154,13 @@ export function GruposPanel({
     const i = (x: Pestana) => PESTANAS.findIndex((o) => o.id === x)
     setHaciaTab(i(p) > i(pestana) ? 'der' : 'izq')
     setPestana(p)
+    // el aviso de julio abre el editor una sola vez: al volver a Inscripción, ya no
+    setMateriasAbrir(undefined)
   }
+  const [materiasAbrir, setMateriasAbrir] = useState(materiasDe)
+  useEffect(() => {
+    if (vista.tipo !== 'inicio') setMateriasAbrir(undefined)
+  }, [vista.tipo])
 
   // al abrir y cada tanto: las listas de las demás cambian cuando ellas marcan algo
   useEffect(() => {
@@ -402,7 +415,7 @@ export function GruposPanel({
                   onUnirse={() => setVista({ tipo: 'unirse' })}
                 />
               ) : (
-                <PackBloque amigos={amigos.amigos ?? []} />
+                <PackBloque amigos={amigos.amigos ?? []} abrirMaterias={materiasAbrir} />
               )}
               </div>
             </>
@@ -1294,7 +1307,7 @@ function FormAgregarAmigo({
   )
 }
 
-/** En qué materias quedó un amigo este año; las que cursan juntos, primero y marcadas. */
+/** En qué materias se inscribió un amigo este año; las que cursan juntos, primero y marcadas. */
 function SusMaterias({ pack, mio }: { pack: PackElegido; mio: PackElegido | null }) {
   const mismoPlan = mio !== null && mio.planId === pack.planId
   const juntas = mismoPlan ? materiasEnComun(pack.materias, mio.materias) : []
@@ -1302,7 +1315,7 @@ function SusMaterias({ pack, mio }: { pack: PackElegido; mio: PackElegido | null
   return (
     <section className="gr-sec">
       <h3>
-        Quedó en estas materias en {pack.ciclo} <span className="gr-sec-n">{pack.materias.length}</span>
+        Se inscribió en estas materias en {pack.ciclo} <span className="gr-sec-n">{pack.materias.length}</span>
       </h3>
       <ul className="gr-mats">
         {orden.map((c) => (

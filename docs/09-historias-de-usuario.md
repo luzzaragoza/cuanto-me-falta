@@ -117,7 +117,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 1. **Dado** el panel de Notas, **cuando** lo abro, **entonces** veo únicamente mis materias aprobadas, agrupadas por año.
 2. **Dado** un campo de nota, **cuando** ingreso un valor, **entonces** se guarda como número entero entre 1 y 10, y los valores fuera de rango se ajustan al límite más cercano.
 3. **Dado** que hay al menos una nota cargada, **cuando** miro el promedio, **entonces** está calculado solo con las materias aprobadas que tienen nota, y se actualiza al instante.
-4. **Dado** que estoy en la compu, **cuando** abro la app, **entonces** Notas está a la izquierda del plan, la puedo achicar a una barra y la app recuerda cómo la dejé; en el teléfono es una pestaña en el borde izquierdo que abre el panel desde ese lado.
+4. **Dado** que estoy en la compu, **cuando** abro la app, **entonces** Notas está a la izquierda del plan como una lengüeta con mi promedio, la abro al costado del plan, la vuelvo a achicar y la app recuerda cómo la dejé; en el teléfono es una pestaña en el borde izquierdo que abre el panel desde ese lado.
 4. **Dado** que vacío un campo de nota, **cuando** confirmo, **entonces** esa nota se elimina y el promedio se recalcula sin ella.
 5. **Dado** que no cargué ninguna nota, **cuando** abro el panel, **entonces** no se muestra un valor de promedio y la aplicación no falla.
 
@@ -129,7 +129,9 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 
 **Criterios de aceptación**
 
-1. **Dado** una materia optativa, **cuando** edito su nombre, **entonces** acepta hasta 48 caracteres y queda guardado.
+1. **Dado** una materia optativa, **cuando** toco el campo del nombre, **entonces** veo la lista de optativas de mi carrera en orden alfabético, la puedo filtrar escribiendo (sin importar tildes) y al elegir una queda ese nombre.
+1b. **Dado** que mi optativa no está en la lista, **cuando** escribo el nombre, **entonces** acepta hasta 80 caracteres y queda guardado.
+1c. **Dado** que ya elegí una optativa en otro slot, **cuando** abro la lista, **entonces** esa no aparece de nuevo.
 2. **Dado** un nombre personalizado, **cuando** navego la aplicación, **entonces** ese nombre aparece en el listado, los avisos, el árbol y el resumen.
 3. **Dado** que dejo el campo vacío, **cuando** confirmo, **entonces** se restaura el nombre genérico del plan.
 
@@ -430,9 +432,11 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 2. **Dado** que alguien de mi carrera ya cargó su pack, **cuando** toco el campo del número, **entonces** se abre una lista con los números de ese año —que se filtra mientras escribo—, sin el nombre de quien lo cargó ni cuántas personas lo eligieron (salvo mis amigos, que dicen quién).
 3. **Dado** un número de la lista, **cuando** lo elijo (con el dedo, o con las flechas y Enter), **entonces** queda escrito en el campo, listo para guardar.
 4. **Dado** que guardo el mismo pack que una amiga, **cuando** miro el bloque, **entonces** dice «con vos» al lado de ella.
-5. **Dado** que alguien no es mi amiga, **cuando** mira los packs, **entonces** no puede saber cuál es el mío ni en qué materias quedé.
-6. **Dado** que elegí mi pack, **cuando** destildo las materias que dejé y sumo las que agregué a mano, **entonces** mis amigas ven en cuáles quedé y en cuántas coincidimos.
+5. **Dado** que alguien no es mi amiga, **cuando** mira los packs, **entonces** no puede saber cuál es el mío ni en qué materias me inscribí.
+6. **Dado** que elegí mi pack, **cuando** destildo las materias del pack a las que no me anoté y sumo las que agregué a mano, **entonces** mis amigas ven en cuáles me inscribí y en cuántas coincidimos.
 7. **Dado** que dejo tildado «Marcar como cursando las del 1° cuatrimestre», **cuando** guardo, **entonces** esas materias quedan «cursando» en mi plan (las del 2° no, y lo aprobado no se pisa), y puedo deshacerlo.
+8. **Dado** que todavía no empezó el 2° cuatrimestre, **cuando** elijo en qué materias me inscribí, **entonces** me pregunta solo por las del 1° (y las anuales).
+9. **Dado** que tengo pack este año y ya es julio, **cuando** abro la app, **entonces** me pregunta en cuáles del 2° me inscribí, con un botón que me lleva directo a elegirlas; al guardar, lo del 1° queda como estaba, y si cierro el aviso no vuelve en ese dispositivo.
 
 ### HU-30 · Reconocer a cada persona por su foto
 

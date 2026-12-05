@@ -7,6 +7,8 @@ import {
   cicloDeInscripcion,
   ciclosParaElegir,
   materiasDelPack,
+  juntarCuatris,
+  cuatriDePregunta,
   materiasEnComun,
   normalizarMaterias,
   normalizarPack,
@@ -28,6 +30,20 @@ describe('cicloDeInscripcion', () => {
   })
   it('el año académico se lee como el resto de la app', () => {
     expect(textoAnio(3)).toBe('3° año')
+  })
+})
+
+describe('cuatriDePregunta', () => {
+  it('hasta junio del ciclo se pregunta por el 1°', () => {
+    expect(cuatriDePregunta(new Date(2026, 11, 5), 2027)).toBe(1)
+    expect(cuatriDePregunta(new Date(2027, 5, 30), 2027)).toBe(1)
+  })
+  it('desde el 1 de julio, por el 2°', () => {
+    expect(cuatriDePregunta(new Date(2027, 6, 1), 2027)).toBe(2)
+    expect(cuatriDePregunta(new Date(2027, 11, 20), 2027)).toBe(2)
+  })
+  it('un ciclo que ya pasó, por el 2°', () => {
+    expect(cuatriDePregunta(new Date(2027, 1, 1), 2026)).toBe(2)
   })
 })
 
@@ -105,16 +121,26 @@ describe('las materias del pack', () => {
   const estado = (c: string) => estados[c] ?? 'pendiente'
   const materia = (c: string) => plan.find((m) => m.cod === c)
 
-  it('arrancan siendo las de ese año que te faltan, sin optativas', () => {
-    expect(materiasDelPack(plan, 3, estado)).toEqual(['a1', 'a2', 'anual'])
+  it('arrancan siendo las de ese año y ese cuatrimestre que te faltan, sin optativas', () => {
+    // la anual se elige con las del 1°
+    expect(materiasDelPack(plan, 3, 1, estado)).toEqual(['a1', 'anual'])
+    expect(materiasDelPack(plan, 3, 2, estado)).toEqual(['a2'])
   })
-  it('se marcan cursando solo las del 1° cuatrimestre (y anuales) que están pendientes', () => {
+  it('se marcan cursando solo las de ese cuatrimestre que están pendientes', () => {
     // b1 es de otro año pero te anotaste a mano: también es del 1°
-    expect(paraMarcarCursando(['a1', 'a2', 'a3', 'a4', 'anual', 'b1', 'x'], materia, estado)).toEqual([
+    expect(paraMarcarCursando(['a1', 'a2', 'a3', 'a4', 'anual', 'b1', 'x'], 1, materia, estado)).toEqual([
       'a1',
       'anual',
       'b1',
     ])
+    expect(paraMarcarCursando(['a1', 'a2', 'a3', 'anual'], 2, materia, estado)).toEqual(['a2'])
+  })
+  it('guardar las de un cuatrimestre conserva las del otro', () => {
+    // ya tenías a1 (1°) y a2 (2°); en julio cambiás las del 2°
+    expect(juntarCuatris(['a1', 'a2'], 2, [], materia)).toEqual(['a1'])
+    expect(juntarCuatris(['a1', 'a2'], 1, ['anual'], materia)).toEqual(['anual', 'a2'])
+    // una que no está en el plan se trata como del 1°
+    expect(juntarCuatris(['x', 'a2'], 2, ['a2'], materia)).toEqual(['x', 'a2'])
   })
   it('en común, en el orden de la primera lista', () => {
     expect(materiasEnComun(['a2', 'a1', 'b1'], ['b1', 'a1'])).toEqual(['a1', 'b1'])

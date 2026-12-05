@@ -1,0 +1,303 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   TEMA ORIGINAL — la identidad de julio, de vuelta sobre la estructura de hoy.
+
+   Por qué (5-dic): una respuesta de Tally: "Vuelvan a la UI anterior, esta es horrible.
+   La fuente, los colores, las formas. Es funcional, 100%, pero fea". Decisión de Luz: "una
+   mezcla, mitad de camino y un poco más, de a poco para ver y probar", empezando por el
+   inicio. Lo que vuelve de la original:
+
+   · Fuente: Fraunces (serif, la de "Luz", el 17% y el "1°" dorado de cada año) para los
+     títulos y los números. El texto sigue en Archivo.
+   · Colores: papel cálido, tinta marrón casi negra y DORADO como color de la marca, en
+     lugar del azul marino. Lo disponible vuelve a ser dorado (borde punteado y etiqueta).
+     Los colores de ESTADO no cambian: son los que mide paleta.test.ts (ΔE entre sí,
+     también con daltonismo, y contraste), y la gente ya los aprendió.
+   · Formas: más redondas; el glifo y las celdas del mapa, círculos; chips en píldora; y
+     las filas con la barra de color a la izquierda.
+
+   Lo que NO vuelve: la "pared pastel". Las aprobadas llevan un tinte verde apenas
+   visible (la original las pintaba enteras), así lo que está pasando hoy —cursando, el
+   final pendiente— sigue saltando a la vista en un plan avanzado.
+
+   ALCANCE: toda la parte del estudiante. Los tokens se redefinen sobre :root y lo
+   demás de este archivo son las piezas que cambian de forma, no solo de color. El
+   atributo lo pone App en <html>; la administración todavía no lo lleva.
+
+   EL LOGO NO CAMBIA: el casillero amarillo con el ¿ azul es la personalidad de la app
+   (--logo-fondo, --logo-trazo en global.css), sea cual sea el tema.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+:root[data-tema='original'] {
+  --paper: #f5f3ee;
+  --paper-rgb: 245, 243, 238;
+  --ink: #232019;
+  --ink-rgb: 35, 32, 25;
+  --soft: #6b655b;
+  --line: #e4dfd4;
+  --line-fuerte: #d8d2c6;
+  --line-marca: #cfc9bd;
+  --sunk: #ebe7de;
+  --card-hover: #faf9f6;
+  --pprev-bg: #efece5;
+  --pprev-tx: #736c60;
+  --tv-banda-rgb: 226, 220, 207;
+  --tv-arista: #b9b2a5;
+
+  /* La marca: tinta marrón para lo que se toca, dorado para lo que se destaca. */
+  --tinta: #2f2a22;
+  --tinta-fuerte: #1d1a15;
+  --tinta-rgb: 47, 42, 34;
+  --tinta-tx: #2f2a22;
+  --tinta-bg: #f4efe3;
+  --tinta-bg-2: #e9e0cc;
+  --tinta-bg-3: #faf7f0;
+  --oro: #c39200;
+  --oro-tx: #8a6800;
+  --oro-bg: #fdf8ea;
+  --oro-bg-2: #f6ebc9;
+  --oro-line: #e2cd8f;
+  /* el resaltador, en dorado: el número del avance y lo disponible del mapa */
+  --resalta: #f1d27a;
+  --resalta-fuerte: #d9b54a;
+  --resalta-suave: #fbf3d9;
+
+  --toast-bg: rgba(35, 32, 25, 0.95);
+  --toast-tx: #f7f3ea;
+  --velo-tour: rgba(35, 32, 25, 0.6);
+
+  --display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --display-ancho: normal;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --sombra-2: 0 1px 2px rgba(var(--ink-rgb), 0.05), 0 8px 24px -6px rgba(var(--ink-rgb), 0.1);
+}
+
+/* ── Cabecera: el nombre en Fraunces negra y la regla de tinta debajo ── */
+:root[data-tema='original'] .head {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+:root[data-tema='original'] .head h1 {
+  font-weight: 900;
+  font-size: clamp(27px, 5vw, 38px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 96;
+}
+:root[data-tema='original'] .head .sub {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+:root[data-tema='original'] .head .cselect.inline .cselect-btn {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+/* en el celu, la carrera en minúscula: en versalitas espaciadas no entra ni la mitad */
+@media (max-width: 560px) {
+  :root[data-tema='original'] .head .sub {
+    font-size: 13.5px;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+/* la lista de carreras que se abre ahí, en minúscula normal */
+:root[data-tema='original'] .head .cselect-list {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+:root[data-tema='original'] .avatar {
+  background: var(--oro);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--line-fuerte);
+}
+:root[data-tema='original'] .avatar:hover {
+  background: #a87e00;
+}
+
+/* ── El avance ── */
+:root[data-tema='original'] .hero-tit {
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  font-variation-settings: 'opsz' 72;
+}
+:root[data-tema='original'] .bignum .num {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'opsz' 144;
+}
+:root[data-tema='original'] .bignum .num small {
+  font-family: var(--sans);
+  font-size: 0.4em;
+  font-weight: 700;
+  margin-left: 3px;
+}
+:root[data-tema='original'] .bignum .cap {
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* el mapa: un punto por materia */
+:root[data-tema='original'] .mapa-fila i {
+  border-radius: 50%;
+}
+:root[data-tema='original'] .mapa-lbl {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--oro-tx);
+}
+/* la leyenda, en píldoras como la original */
+:root[data-tema='original'] .counts {
+  gap: 8px;
+}
+:root[data-tema='original'] .counts .c {
+  padding: 5px 11px 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-weight: 500;
+}
+:root[data-tema='original'] .counts .c i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* ── El árbol: tinta marrón con un brillo dorado ── */
+:root[data-tema='original'] .nt-arbol {
+  background:
+    radial-gradient(110% 150% at 100% 0%, rgba(195, 146, 0, 0.28) 0%, transparent 58%),
+    linear-gradient(150deg, #3a332a 0%, #1d1a15 100%);
+}
+:root[data-tema='original'] .nt-t {
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.01em;
+}
+:root[data-tema='original'] .nt-cta {
+  border-radius: 999px;
+}
+
+/* ── Cada año: el número grande en dorado y "AÑO" en versalitas ── */
+:root[data-tema='original'] .yhead {
+  border-bottom: 1.5px solid var(--ink);
+}
+:root[data-tema='original'] .ytit {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+:root[data-tema='original'] .ytit-n {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 34px;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--oro);
+  font-variation-settings: 'opsz' 96;
+}
+/* el interruptor del año habla como el título: versalitas, en el verde de aprobar */
+:root[data-tema='original'] .ybtn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ap);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+:root[data-tema='original'] .ybtn:hover {
+  background: var(--ap-bg);
+  border-color: transparent;
+}
+:root[data-tema='original'] .cuati h3 {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ── Las materias ── */
+:root[data-tema='original'] .glifo {
+  border-radius: 50%;
+}
+/* la barra de la izquierda; cursando y final ya traen la suya */
+:root[data-tema='original'] .mat:not(.cursando, .final) {
+  box-shadow: inset 3px 0 0 var(--barra, var(--line-fuerte)), var(--mat-sombra);
+}
+:root[data-tema='original'] .mat.open:not(.cursando, .final) {
+  border-color: var(--tinta);
+  border-style: solid;
+  box-shadow: inset 3px 0 0 var(--barra, var(--line-fuerte)), 0 0 0 1px var(--tinta), var(--mat-sombra);
+}
+:root[data-tema='original'] .mat:hover {
+  transform: translateX(2px);
+}
+/* aprobada: verde apenas, con su barra (la original la pintaba entera) */
+:root[data-tema='original'] .mat.aprobada {
+  background: color-mix(in srgb, var(--ap-bg) 55%, var(--card));
+  border-color: color-mix(in srgb, var(--ap) 22%, var(--line));
+  --barra: var(--ap);
+}
+:root[data-tema='original'] .mat.aprobada .nom {
+  color: var(--ap-tx);
+}
+/* disponible: el borde punteado dorado de la original */
+:root[data-tema='original'] .mat.avail {
+  background: var(--oro-bg);
+  border: 1px dashed var(--oro);
+  --barra: var(--oro);
+}
+:root[data-tema='original'] .mat.avail .glifo {
+  border-color: var(--oro);
+}
+:root[data-tema='original'] .avail-tag {
+  background: var(--oro-bg-2);
+  color: var(--oro-tx);
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── Las lengüetas de Notas y Amigos (el círculo ya toma la tinta marrón) ── */
+:root[data-tema='original'] .lat-barra .lat-tx {
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+/* ── Las personas ──
+   Vos, en dorado (como el avatar de la cabecera): la vista previa del perfil y la
+   cuenta. Los demás, sin foto, en un tostado suave con la inicial en tinta: un círculo
+   casi negro por persona pesaba más que la persona misma. */
+:root[data-tema='original'] :is(.pprev, .acct-pic-ph) {
+  background: var(--oro);
+}
+:root[data-tema='original'] .gr-ini:not(.con-foto) {
+  background: var(--tinta-bg-2);
+  color: var(--tinta);
+}
+
+/* ── El resumen en PDF: el nombre en Fraunces, como en la app ── */
+:root[data-tema='original'] #print-summary .ps-name {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}

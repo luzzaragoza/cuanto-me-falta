@@ -4,7 +4,7 @@
 // Un pack es lo primero que se habilita en la inscripción de UADE: un número (por
 // ejemplo 1478) para una carrera, un año académico y un turno. Es ANUAL: se elige una
 // vez por ciclo lectivo. Como todos se bajan de alguna materia del pack y se anotan a
-// mano en otras, cada uno dice también en qué materias quedó. Sus amigos ven las dos
+// mano en otras, cada uno dice también en qué materias se inscribió. Sus amigos ven las dos
 // cosas con su nombre; el resto de la carrera, SOLO el número del pack.
 
 /**
@@ -60,14 +60,14 @@ export function normalizarMaterias(cods: unknown): string[] {
   return out
 }
 
-/** A qué pack se anota alguien (vos o un amigo) en un plan y un ciclo, y en qué materias quedó. */
+/** A qué pack se anota alguien (vos o un amigo) en un plan y un ciclo, y en qué materias se inscribió. */
 export class PackElegido {
   readonly userId: string
   readonly planId: string
   readonly ciclo: number
   readonly anio: number
   readonly pack: string
-  /** Códigos de materias del mismo plan. Vacío = todavía no dijo en cuáles quedó. */
+  /** Códigos de materias del mismo plan. Vacío = todavía no dijo en cuáles se inscribió. */
   readonly materias: readonly string[]
 
   constructor(
@@ -111,35 +111,65 @@ export interface MateriaDelPack {
 }
 
 /**
- * Con qué materias arranca la lista al elegir un pack: las de ese año del plan que
- * todavía no aprobaste (ni tenés para final). Las optativas no: no sabemos cuál.
+ * De qué cuatrimestre se pregunta "¿en qué materias te inscribiste?" (5-dic: "que pregunte
+ * solo este cuatri y que vuelva a preguntar cuando empiece el próximo"). Hasta junio del
+ * ciclo, por el 1°; desde el 1 de julio (y si el ciclo ya pasó), por el 2°.
+ */
+export function cuatriDePregunta(hoy: Date, ciclo: number): 1 | 2 {
+  const anio = hoy.getFullYear()
+  return anio > ciclo || (anio === ciclo && hoy.getMonth() + 1 >= 7) ? 2 : 1
+}
+
+/** En qué cuatrimestre se elige una materia: las anuales (0) se eligen con las del 1°. */
+export function cuatriDe(m: MateriaDelPack | undefined): 1 | 2 {
+  return m?.cuatri === 2 ? 2 : 1
+}
+
+/**
+ * Con qué materias arranca la lista al elegir un pack: las de ese año y ese cuatrimestre
+ * del plan que todavía no aprobaste (ni tenés para final). Las optativas no: no sabemos cuál.
  */
 export function materiasDelPack(
   materias: readonly MateriaDelPack[],
   anio: number,
+  cuatri: 1 | 2,
   estado: (cod: string) => string,
 ): string[] {
   return materias
-    .filter((m) => m.anio === anio && !m.opt)
+    .filter((m) => m.anio === anio && !m.opt && cuatriDe(m) === cuatri)
     .filter((m) => estado(m.cod) === 'pendiente' || estado(m.cod) === 'cursando')
     .map((m) => m.cod)
 }
 
 /**
- * Las que se marcan "cursando" al guardar, si dejás tildada la opción: las del 1°
- * cuatrimestre (y las anuales) de tu lista que están pendientes. El pack se elige a
- * principio de año, así que las del 2° todavía no las estás cursando; y lo que ya
- * aprobaste o tenés para final no se pisa.
+ * Las que se marcan "cursando" al guardar, si dejás tildada la opción: las de ese
+ * cuatrimestre de tu lista que están pendientes. Lo que ya aprobaste o tenés para final
+ * no se pisa.
  */
 export function paraMarcarCursando(
   cods: readonly string[],
+  cuatri: 1 | 2,
   materia: (cod: string) => MateriaDelPack | undefined,
   estado: (cod: string) => string,
 ): string[] {
   return cods.filter((c) => {
     const m = materia(c)
-    return m !== undefined && m.cuatri !== 2 && estado(c) === 'pendiente'
+    return m !== undefined && cuatriDe(m) === cuatri && estado(c) === 'pendiente'
   })
+}
+
+/**
+ * Al guardar las de un cuatrimestre, las del otro se conservan: la fila del pack es una
+ * sola para el año. Primero las del 1°, después las del 2°.
+ */
+export function juntarCuatris(
+  guardadas: readonly string[],
+  cuatri: 1 | 2,
+  elegidas: readonly string[],
+  materia: (cod: string) => MateriaDelPack | undefined,
+): string[] {
+  const otras = guardadas.filter((c) => cuatriDe(materia(c)) !== cuatri && !elegidas.includes(c))
+  return cuatri === 1 ? [...elegidas, ...otras] : [...otras, ...elegidas]
 }
 
 /** Las materias que dos listas tienen en común, en el orden de la primera. */
