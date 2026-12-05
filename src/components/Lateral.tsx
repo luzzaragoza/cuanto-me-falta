@@ -11,10 +11,12 @@ import type { ReactNode } from 'react'
 //   se recuerda (ver App).
 // · Con la ventana achicada y en el teléfono no hay lugar para columnas: los dos botones
 //   forman UNA barra abajo al centro, y cada uno abre su panel desde su lado.
+// · El botón NO se va al abrir: queda en el mismo lugar con una cruz, y el mismo toque
+//   cierra. Así sirve para dar un vistazo rápido (abrir, mirar, cerrar sin buscar dónde).
 //
 // El diseño (5-dic) es la mezcla que eligió Luz: las esquinas en la compu, la barra
-// cuando se achica, y nada que moleste — al bajar por el plan los botones se pliegan
-// (compu) o la barra se esconde (teléfono), y vuelven al subir (ver state/dock).
+// cuando se achica, y nada que moleste — en el teléfono, al bajar por el plan la barra
+// se esconde y vuelve al subir (ver state/dock). Animación, la justa.
 
 interface Props {
   lado: 'izq' | 'der'
@@ -27,23 +29,34 @@ interface Props {
   abierto: boolean
   fijo: boolean
   onAbrir: () => void
+  /** El mismo botón cierra: queda en su lugar con el panel abierto (5-dic: "que se
+   *  vuelva a cerrar en el mismo clic/lugar, para dar un vistazo rápido"). */
+  onCerrar: () => void
   children?: ReactNode
 }
 
-export function Lateral({ lado, titulo, icono, aviso = 0, dato, abierto, fijo, onAbrir, children }: Props) {
-  const pestana = (cls: string) => (
+export function Lateral({ lado, titulo, icono, aviso = 0, dato, abierto, fijo, onAbrir, onCerrar, children }: Props) {
+  const boton = (cls: string) => (
     <button
       type="button"
-      className={cls}
-      onClick={onAbrir}
-      aria-label={aviso > 0 ? `Abrir ${titulo} (${aviso} sin responder)` : `Abrir ${titulo}`}
-      aria-expanded={false}
-      title={titulo}
+      className={cls + (abierto ? ' on' : '')}
+      onClick={abierto ? onCerrar : onAbrir}
+      aria-label={
+        abierto
+          ? `Cerrar ${titulo}`
+          : aviso > 0
+            ? `Abrir ${titulo} (${aviso} sin responder)`
+            : `Abrir ${titulo}`
+      }
+      aria-expanded={abierto}
+      title={abierto ? `Cerrar ${titulo}` : titulo}
     >
       <span className="lat-ico" aria-hidden="true">
-        {icono}
+        {abierto ? <CerrarIco /> : icono}
       </span>
       <span className="lat-tx">{titulo}</span>
+      {/* abierto o no, mismo contenido: el botón no cambia de tamaño y el segundo clic
+          cae en el mismo lugar que el primero */}
       {fijo && dato && <span className="lat-dato">{dato}</span>}
       {aviso > 0 && <span className="lat-aviso">{aviso}</span>}
     </button>
@@ -52,16 +65,24 @@ export function Lateral({ lado, titulo, icono, aviso = 0, dato, abierto, fijo, o
   if (fijo)
     return (
       <div className={`lat lat-${lado}${abierto ? ' abierto' : ''}`}>
-        {abierto ? children : pestana('lat-barra')}
+        {abierto && children}
+        {boton('lat-barra')}
       </div>
     )
   return (
     <>
-      {!abierto && pestana(`lat-tab lat-tab-${lado}`)}
       {abierto && children}
+      {boton(`lat-tab lat-tab-${lado}`)}
     </>
   )
 }
+
+/** Cerrar: una cruz, en el mismo círculo donde estaba el ícono. */
+const CerrarIco = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+)
 
 /** El ícono de Notas (una hoja con renglones). */
 export const NotasIco = () => (
