@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Composición · Anótense juntos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&family=Fraunces:opsz,wght@9..144,600..900&display=block"
+    />
+    <style>
+      /* El lienzo: 1080×1920, con la identidad de la app de hoy: papel cálido,
+         tinta marrón, dorado, Fraunces para los títulos y Archivo para el texto.
+         Nada se anima con CSS: `render(t)` calcula cada cuadro a partir del tiempo.
+         Las capas: papel → celular (canvas) → velo → chat → ficha y frase → cierre. */
+      :root {
+        --papel: #f5f3ee;
+        --tinta: #232019;
+        --marca: #2f2a22;
+        --oro: #c39200;
+        --oro-tx: #8a6800;
+        --resalta: #f1d27a;
+        --linea: #e4dfd4;
+        --suave: #6b655b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--papel);
+        font-family: 'Archivo', sans-serif;
+        color: var(--tinta);
+        -webkit-font-smoothing: antialiased;
+      }
+      #lienzo {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      #lienzo > * {
+        position: absolute;
+      }
+      canvas {
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+      /* Cuando la cámara se acerca, lo de arriba de la app se funde con el papel:
+         la ficha y la frase quedan sobre limpio. */
+      #velo {
+        inset: 0 0 auto 0;
+        height: 470px;
+        background: linear-gradient(var(--papel) 0, var(--papel) 330px, rgba(245, 243, 238, 0) 460px);
+      }
+
+      /* ── Arriba: la ficha (dónde estamos) y la frase resaltada ── */
+      #ficha,
+      #titulo {
+        left: 0;
+        width: 1080px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      #ficha {
+        top: 236px;
+      }
+      #ficha span {
+        display: inline-block;
+        padding: 9px 26px 11px;
+        border-radius: 999px;
+        background: #fff;
+        border: 2px solid var(--linea);
+        box-shadow: 0 6px 16px rgba(35, 32, 25, 0.1);
+        font-size: 36px;
+        line-height: 44px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        color: var(--oro-tx);
+      }
+      #titulo {
+        top: 318px;
+      }
+      #titulo span,
+      #c-url b {
+        display: inline-block;
+        border-radius: 10px;
+        /* El resaltador se pasa de izquierda a derecha: el ancho lo pone render(). */
+        background: linear-gradient(var(--resalta), var(--resalta)) no-repeat left center;
+      }
+      #titulo span {
+        padding: 2px 20px 8px;
+        font-family: 'Fraunces', serif;
+        font-size: 56px;
+        line-height: 66px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+
+      /* ── El chat: genérico, con los colores de la app ── */
+      #chat {
+        inset: 0;
+      }
+      #chat-cabeza {
+        position: absolute;
+        left: 0;
+        width: 1080px;
+        top: 318px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+      }
+      #chat-cabeza b {
+        font-family: 'Fraunces', serif;
+        font-size: 60px;
+        line-height: 70px;
+        font-weight: 800;
+      }
+      #chat-cabeza small {
+        font-size: 30px;
+        font-weight: 600;
+        color: var(--suave);
+      }
+      #mensajes {
+        position: absolute;
+        inset: 0;
+        /* lo viejo se va por arriba, desvaneciéndose */
+        -webkit-mask-image: linear-gradient(transparent 0, transparent 410px, #000 560px);
+        mask-image: linear-gradient(transparent 0, transparent 410px, #000 560px);
+      }
+      .msg {
+        position: absolute;
+        left: 110px;
+        width: 840px;
+        display: flex;
+        gap: 18px;
+        align-items: flex-end;
+      }
+      .msg.yo {
+        justify-content: flex-end;
+      }
+      .msg .ini {
+        flex: none;
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 30px;
+        font-weight: 700;
+        color: var(--marca);
+        border: 2px solid rgba(35, 32, 25, 0.08);
+      }
+      .msg .col {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-width: 660px;
+      }
+      .msg .nom {
+        padding-left: 6px;
+        font-size: 27px;
+        line-height: 30px;
+        font-weight: 700;
+        color: var(--oro-tx);
+      }
+      .msg .glob {
+        padding: 18px 28px 21px;
+        border-radius: 30px;
+        border-bottom-left-radius: 8px;
+        background: #fff;
+        border: 2px solid var(--linea);
+        box-shadow: 0 8px 22px rgba(35, 32, 25, 0.1);
+        font-size: 43px;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        transform-origin: 0 100%;
+      }
+      .msg.yo .glob {
+        background: var(--marca);
+        border-color: var(--marca);
+        color: #fff;
+        border-radius: 30px;
+        border-bottom-right-radius: 8px;
+        transform-origin: 100% 100%;
+      }
+      .puntos {
+        position: absolute;
+        right: 130px;
+        display: flex;
+        gap: 11px;
+        padding: 28px 30px;
+        border-radius: 30px;
+        border-bottom-right-radius: 8px;
+        background: var(--marca);
+        color: #fff;
+      }
+      .puntos.otro {
+        right: auto;
+        left: 194px;
+        background: #fff;
+        border: 2px solid var(--linea);
+        border-bottom-left-radius: 8px;
+        border-bottom-right-radius: 30px;
+        color: var(--suave);
+      }
+      .puntos i {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      /* ── El cierre ── */
+      #cierre {
+        inset: 0;
+        background: var(--papel);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 470px;
+      }
+      #cierre > * {
+        will-change: transform, opacity;
+      }
+      #c-frase {
+        margin-top: 44px;
+        font-family: 'Fraunces', serif;
+        font-size: 104px;
+        line-height: 112px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        text-align: center;
+      }
+      #c-url {
+        margin-top: 34px;
+      }
+      #c-url b {
+        padding: 6px 26px 12px;
+        font-size: 74px;
+        line-height: 88px;
+        font-weight: 800;
+        font-stretch: 108%;
+        letter-spacing: -0.025em;
+      }
+      #c-link {
+        margin-top: 46px;
+        font-size: 46px;
+        line-height: 56px;
+        font-weight: 600;
+        color: var(--marca);
+      }
+      #c-chico {
+        margin-top: 60px;
+        width: 780px;
+        text-align: center;
+        font-size: 29px;
+        line-height: 42px;
+        font-weight: 500;
+        color: var(--suave);
+        text-wrap: balance;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="lienzo">
+      <canvas id="escena" width="1080" height="1920"></canvas>
+      <div id="velo"></div>
+      <div id="chat">
+        <div id="chat-cabeza"><b></b><small></small></div>
+        <div id="mensajes"></div>
+      </div>
+      <div id="ficha"><span></span></div>
+      <div id="titulo"><span></span></div>
+      <div id="cierre">
+        <svg viewBox="0 0 100 100" width="170" height="170" aria-hidden="true" id="c-logo">
+          <rect x="4" y="4" width="92" height="92" rx="22" fill="#ffe45c" />
+          <path id="c-trazo" transform="translate(21.95 64.73) scale(0.083)" fill="#24388a" />
+        </svg>
+        <div id="c-frase"></div>
+        <div id="c-url"><b></b></div>
+        <div id="c-link"></div>
+        <div id="c-chico"></div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (s) => document.querySelector(s)
+      const ABAJO = 1490 // donde se apoya el último mensaje (arriba de la franja de TikTok)
+      const GAP = 22
+      let G = null
+      const imgs = new Map()
+      let chats = [] // cada chat con sus mensajes ya medidos
+
+      const clamp = (x) => Math.max(0, Math.min(1, x))
+      const lerp = (a, b, p) => a + (b - a) * p
+      const CURVA = {
+        lineal: (p) => p,
+        sale: (p) => 1 - Math.pow(1 - p, 3),
+        suave: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+      }
+      const sale = (x) => CURVA.sale(clamp(x))
+      const suave = (x) => CURVA.suave(clamp(x))
+      const r = (x) => Math.round(x * 1000) / 1000
+
+      /** Entrada y salida de algo que vive entre t0 y t1. */
+      function vida(t, t0, t1, entra = 0.25, seVa = 0.16, sube = 18) {
+        if (t < t0 || t >= t1) return { o: 0, y: 0 }
+        const a = sale((t - t0) / entra)
+        const b = clamp((t1 - t) / seVa)
+        return { o: r(a * b), y: r((1 - a) * sube - (1 - b) * 8) }
+      }
+      const pon = (el, v, extra = '') => {
+        el.style.opacity = v.o
+        el.style.transform = `translateY(${v.y}px) ${extra}`
+      }
+
+      /** Las capturas se cargan cuando hacen falta y se sueltan después. */
+      async function imagen(id) {
+        let p = imgs.get(id)
+        if (p) imgs.delete(id)
+        else {
+          const im = new Image()
+          im.src = `${G.base}/${id}.png`
+          p = im.decode().then(() => im)
+        }
+        imgs.set(id, p)
+        if (imgs.size > 6) imgs.delete(imgs.keys().next().value)
+        return p
+      }
+
+      function camara(t) {
+        const K = G.camara.claves
+        let i = 0
+        while (i + 1 < K.length && K[i + 1].t <= t) i++
+        const a = K[i]
+        const b = K[i + 1]
+        if (!b || b.e === 'corte') return { k: a.k, tx: a.tx, ty: a.ty }
+        const p = CURVA[b.e](clamp((t - a.t) / (b.t - a.t)))
+        return { k: lerp(a.k, b.k, p), tx: lerp(a.tx, b.tx, p), ty: lerp(a.ty, b.ty, p) }
+      }
+
+      // ── Los chats ──
+      function armarChats() {
+        const caja = $('#mensajes')
+        chats = G.chats.map((c) => {
+          const mensajes = c.mensajes.map((m) => {
+            const yo = m.quien === 'juli'
+            const p = G.personas[m.quien]
+            const el = document.createElement('div')
+            el.className = 'msg' + (yo ? ' yo' : '')
+            el.innerHTML = yo
+              ? '<div class="glob"></div>'
+              : `<span class="ini" style="background:${p.color}">${p.nombre[0]}</span><div class="col"><span class="nom">${p.nombre}</span><div class="glob"></div></div>`
+            el.querySelector('.glob').textContent = m.texto
+            caja.appendChild(el)
+            let puntos = null
+            if (m.tipea) {
+              puntos = document.createElement('div')
+              puntos.className = 'puntos' + (yo ? '' : ' otro')
+              puntos.innerHTML = '<i></i><i></i><i></i>'
+              caja.appendChild(puntos)
+            }
+            return { ...m, el, puntos, alto: 0 }
+          })
+          return { ...c, mensajes }
+        })
+      }
+      function medirChats() {
+        for (const c of chats) for (const m of c.mensajes) m.alto = m.el.offsetHeight
+      }
+      function dibujarChats(t, firma) {
+        const c = chats.find((x) => t >= x.t0 && t < x.t1)
+        const vC = c ? vida(t, c.t0, c.t1, 0.25, 0.18, 0) : { o: 0, y: 0 }
+        $('#chat').style.opacity = vC.o
+        $('#chat').style.display = c ? 'block' : 'none'
+        for (const x of chats) if (x !== c) for (const m of x.mensajes) (m.el.style.display = 'none', m.puntos && (m.puntos.style.display = 'none'))
+        if (!c) return
+        $('#chat-cabeza b').textContent = c.titulo
+        $('#chat-cabeza small').textContent = c.titulo === 'Abu' ? '' : '5 personas'
+        firma.push('chat', c.titulo, vC.o)
+        // De abajo hacia arriba: cada mensaje nuevo empuja a los de antes.
+        const ms = c.mensajes
+        for (let i = 0; i < ms.length; i++) {
+          const m = ms[i]
+          const visible = t >= m.t
+          m.el.style.display = visible ? 'flex' : 'none'
+          // Los puntos de "escribiendo…", donde va a caer el mensaje.
+          if (m.puntos) {
+            const escribe = t >= m.t - m.tipea && t < m.t
+            m.puntos.style.display = escribe ? 'flex' : 'none'
+            if (escribe) {
+              let sube = 0
+              for (let j = 0; j < i; j++) if (t >= ms[j].t) sube += 0
+              m.puntos.style.top = `${ABAJO - 92}px`
+              ;[...m.puntos.children].forEach((p, k) => {
+                const ola = Math.max(0, Math.sin((t - m.t + m.tipea) * 8 - k * 0.9))
+                p.style.opacity = r(0.35 + 0.65 * ola)
+                p.style.transform = `translateY(${r(-7 * ola)}px)`
+              })
+              firma.push('e', i, r(t))
+            }
+          }
+          if (!visible) continue
+          // Cuánto lo empujaron los que llegaron después (y los puntos de escribir).
+          let arriba = 0
+          for (let j = i + 1; j < ms.length; j++) {
+            const n = ms[j]
+            if (t >= n.t) arriba += (n.alto + GAP) * sale((t - n.t) / 0.22)
+            else if (n.tipea && t >= n.t - n.tipea) arriba += (92 + GAP) * sale((t - n.t + n.tipea) / 0.2)
+          }
+          // y si este mismo tuvo puntos, entra en su lugar sin saltar
+          const y = ABAJO - m.alto - arriba
+          const d = t - m.t
+          const e = r(0.82 + 0.18 * sale(d / 0.2))
+          m.el.style.top = `${r(y)}px`
+          m.el.style.opacity = r(clamp(d / 0.1))
+          m.el.querySelector('.glob').style.transform = `scale(${e})`
+          firma.push(i, r(y), e)
+        }
+      }
+
+      async function init(guion) {
+        G = guion
+        const C = G.cierre
+        $('#c-trazo').setAttribute('d', G.trazo)
+        $('#c-frase').textContent = C.frase.texto
+        $('#c-url b').textContent = C.url.texto
+        $('#c-link').textContent = C.link.texto
+        $('#c-chico').textContent = C.chico.texto
+        armarChats()
+        for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 40px Archivo`)
+        for (const w of [800, 900]) await document.fonts.load(`${w} 40px Fraunces`)
+        await document.fonts.ready
+        // medir con todo visible
+        $('#chat').style.display = 'block'
+        for (const c of chats) for (const m of c.mensajes) m.el.style.display = 'flex'
+        medirChats()
+      }
+
+      async function dibujarCelular(t, toma, firma) {
+        const ctx = $('#escena').getContext('2d')
+        ctx.setTransform(1, 0, 0, 1, 0, 0)
+        ctx.clearRect(0, 0, 1080, 1920)
+        if (!toma) {
+          $('#velo').style.opacity = 0
+          return
+        }
+        const cam = camara(t)
+        const s = G.escala * cam.k
+        firma.push(toma, r(s), r(cam.tx), r(cam.ty))
+        $('#velo').style.opacity = r(clamp((388 - cam.ty) / 70))
+        ctx.setTransform(s, 0, 0, s, cam.tx, cam.ty)
+        const cuerpo = () => (ctx.beginPath(), ctx.roundRect(0, 0, 390, 844, 26.5))
+        ctx.save()
+        ctx.shadowColor = 'rgba(35, 32, 25, 0.2)'
+        ctx.shadowBlur = 30
+        ctx.shadowOffsetY = 12
+        ctx.fillStyle = '#f5f3ee'
+        cuerpo()
+        ctx.fill()
+        ctx.restore()
+        ctx.save()
+        cuerpo()
+        ctx.clip()
+        ctx.imageSmoothingQuality = 'high'
+        ctx.drawImage(await imagen(toma), 0, 0, 390, 844)
+        // El toque del dedo: dura hasta un instante después, cuando la pantalla ya cambió.
+        for (const q of G.toques) {
+          const d = t - (q.t - 0.14)
+          if (d < 0 || d > 0.3) continue
+          ctx.globalAlpha = sale(d / 0.1) * clamp((0.3 - d) / 0.1)
+          ctx.beginPath()
+          ctx.arc(q.x, q.y, 24, 0, 6.2832)
+          ctx.fillStyle = 'rgba(47, 42, 34, 0.18)'
+          ctx.fill()
+          ctx.lineWidth = 1.8
+          ctx.strokeStyle = 'rgba(47, 42, 34, 0.55)'
+          ctx.stroke()
+          firma.push(r(d))
+        }
+        ctx.restore()
+        ctx.globalAlpha = 1
+        ctx.lineWidth = 2 / s
+        ctx.strokeStyle = '#e4dfd4'
+        cuerpo()
+        ctx.stroke()
+      }
+
+      function dibujarCierre(t, firma) {
+        const C = G.cierre
+        const oC = r(clamp((t - C.t0) / 0.3))
+        $('#cierre').style.opacity = oC
+        $('#cierre').style.display = oC ? 'flex' : 'none'
+        if (!oC) return
+        const fin = G.dur + 1
+        pon($('#c-logo'), vida(t, C.t0, fin, 0.35, 0.2, 16))
+        const vF = vida(t, C.frase.t, fin, 0.35, 0.2, 22)
+        pon($('#c-frase'), vF)
+        const vU = vida(t, C.url.t, fin, 0.3)
+        const trazo = r(100 * suave((t - C.url.t - 0.05) / 0.5))
+        $('#c-url b').style.backgroundSize = `${trazo}% 100%`
+        pon($('#c-url'), vU)
+        const vL = vida(t, C.link.t, fin, 0.3)
+        pon($('#c-link'), vL)
+        const vCh = vida(t, C.chico.t, fin, 0.35, 0.2, 12)
+        pon($('#c-chico'), vCh)
+        firma.push('c', oC, vF.o, vF.y, vU.o, vU.y, trazo, vL.o, vL.y, vCh.o, vCh.y)
+      }
+
+      /** Dibuja el instante `t`. Devuelve una firma: si no cambia, el cuadro es igual. */
+      async function render(t) {
+        const firma = []
+        // La app se ve solo entre la primera toma y el regreso al grupo.
+        let toma = null
+        for (const x of G.tomas) if (x.t <= t + 1e-6) toma = x.img
+        const enApp = toma && !G.chats.some((c) => t >= c.t0 && t < c.t1) && t < G.cierre.t0
+        await dibujarCelular(t, enApp ? toma : null, firma)
+        dibujarChats(t, firma)
+
+        // Arriba: la ficha y la frase.
+        const fi = G.fichas.find((x) => t >= x.t0 && t < x.t1)
+        const vFi = fi ? vida(t, fi.t0, fi.t1, 0.25, 0.12, 12) : { o: 0, y: 0 }
+        if (fi) $('#ficha span').textContent = fi.texto
+        pon($('#ficha'), vFi)
+        const ti = G.titulos.find((x) => t >= x.t0 && t < x.t1)
+        const vTi = ti ? vida(t, ti.t0, ti.t1, 0.2, 0.15, 10) : { o: 0, y: 0 }
+        const trazo = ti ? r(100 * suave((t - ti.t0 - 0.05) / 0.4)) : 0
+        if (ti) $('#titulo span').textContent = ti.texto
+        $('#titulo span').style.backgroundSize = `${trazo}% 100%`
+        pon($('#titulo'), vTi)
+        // En el chat, la cabecera del grupo ocupa el lugar de la frase.
+        firma.push(fi?.texto, vFi.o, vFi.y, ti?.texto, vTi.o, vTi.y, trazo)
+
+        dibujarCierre(t, firma)
+        return firma.join('|')
+      }
+    </script>
+  </body>
+</html>
