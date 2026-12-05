@@ -7,6 +7,7 @@ import { toast } from '../lib/toast'
 import { Analytics } from '../lib/analytics'
 import { MateriaRow } from './MateriaRow'
 import { CorrPanel } from './CorrPanel'
+import { useCompaneros } from '../state/companeros'
 
 interface Props {
   db: DB
@@ -56,6 +57,7 @@ function TituloHito({ nombre, obtenido }: { nombre: string; obtenido: boolean })
 }
 
 export function PlanView({ db, openCod, onOpen, onVerArbol }: Props) {
+  const companeros = useCompaneros()
   const [corr, setCorr] = useState<Set<string>>(new Set())
   const [flash, setFlash] = useState<string | null>(null)
 
@@ -149,6 +151,7 @@ export function PlanView({ db, openCod, onOpen, onVerArbol }: Props) {
                       nom={av0.nombreDe(m.cod)}
                       estado={db.states[m.cod] ?? 'pendiente'}
                       disponible={av0.disponible(m.cod)}
+                      companeros={companeros.get(`${plan.def.universidad}:${m.cod}`)}
                       abierto={openCod === m.cod}
                       flash={flash === m.cod}
                       corrAbierto={corr.has(m.cod)}

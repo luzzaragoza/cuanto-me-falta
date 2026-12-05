@@ -18,6 +18,7 @@
 import { useSyncExternalStore } from 'react'
 import { supabase } from '../lib/supabase'
 import { RemoteData } from '../lib/sync'
+import { fotoValida } from '../lib/amigos'
 import {
   MAX_NOMBRE,
   Miembro,
@@ -40,11 +41,14 @@ export interface Grupo {
 export interface EstadoGrupos {
   /** `null` = todavía no se leyó nada (primera carga en curso o sin sesión) */
   grupos: Grupo[] | null
+  /** la foto de Google de quienes están en tus grupos (016); vacío si no hay o falla */
+  fotos: ReadonlyMap<string, string>
   cargando: boolean
   error: string | null
 }
 
-let estado: EstadoGrupos = { grupos: null, cargando: false, error: null }
+const SIN_FOTOS: ReadonlyMap<string, string> = new Map()
+let estado: EstadoGrupos = { grupos: null, fotos: SIN_FOTOS, cargando: false, error: null }
 let userId: string | null = null
 /** ¿Está en algún grupo? Se sabe al entrar; decide si vale la pena subir algo. */
 let enAlgunGrupo = false
@@ -148,10 +152,17 @@ async function leerMiembros(): Promise<Map<string, Miembro[]> | { error: string 
 async function cargar(): Promise<void> {
   if (!supabase || !userId) return
   set({ cargando: true, error: null })
-  const [g, porGrupo] = await Promise.all([
+  const [g, porGrupo, f] = await Promise.all([
     supabase.from('grupo').select('id, nombre, codigo').order('creado_at'),
     leerMiembros(),
+    supabase.rpc('fotos_de_mis_grupos'),
   ])
+  // las fotos son un extra: si fallan (o falta la 016), el grupo se ve igual, con iniciales
+  const fotos = new Map<string, string>()
+  for (const x of (f.data ?? []) as { user_id?: unknown; foto?: unknown }[]) {
+    const foto = fotoValida(x.foto)
+    if (typeof x.user_id === 'string' && foto) fotos.set(x.user_id, foto)
+  }
   if (g.error || !(porGrupo instanceof Map)) {
     set({ cargando: false, error: g.error ? mensaje(g.error) : (porGrupo as { error: string }).error })
     return
@@ -169,7 +180,7 @@ async function cargar(): Promise<void> {
   // de partida: si es igual, no hay nada que mandar.
   const mia = grupos.flatMap((x) => x.miembros).find((x) => x.userId === userId)
   if (mia) ultimaSubida = mia.lista
-  set({ grupos, cargando: false })
+  set({ grupos, fotos, cargando: false })
   if (!enAlgunGrupo) return
   const antes = ultimaSubida
   await publicar()
@@ -234,7 +245,7 @@ function iniciar(): void {
     userId = uid
     enAlgunGrupo = false
     ultimaSubida = null
-    estado = { grupos: null, cargando: false, error: null }
+    estado = { grupos: null, fotos: SIN_FOTOS, cargando: false, error: null }
     listeners.forEach((l) => l())
     if (uid) void cargar()
   })

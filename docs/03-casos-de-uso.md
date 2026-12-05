@@ -2,7 +2,7 @@
 
 ## 3.1 Actores
 
-- **Estudiante:** usuario de la aplicación (CU-01 a CU-16, CU-25 y CU-26). No necesita cuenta; con una, además sincroniza y puede cursar en grupo.
+- **Estudiante:** usuario de la aplicación (CU-01 a CU-16 y CU-25 a CU-28). No necesita cuenta; con una, además sincroniza, agrega amigos y arma grupos.
 - **Administrador de universidad:** carga y mantiene los planes de su universidad desde `#admin` (CU-17 a CU-23).
 - **Superadministrador:** además de lo anterior en cualquier universidad, da de alta instituciones, habilita administradores y fija cupos (CU-24). Ver §2.2.
 
@@ -40,6 +40,8 @@
 | CU-24 | Gestionar permisos, cupos e instituciones | RF-31, RF-25 |
 | CU-25 | Actualizar el plan cuando hay una versión nueva | RF-22 |
 | CU-26 | Ver qué cursar en común con un grupo | RF-33 |
+| CU-27 | Agregar amigos y comparar qué cursar | RF-34, RF-35, RF-37 |
+| CU-28 | Ponerse de acuerdo en el pack de inscripción | RF-36 |
 
 ## 3.4 Especificación
 
@@ -495,14 +497,14 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 |---|---|
 | **Actor** | Estudiante (con cuenta) |
 | **Precondiciones** | La sincronización está configurada en el sitio publicado. |
-| **Disparador** | El estudiante toca **Cursar en grupo** en el tablero, o abre un link de invitación (`#grupo=…`). |
+| **Disparador** | El estudiante toca **Amigos y grupos** en el tablero, o abre un link de invitación (`#grupo=…`). |
 
 **Flujo principal**
 
-1. Sin sesión, el panel ofrece **entrar con Google**. Con sesión y sin grupos, ofrece **crear un grupo** o **sumarse** a uno.
+1. Sin sesión, el panel ofrece **entrar con Google**. Con sesión, abajo de los amigos (CU-27), ofrece **crear un grupo** o **sumarse** a uno.
 2. **Crear:** el estudiante pone el nombre del grupo y el suyo, ve qué se va a compartir y crea. La aplicación muestra el código y ofrece **copiar el link** (o **invitar** con el menú de compartir del teléfono).
 3. **Sumarse:** con el link, el código ya viene puesto; si no, lo escribe (8 letras y números, por ejemplo `KQ7M-4RTX`). Pone su nombre, ve qué se va a compartir y se suma.
-4. Adentro del grupo, la aplicación muestra las materias que tienen **disponibles dos o más integrantes**, en tres bloques: **todo el grupo**, **vos y alguien más** (con quiénes) y **entre otras personas**. Cada materia dice **de qué año y cuatrimestre es en el plan propio**. Al lado de cada nombre se ve cuándo se actualizó su lista.
+4. Adentro del grupo, la aplicación muestra las materias que tienen **disponibles dos o más integrantes**, en tres bloques: **todo el grupo**, **vos y alguien más** (con quiénes) y **entre otras personas**. Cada materia dice **de qué año y cuatrimestre es en el plan propio**. Al lado de cada nombre se ve cuándo se actualizó su lista y, si además es su amigo (CU-27), su mail.
 5. Desde una materia que está en su plan, el estudiante toca **ver en el árbol**: el panel se cierra, el árbol abre enfocado en esa materia y, al volver, el panel se reabre en el mismo grupo.
 
 **Flujos alternativos**
@@ -514,3 +516,61 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 **Postcondiciones**
 
 - El grupo ve **solo** el nombre, la carrera y la lista de disponibles de cada integrante; la lista se mantiene al día sola cuando cambia el avance (RN-22). `progreso` no se toca: ningún integrante puede leer el avance de otro (RN-21).
+
+---
+
+### CU-27 · Agregar amigos y comparar qué cursar
+
+| Campo | Detalle |
+|---|---|
+| **Actor** | Estudiante (con cuenta) |
+| **Precondiciones** | La sincronización está configurada en el sitio publicado. |
+| **Disparador** | El estudiante toca **Amigos y grupos** en el tablero, o abre el link de un amigo (`#amigo=…`). |
+
+**Flujo principal**
+
+1. Con sesión, el panel muestra arriba sus **amigos**, las **solicitudes** que recibió (con nombre y mail) y las que mandó y esperan respuesta.
+2. **Invitar:** toca **Invitar a un amigo**, pone su nombre (lo que verá quien lo agregue), lee qué se comparte y toca **Ver mi código**. La aplicación muestra su código personal y ofrece **copiar el link** (o **invitar** con el menú de compartir del teléfono).
+3. **Agregar:** con el link, el código ya viene puesto; si no, toca **Tengo un código** y lo escribe. Pone su nombre, ve qué se comparte y toca **Mandar solicitud**.
+4. Quien la recibe ve el nombre y el mail de quien la mandó, y toca **Aceptar** o **Rechazar**.
+5. Con la amistad aceptada, toca a su amigo y ve su mail y su carrera, y sus materias disponibles en dos bloques: **Pueden cursar juntos** y **Además puede cursar**, cada una con su año y cuatrimestre en el plan propio y el acceso al **árbol** (al volver, el panel se reabre en el mismo amigo).
+6. En el plan, al lado de cada materia disponible, aparecen las iniciales de los amigos y los integrantes de sus grupos que también pueden cursarla; al pasar el mouse o tocar, sus nombres completos.
+
+**Flujos alternativos**
+
+- **3a. Las dos personas se mandaron solicitud:** la segunda acepta la primera; quedan amigos sin pasos extra.
+- **3b. Código inválido o propio, o demasiadas solicitudes:** se informa el motivo (límites: 200 amistades y solicitudes, 30 enviadas sin responder).
+- **2a. Cambiar mi código:** con confirmación; el link viejo deja de andar y las amistades que ya tenía siguen.
+- **5a. Quitar de amigos:** desde el pie del amigo, con confirmación. Corta en los dos sentidos. Con el mismo botón se cancela una solicitud enviada.
+
+**Postcondiciones**
+
+- Un amigo aceptado ve **solo** el nombre, el mail, la foto de Google, la carrera y la lista de disponibles; la lista se mantiene al día sola (RN-25, RN-27). `progreso` no se toca (RN-21).
+
+---
+
+### CU-28 · Ponerse de acuerdo en el pack de inscripción
+
+| Campo | Detalle |
+|---|---|
+| **Actor** | Estudiante (con cuenta) |
+| **Precondiciones** | La sincronización está configurada en el sitio publicado. |
+| **Disparador** | Se abre la inscripción a packs: el estudiante toca **Amigos y grupos** y mira el bloque **Inscripción**. |
+
+**Flujo principal**
+
+1. El bloque muestra el cuatrimestre de la inscripción que viene (por ejemplo «2027 · 1° cuatrimestre») y la carrera activa.
+2. Ve a qué pack se anota cada uno de sus **amigos**, y los **números que ya cargó su carrera**, por año académico, sin nombres ni cantidades.
+3. Elige su pack: toca uno de la lista o escribe el número, con el año (de entrada, el de la mayoría de sus materias disponibles), y toca **Guardar**.
+4. El bloque muestra **Tu pack** y, al lado de los amigos que eligieron el mismo, «con vos». El detalle de cada amigo dice a qué pack se anota.
+
+**Flujos alternativos**
+
+- **1a. Otro cuatrimestre:** con el selector, el siguiente.
+- **3a. Lo que escribió no es un número:** no se puede guardar (el pack es el número, no la descripción como `3T1621B`).
+- **4a. Cambiar o borrar:** desde **Tu pack**.
+- **2a. Un amigo de otra carrera:** aparece con su carrera en lugar del año.
+
+**Postcondiciones**
+
+- Los amigos aceptados ven el pack con el nombre; el resto de la carrera, solo el número (RN-26). `progreso` no se toca (RN-21).

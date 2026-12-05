@@ -10,7 +10,7 @@ import { Avatar } from './components/Avatar'
 import { CarreraSelect } from './components/CarreraSelect'
 import { Dashboard } from './components/Dashboard'
 import { NotasPanel } from './components/NotasPanel'
-import { normalizarCodigo } from './lib/grupos'
+import { normalizarCodigo, type Invitacion } from './lib/grupos'
 import { authHabilitado } from './lib/supabase'
 import { OptionsMenu } from './components/OptionsMenu'
 import { PlanView } from './components/PlanView'
@@ -19,6 +19,7 @@ import { ProfileModal } from './components/ProfileModal'
 import { InstalarSheet } from './components/InstalarSheet'
 import { StatePopover } from './components/StatePopover'
 import { SyncAviso } from './components/SyncAviso'
+import { PrivacidadAviso } from './components/PrivacidadAviso'
 import { SyncConflicto } from './components/SyncConflicto'
 import { ConsentModal } from './components/ConsentModal'
 import { Sync, useSyncEstado } from './state/sync'
@@ -34,6 +35,7 @@ import { PASOS_ALUMNO } from './components/tourPasos'
 const TreeView = lazy(() =>
   import('./components/Tree/TreeView').then((m) => ({ default: m.TreeView })),
 )
+import type { Vuelta } from './components/GruposPanel'
 // Los grupos también: se abren de vez en cuando y la mayoría de las visitas no los toca.
 const GruposPanel = lazy(() =>
   import('./components/GruposPanel').then((m) => ({ default: m.GruposPanel })),
@@ -56,24 +58,36 @@ const flag = (k: string) => {
 }
 const tourVisto = () => flag(TOUR_KEY)
 
-// La invitación a un grupo llega como `#grupo=ABCD2345`. Se guarda en sessionStorage
-// y se saca de la barra: tiene que sobrevivir al viaje a Google y vuelta (quien recibe
-// el link casi nunca tiene sesión), pero no quedar en el historial ni en las métricas.
+// La invitación llega como `#grupo=ABCD2345` (a un grupo) o `#amigo=ABCD2345` (para
+// agregar a alguien). Se guarda en sessionStorage y se saca de la barra: tiene que
+// sobrevivir al viaje a Google y vuelta (quien recibe el link casi nunca tiene sesión),
+// pero no quedar en el historial ni en las métricas.
 const INVITACION_KEY = 'cmf-invitacion'
-function tomarInvitacion(): string | null {
-  const m = /^#\/?grupo=([^&]+)/i.exec(location.hash)
+const LINK_INVITACION = /^#\/?(grupo|amigo)=([^&]+)/i
+function tomarInvitacion(): Invitacion | null {
+  const m = LINK_INVITACION.exec(location.hash)
   if (m) {
     history.replaceState(history.state, '', location.pathname + location.search)
-    const codigo = normalizarCodigo(decodeURIComponent(m[1]))
-    try {
-      if (codigo) sessionStorage.setItem(INVITACION_KEY, codigo)
-    } catch {
-      /* sin storage: la invitación vale solo para esta carga */
+    const codigo = normalizarCodigo(decodeURIComponent(m[2]))
+    if (codigo) {
+      const inv: Invitacion = { tipo: m[1].toLowerCase() === 'amigo' ? 'amigo' : 'grupo', codigo }
+      try {
+        sessionStorage.setItem(INVITACION_KEY, JSON.stringify(inv))
+      } catch {
+        /* sin storage: la invitación vale solo para esta carga */
+      }
+      return inv
     }
-    if (codigo) return codigo
   }
   try {
-    return sessionStorage.getItem(INVITACION_KEY)
+    const raw = sessionStorage.getItem(INVITACION_KEY)
+    if (!raw) return null
+    // las de antes eran solo el código (siempre de grupo)
+    if (!raw.startsWith('{')) return { tipo: 'grupo', codigo: raw }
+    const o = JSON.parse(raw) as Partial<Invitacion>
+    return (o.tipo === 'grupo' || o.tipo === 'amigo') && typeof o.codigo === 'string'
+      ? { tipo: o.tipo, codigo: o.codigo }
+      : null
   } catch {
     return null
   }
@@ -128,9 +142,9 @@ export function App() {
   }, [])
   const [notas, setNotas] = useState(false)
   const [grupos, setGrupos] = useState(false)
-  // Grupo al que se vuelve al cerrar el árbol, si se abrió desde una materia en común.
-  const [grupoVuelta, setGrupoVuelta] = useState<string | null>(null)
-  const [invitacion, setInvitacion] = useState<string | null>(() =>
+  // Grupo o amigo al que se vuelve al cerrar el árbol, si se abrió desde una materia en común.
+  const [vuelta, setVuelta] = useState<Vuelta | null>(null)
+  const [invitacion, setInvitacion] = useState<Invitacion | null>(() =>
     authHabilitado ? tomarInvitacion() : null,
   )
   const [modal, setModal] = useState<Modal>(() => (db.profile === undefined ? 'welcome' : 'closed'))
@@ -199,7 +213,7 @@ export function App() {
   useEffect(() => {
     if (!authHabilitado) return
     const alCambiar = () => {
-      if (/^#\/?grupo=/i.test(location.hash)) setInvitacion(tomarInvitacion())
+      if (LINK_INVITACION.test(location.hash)) setInvitacion(tomarInvitacion())
     }
     window.addEventListener('hashchange', alCambiar)
     return () => window.removeEventListener('hashchange', alCambiar)
@@ -237,16 +251,16 @@ export function App() {
   }
   // Desde el grupo al árbol: el árbol va DEBAJO del drawer (z-index), así que el panel
   // se cierra y, al cerrar el árbol, se reabre en el mismo grupo.
-  const verEnArbolDesdeGrupo = (cod: string, grupoId: string) => {
-    Analytics.evento('grupo_arbol')
+  const verEnArbolDesdeGrupo = (cod: string, desde: Vuelta) => {
+    Analytics.evento(desde.tipo === 'amigo' ? 'amigo_arbol' : 'grupo_arbol')
     usarInvitacion()
     setGrupos(false)
-    setGrupoVuelta(grupoId)
+    setVuelta(desde)
     setTree({ focus: cod })
   }
   const cerrarArbol = () => {
     setTree(null)
-    if (grupoVuelta) setGrupos(true)
+    if (vuelta) setGrupos(true)
   }
 
   // Cierre del tour con acción: el recién llegado hace su primera marca ahí mismo.
@@ -290,6 +304,7 @@ export function App() {
         </header>
 
         {modal === 'closed' && <SyncAviso />}
+        {modal === 'closed' && <PrivacidadAviso />}
 
 
         <Dashboard
@@ -322,7 +337,7 @@ export function App() {
             <TreeView
               focus={tree.focus}
               onClose={cerrarArbol}
-              volverA={grupoVuelta ? 'Tu grupo' : undefined}
+              volverA={vuelta ? (vuelta.tipo === 'amigo' ? 'Tu amigo' : 'Tu grupo') : undefined}
             />
           </Suspense>
         )}
@@ -336,11 +351,11 @@ export function App() {
             <GruposPanel
               invitacion={invitacion}
               onInvitacionUsada={usarInvitacion}
-              grupoInicial={grupoVuelta}
+              vueltaInicial={vuelta}
               onVerArbol={verEnArbolDesdeGrupo}
               onClose={() => {
                 setGrupos(false)
-                setGrupoVuelta(null)
+                setVuelta(null)
                 // cerrar sin sumarse también la descarta: si no, se reabriría sola
                 usarInvitacion()
               }}

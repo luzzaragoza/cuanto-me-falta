@@ -37,7 +37,7 @@ Una única pantalla donde el plan de estudios completo es **interactivo**: cada 
 - Un **aviso inteligente** cuando se marca una materia cuyas correlativas no se cumplen.
 - El **árbol de correlativas** completo: para cualquier materia, toda la cadena de lo que *necesita* antes y de lo que *habilita* después.
 - El **promedio**, calculado solo sobre materias aprobadas con nota cargada.
-- Con cuenta, **qué materias pueden cursar en común** con sus amigos: un grupo con código de invitación que cruza las listas de disponibles, sin compartir notas ni el resto del avance.
+- Con cuenta, **qué materias pueden cursar en común** con sus amigos: amigos que se agregan con un código y se aceptan, y grupos con código de invitación, que cruzan las listas de disponibles sin compartir notas ni el resto del avance. En el plan, al lado de cada materia, quién más puede cursarla; y en la inscripción, a qué pack se anota cada amigo.
 
 ## 1.4 Misión
 
@@ -81,7 +81,7 @@ Desarrollar una aplicación web instalable que permita a estudiantes universitar
 - Perfil local (nombre y foto), tutorial de primera visita, resumen imprimible/exportable a PDF y backup en JSON (exportar e importar).
 - Instalación como PWA con funcionamiento offline.
 - **Cuenta opcional con Google** para sincronizar el avance entre dispositivos (con consentimiento explícito y resolución de conflictos a cargo del usuario); sin cuenta, la app funciona completa y 100 % local.
-- **Cursar en grupo:** grupos con código de invitación para ver qué materias pueden cursar en común; cada integrante comparte solo su lista de disponibles.
+- **Amigos y grupos:** amigos con código personal y solicitud que se acepta, grupos con código de invitación y el pack de inscripción de cada uno, para ver qué materias pueden cursar en común; cada uno comparte solo su lista de disponibles (y su mail, con los amigos aceptados).
 - **Administración de planes de estudio** (`#admin`) para universidades: alta de un plan pegando el listado del PDF, carga de materias sobre la grilla, correlativas marcadas sobre el árbol, títulos, validación, y publicación por versiones con vuelta atrás; con tres roles y cupo de planes por universidad, que el superadministrador reparte desde *Permisos y cupos*.
 
 **Fuera de alcance (por diseño, en esta versión)**

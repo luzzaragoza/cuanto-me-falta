@@ -873,6 +873,91 @@ mark {
   white-space: nowrap;
 }
 
+/* Quiénes de tus amigos y grupos pueden cursarla: iniciales apiladas, nombres al pasar. */
+.comp {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 2px 0 2px 6px;
+  margin-left: -6px;
+  cursor: pointer;
+  font: inherit;
+}
+.comp-i {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 3px;
+  margin-left: -7px;
+  border-radius: 99px;
+  border: 2px solid var(--card);
+  background: var(--tinta-bg-2);
+  color: var(--tinta);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.comp-i:first-child {
+  margin-left: 0;
+}
+.comp-mas {
+  background: var(--line);
+  color: var(--soft);
+}
+.comp-mas-m {
+  display: none;
+}
+@media (max-width: 560px) {
+  .comp-i:nth-child(n + 2):not(.comp-mas-m) {
+    display: none;
+  }
+  .comp-mas-m {
+    display: inline-grid;
+  }
+}
+.comp-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+  max-width: 240px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(var(--ink-rgb), 0.18);
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+.comp-tip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.comp:hover .comp-tip,
+.comp:focus-visible .comp-tip,
+.comp.on .comp-tip {
+  opacity: 1;
+  transform: none;
+}
+
 /* ----- popover de estado ----- */
 @keyframes spop-in {
   from {
@@ -3263,9 +3348,11 @@ mark {
    LA HOJA DEL EXPORT — una carilla A4, visible solo al imprimir
    ══════════════════════════════════════════════════════════════════════════════════
 
-   Diseño de Luz (4-sep). Es un DOCUMENTO, no una pantalla: 794×1123 px = 210×297 mm a
-   96 dpi. Por eso `@page` va con `margin: 0` y los márgenes los pone la hoja — si el
-   margen lo pusiera el navegador, el fondo no llegaría al borde del papel.
+   Diseño de Luz (4-sep). Es un DOCUMENTO, no una pantalla: un A4 (en Chrome, 794×1123 px
+   = 210×297 mm a 96 dpi). Por eso `@page` va con `margin: 0` y los márgenes los pone la
+   hoja — si el margen lo pusiera el navegador, el fondo no llegaría al borde del papel.
+   Safari de iPhone ignora ese `margin: 0` y pone los suyos: por eso la hoja NO mide un
+   A4 fijo, sino el área que queda (ver abajo).
 
    Se imprime con `window.print()` sobre este HTML: nada de jspdf/html2canvas. El texto
    sale seleccionable y los códigos de materia (mono) no se rasterizan.
@@ -3279,9 +3366,18 @@ mark {
     size: A4;
     margin: 0;
   }
+  /* La hoja mide lo que mide la página que da el navegador, no un A4 supuesto. Chrome
+     respeta `margin: 0` y la página es el A4 entero; Safari de iPhone pone sus propios
+     márgenes (con la dirección y la fecha) y la página es más chica. Con 794×1123 fijos,
+     en el celu la hoja se cortaba a la derecha y el pie se iba a una segunda carilla.
+     En papel, el 100% de html es el área imprimible: se encadena hasta la hoja. */
   html,
-  body {
+  body,
+  #root {
     background: #fff;
+    height: 100%;
+    margin: 0;
+    padding: 0;
   }
   .wrap {
     display: none !important;
@@ -3322,8 +3418,10 @@ mark {
 
   display: none;
   box-sizing: border-box;
-  width: 794px;
-  min-height: 1123px;
+  /* el área imprimible: en Chrome, 794×1123 (A4 a 96 dpi); en Safari, lo que dejan sus
+     márgenes. El contenido es fluido (grillas en fracciones) y el pie va al fondo. */
+  width: 100%;
+  min-height: 100%;
   padding: 40px 46px 30px;
   background: var(--px-papel);
   color: var(--ink);
@@ -4851,6 +4949,298 @@ mark {
   color: var(--ink);
   font-weight: 700;
 }
+.gr-bloque + .gr-bloque {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.gr-bloque-t {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--soft);
+  margin: 0 0 10px;
+}
+.gr-ini {
+  letter-spacing: -0.02em;
+}
+.gr-card .gr-ini {
+  font-size: 13px;
+}
+small.gr-mail {
+  color: var(--tinta);
+}
+/* Una solicitud que te llegó: va arriba de todo y se resuelve ahí mismo. */
+.am-solicitud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--tinta-bg-2);
+  background: var(--tinta-bg);
+  border-radius: var(--r-md);
+}
+.am-solicitud .gr-persona-tx {
+  flex: 1 1 150px;
+}
+.am-solicitud .gr-persona-tx small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-sol-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.am-sol-btns .btn {
+  width: auto;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.am-enviadas {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.am-enviadas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.am-enviadas b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.am-meta {
+  font-size: 13px;
+  color: var(--soft);
+  margin: -4px 0 14px;
+}
+/* La foto de Google en el círculo de una persona (si no carga, quedan las iniciales). */
+.gr-ini.con-foto,
+.comp-i.con-foto {
+  padding: 0;
+  overflow: hidden;
+  background: var(--line);
+}
+.gr-ini.con-foto img,
+.comp-i.con-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.comp-i.con-foto {
+  width: 24px;
+}
+.am-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -4px 0 14px;
+}
+.am-cabeza .am-meta {
+  margin: 0;
+}
+.gr-ini.am-foto {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+.am-pack {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+.am-pack small {
+  color: var(--soft);
+}
+
+/* ── Inscripción: packs ── */
+.pk-num {
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.pk-cuando {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 0 12px;
+}
+.pk-cuando small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.pk-periodo {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 6px 8px;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-sm, 8px);
+  background: var(--card);
+}
+.pk-mio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--resalta);
+  color: var(--ink);
+}
+.pk-mio-tx {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.pk-mio-tx .pk-num {
+  font-size: 22px;
+}
+.pk-mio-tx small {
+  font-size: 13px;
+}
+.pk-mio-btns {
+  display: flex;
+  gap: 12px;
+}
+.pk-form .gr-aviso {
+  margin-top: 10px;
+}
+.pk-campos {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.pk-campo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pk-campo .flabel {
+  margin: 0 0 4px;
+}
+.pk-campo:first-child {
+  flex: 0 0 108px;
+}
+.pk-campo-num {
+  flex: 1 1 auto;
+}
+.pk-campo-num .gr-input {
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+}
+.pk-campos .btn {
+  height: 46px;
+  flex: none;
+}
+.pk-sub {
+  display: block;
+  margin: 14px 0 8px;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.pk-amigos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pk-amigos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pk-amigo-tx {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pk-amigo-tx small {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.pk-amigos .pk-num {
+  font-size: 15px;
+}
+.pk-juntos {
+  font-size: 12px;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: var(--r-xs);
+  background: var(--resalta);
+  color: var(--ink);
+  font-weight: 700;
+}
+.pk-conocidos {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pk-conocidos .pk-sub {
+  margin-bottom: 0;
+}
+.pk-anio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.pk-anio > span:first-child {
+  flex: 0 0 52px;
+  color: var(--soft);
+}
+.pk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pk-chip {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line-fuerte);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.pk-chip:hover:not(:disabled) {
+  background: var(--tinta-bg-2);
+}
+.pk-chip.mio {
+  background: var(--resalta);
+  border-color: transparent;
+}
+.pk-chip:disabled {
+  cursor: default;
+}
 .gr-personas {
   list-style: none;
   margin: 0;
@@ -5052,6 +5442,17 @@ mark {
 }
 .sync-err {
   color: var(--peligro-fuerte);
+}
+/* la de privacidad va más callada: es un aviso, no una invitación */
+.priv-aviso {
+  background: transparent;
+  border-color: var(--line);
+}
+.priv-aviso .sa-tx {
+  color: var(--soft);
+}
+.priv-aviso .sa-tx a {
+  color: var(--ink);
 }
 
 /* ----- hoja de instalar (cierre del tutorial) ----- */

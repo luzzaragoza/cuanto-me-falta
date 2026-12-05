@@ -57,10 +57,44 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
 
 **¿Es obligatorio?** No. Sin cuenta, la app funciona completa y tus datos no salen de tu dispositivo.
 
-## Cursar en grupo: qué pueden cursar en común
+## Amigos y grupos: qué pueden cursar juntos
 
-¿Querés anotarte con tus amigos en la misma materia? Tocá **Cursar en grupo** (debajo del
+¿Querés anotarte con tus amigos en la misma materia? Tocá **Amigos y grupos** (debajo del
 árbol y las notas). Hace falta entrar con tu cuenta de Google.
+
+### Amigos
+
+- **Invitá:** tocá **Invitar a un amigo**, poné tu nombre y **Ver mi código**. Mandá el link
+  (o el código, 8 letras y números) por WhatsApp. Quien lo abre cae en «Agregar un amigo»
+  con el código puesto y te manda una **solicitud**.
+- **Aceptá:** las solicitudes aparecen arriba, con el nombre, el mail y la foto de Google de quien te la mandó.
+  Hasta que no aceptes, no ve nada tuyo. Las que mandaste vos dicen «esperando».
+- **Nadie te encuentra sin tu código.** No hay buscador ni lista de gente: la app sigue siendo
+  entre ustedes.
+- Tocá a un amigo y ves **qué pueden cursar juntos** y **qué más puede cursar él**, cada
+  materia en el año y cuatrimestre de **tu** plan, con el botón del árbol.
+- **Qué ve un amigo de vos:** tu nombre, tu mail, tu foto de Google, tu carrera y tus
+  materias disponibles. Nada más.
+- **Quitar de amigos** (al pie) corta todo en los dos sentidos. **Cambiar mi código** hace que
+  el link viejo deje de andar (los amigos que ya tenés siguen).
+
+### Inscripción: a qué pack se anotan
+
+Cuando se abre la inscripción a packs, en el bloque **Inscripción** ves a qué pack se anota
+cada amigo y los números de pack que ya cargó gente de tu carrera, por año (sin nombres ni
+cuántos). Tocá uno para elegirlo, o escribí el número que te da la universidad (por ejemplo
+`1478`, no `3T1621B`), y **Guardar**. Si una amiga se anota al mismo, dice «con vos». Arriba
+podés cambiar de cuatrimestre.
+
+Tus amigos ven tu pack con tu nombre; el resto de tu carrera, solo el número.
+
+### En tu plan
+
+Al lado de cada materia **disponible** aparecen unos circulitos con la foto (o la inicial) de
+los amigos y la gente de tus grupos que también la puede cursar. Pasá el mouse (o tocalos en el celu) y ves
+los nombres completos.
+
+### Grupos
 
 - **Creá un grupo**, ponele nombre y tocá **Copiar link** (o **Invitar** en el celu) para
   mandarlo por WhatsApp. Quien abre el link cae directo en «Sumarme a un grupo», con el
@@ -77,8 +111,9 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
   entran: la tuya y la de otra persona casi nunca son la misma materia.
 - La lista de cada persona **se actualiza sola** cuando marca materias. Al lado de cada
   nombre dice cuándo fue la última vez.
-- **Qué se comparte:** tu nombre, tu carrera y la lista de materias disponibles. **Nada
-  más**: ni tus notas ni el resto de tu avance.
+- **Qué se comparte:** tu nombre, tu foto de Google (si aceptaste la Privacidad nueva), tu
+  carrera y la lista de materias disponibles. **Nada más**: ni tus notas ni el resto de tu
+  avance.
 - **Salir del grupo** (al pie del grupo) borra tu lista de ahí. Podés estar en hasta 10
   grupos, de hasta 15 personas cada uno.
 
@@ -137,6 +172,8 @@ Al crear el plan se abre el editor. El plan queda en borrador: los alumnos no lo
 **¿Necesito crear una cuenta?** No, es opcional. Sirve solo para sincronizar tu avance entre dispositivos (con tu cuenta de Google). Sin cuenta, la app funciona completa.
 
 **¿Quién ve mi progreso?** Nadie. Sin cuenta queda en tu dispositivo; con cuenta se guarda cifrado en tránsito y solo tu cuenta puede leerlo — ni otras cuentas ni el público.
+
+**¿Qué son las estadísticas para universidades?** Si tenés cuenta y lo aceptás, tu avance suma a números de muchas personas juntas (por ejemplo, cuántas pueden cursar una materia), sin tu nombre, tu mail ni tus notas, y nunca de menos de 5 personas. Si no aceptás, todo sigue igual y tu cuenta queda afuera. El detalle, en la [Política de Privacidad](https://cuantomefalta.app/privacidad.html#estadisticas).
 
 **¿Los datos del plan son oficiales?** No — es un proyecto independiente, sin afiliación con UADE. Las materias y correlativas se cargan a mano —hoy, desde la administración de cada universidad— y pueden tener errores: ante cualquier decisión importante, verificá con la información oficial de la facultad.
 

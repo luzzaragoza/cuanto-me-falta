@@ -65,10 +65,10 @@ flowchart TB
 ```
 
 - **`src/components`** — vistas React. No calculan nada: leen del dominio y disparan mutaciones sobre el `Store`. Son **funciones**, no clases: en React 19 un componente de clase no puede usar hooks, y el puente entre el `Store` y React (`useSyncExternalStore`) es uno. El límite lo pone el framework.
-- **`src/state`** — el puente y el I/O: la instancia única del `Store`, el hook `useDB()`, y los repositorios contra Supabase (`RepositorioPlanes`, `Sync`, `Auth`, `RefrescoDePlanes`, `Grupos`).
+- **`src/state`** — el puente y el I/O: la instancia única del `Store`, el hook `useDB()`, y los repositorios contra Supabase (`RepositorioPlanes`, `Sync`, `Auth`, `RefrescoDePlanes`, `Grupos`, `Amigos`, `Packs`).
 - **`src/domain`** — el corazón: `Plan` (el plan como grafo, con sus índices derivados), `DB` (el avance del alumno, inmutable, dueña de sus propias transiciones), `Store` (persiste y notifica) y `Avance` (todas las métricas derivadas).
 - **`src/data`** — el modelo académico como objetos (`model.ts`), la forma del JSON que cruza la frontera (`json.ts`) y los planes curados.
-- **`src/lib`** — el resto de la lógica de negocio, también como objetos: `Borrador` y `Diff` (el editor), `Validacion` (las reglas de un plan), `SesionAdmin` y `Cupo` (permisos), `Pasos` e `Historial` (la carga de un plan), `RemoteData` (la sincronización), `Analytics`, `Archivo`, `Foto`, `ToastBus`. Tres módulos son **funciones puras** a propósito, porque transforman datos y no tienen estado que proteger: `arbolPlano.ts` (el plano del árbol), `grupos.ts` (qué lista se comparte, el cruce de listas, el código de invitación) y `altaPlan.ts` (leer la lista de materias y de correlativas pegada del PDF).
+- **`src/lib`** — el resto de la lógica de negocio, también como objetos: `Borrador` y `Diff` (el editor), `Validacion` (las reglas de un plan), `SesionAdmin` y `Cupo` (permisos), `Pasos` e `Historial` (la carga de un plan), `RemoteData` (la sincronización), `Analytics`, `Archivo`, `Foto`, `ToastBus`. Tres módulos son **funciones puras** a propósito, porque transforman datos y no tienen estado que proteger: `arbolPlano.ts` (el plano del árbol), `grupos.ts` (qué lista se comparte, el cruce de listas, el código de invitación), `amigos.ts` (el cruce con un amigo y quién puede cursar cada materia), `packs.ts` (el cuatrimestre de la inscripción y el número de pack) y `altaPlan.ts` (leer la lista de materias y de correlativas pegada del PDF).
 - **`src/admin`** — la administración de planes (`#admin`), en un **chunk aparte** que el estudiante nunca descarga: la lista, el editor, el alta de plan (`AltaPlan`) y *Permisos y cupos* (`PanelSuper`), la pantalla del superadmin. No tiene lógica propia: usa el mismo `Plan`, el mismo árbol (`TreeView`, en modo edición) y el mismo validador que la app del alumno.
 
 **El dominio como objetos.** El mismo corte, visto por clases (ADR-13). El rombo marca composición: la clase es dueña de las que contiene y las arma en su constructor.
@@ -212,11 +212,11 @@ cuanto-me-falta/
 │   │   ├── registro.ts    #   Registro — snapshot del bundle + caché del backend
 │   │   ├── planes/        #   Los 4 planes UADE como literales JSON
 │   │   └── integrity.test.ts  # Los planes reales pasan el validador
-│   ├── state/             # Puente React + I/O: Store singleton, repositorios, sync
-│   ├── lib/               # Borrador · Diff · Validacion · SesionAdmin · arbolPlano · RemoteData · grupos · altaPlan …
+│   ├── state/             # Puente React + I/O: Store singleton, repositorios, sync, grupos, amigos, packs
+│   ├── lib/               # Borrador · Diff · Validacion · SesionAdmin · arbolPlano · RemoteData · grupos · amigos · packs · altaPlan …
 │   ├── styles/global.css  # Design tokens + estilos
 │   └── types.ts           # DB · Perfil · Espejo · MateriaCustom — el avance del alumno
-├── supabase/              # Migraciones SQL, en orden (001 … 013)
+├── supabase/              # Migraciones SQL, en orden (001 … 018)
 ├── e2e/                   # Tests end-to-end (Playwright)
 ├── public/                # PWA: manifest, service worker, íconos, OG
 ├── .github/workflows/     # Pipeline CI/CD
@@ -230,7 +230,7 @@ El modelo separa dos mundos que nunca se mezclan: los **datos académicos** (cur
 
 ### Las tablas
 
-Doce tablas en cuatro zonas. Las académicas son de lectura pública; las de permisos deciden quién puede escribirlas; `progreso` —el avance del alumno— **no tiene una sola FK hacia ninguna de las otras**, con RLS `user_id = auth.uid()`: por construcción, ningún rol —ni el superadmin— puede leer el avance de nadie (verificado en `supabase/003-verificar-permisos.sql`). Y los **grupos** (`grupo`, `grupo_miembro`) guardan aparte lo único que un estudiante comparte con otros —su lista de disponibles—, legible solo para quienes están en el mismo grupo (ADR-18, verificado en `supabase/013-verificar-grupos.sql`).
+Dieciséis tablas en cuatro zonas. Las académicas son de lectura pública; las de permisos deciden quién puede escribirlas; `progreso` —el avance del alumno— **no tiene una sola FK hacia ninguna de las otras**, con RLS `user_id = auth.uid()`: por construcción, ningún rol —ni el superadmin— puede leer el avance de nadie (verificado en `supabase/003-verificar-permisos.sql`). Y los **grupos** (`grupo`, `grupo_miembro`) guardan aparte lo único que un estudiante comparte con otros —su lista de disponibles—, legible solo para quienes están en el mismo grupo (ADR-18, verificado en `supabase/013-verificar-grupos.sql`). Los **amigos** (`amigo_lista`, `amigo_codigo`, `amistad`) siguen la misma idea de a dos: una lista aparte, legible solo para quien aceptó la amistad (ADR-22, verificado en `supabase/015-verificar-amigos.sql`). Y `pack_eleccion` guarda a qué pack se anota cada uno: la leen sus amigos y, del resto, solo el número (ADR-23, verificado en `supabase/017-verificar-packs-y-fotos.sql`).
 
 ```mermaid
 %% svg:der
@@ -249,6 +249,10 @@ erDiagram
     AUTH_USERS   ||--o| PROGRESO     : "su avance (RLS propio)"
     GRUPO        ||--o{ GRUPO_MIEMBRO : "reune a"
     AUTH_USERS   ||--o{ GRUPO_MIEMBRO : "comparte su lista en"
+    AUTH_USERS   ||--o| AMIGO_LISTA  : "comparte con sus amigos"
+    AUTH_USERS   ||--o| AMIGO_CODIGO : "se deja agregar con"
+    AUTH_USERS   ||--o{ AMISTAD      : "pide (de) / recibe (para)"
+    AUTH_USERS   ||--o{ PACK_ELECCION : "se anota a"
 
     UNIVERSIDAD {
         text id PK "slug, ej. uade"
@@ -343,6 +347,33 @@ erDiagram
         jsonb disponibles "codigo y nombre; nunca notas ni estados"
         timestamptz actualizado_at
         timestamptz unido_at
+    }
+    AMIGO_LISTA {
+        uuid user_id PK "FK; la leen solo sus amigos, via mis_amigos()"
+        text nombre
+        text carreras
+        jsonb disponibles "codigo y nombre; nunca notas ni estados"
+        timestamptz actualizado_at
+    }
+    AMIGO_CODIGO {
+        uuid user_id PK "FK"
+        text codigo UK "8 letras y numeros; solo lo ve su duenio"
+    }
+    AMISTAD {
+        uuid de PK "FK; quien pide"
+        uuid para PK "FK; quien acepta"
+        text estado "pendiente o aceptada"
+        timestamptz creada_at
+        timestamptz aceptada_at
+    }
+    PACK_ELECCION {
+        uuid user_id PK "FK; RLS lo tuyo"
+        text plan_id PK
+        smallint ciclo PK
+        smallint periodo PK "1 o 2"
+        smallint anio "anio academico del pack"
+        text pack "solo digitos; el resto ve solo esto"
+        timestamptz actualizado_at
     }
     AUTH_USERS {
         uuid id PK "de Supabase"
@@ -528,6 +559,23 @@ sequenceDiagram
 *Decisión:* con el rediseño de septiembre, el árbol pasa a ser una **línea de tiempo horizontal**: una columna por cuatrimestre, bandas por año, y las correlativas como curvas que van siempre hacia la derecha. La cadena **no viaja: se resalta en el lugar** —naranja lo que necesita, verde lo que habilita, el resto apagado—, al pasar el mouse o al tocar, y un clic la fija. Con eso no hace falta motor de layout: la posición de cada materia sale de una cuenta con su índice (`planoDe` en `arbolPlano.ts`), pura, sincrónica y determinista; el zoom es un `transform` con scroll. De ADR-10b se conserva la **reducción transitiva** (no se dibujan las correlativas que se deducen de otras), con el mismo código. Y el color dejó de tener cuatro pasos por profundidad: uno por sentido, porque la distancia ya la dice la geometría (más lejos en la cadena es más columnas de distancia).
 *Alternativas descartadas:* (a) *quedarse con ELK solo para la rama* — mantiene el peso y el salto, que eran los dos problemas; (b) *un lienzo de terceros sin ELK* — React Flow resolvía pan y zoom, que con un `transform` y el scroll del navegador son unas pocas líneas.
 *Consecuencias:* el chunk del árbol pasó de ~506 KB gz a ~5 KB gz, y el bundle inicial de la app quedó en ~134 KB gz. Los invariantes de CI se simplificaron a lo que el plano promete (columnas, sin solapamientos, aristas hacia la derecha, reducción sin pérdida de alcance), y los del ruteo dejaron de hacer falta porque ya no hay ruteo. El teléfono tiene su propio armado —abre con un zoom que llena el ancho, chips de año y una ficha que flota sin achicar el lienzo—, cuidado por e2e. El editor de planes usa el mismo árbol en **modo edición** para cargar correlativas.
+**ADR-21 · Un cambio de privacidad se acepta con una franja, no con un muro.**
+*Contexto:* para el panel institucional, la Política de Privacidad suma las estadísticas anónimas para universidades (RN-24). La política anterior prometía volver a pedir consentimiento ante un cambio sustancial, y `Consentimiento` ya guardaba la versión aceptada, pero nada la miraba: el gate solo preguntaba si había *algún* consentimiento.
+*Decisión:* subir `Consentimiento.VERSION` a `2026-12-03` y pedírsela a quien ya tenía cuenta con `PrivacidadAviso`, una franja callada que **no corta el sync**: aceptar registra la versión nueva y la sube; cerrarla es un "no" y la cuenta queda afuera de las estadísticas. Quien entra por primera vez la acepta en el modal de siempre. El registro que gana, al fusionar o al bajar, es el **aceptado último** (`Consentimiento.masNuevo`): si no, un dispositivo con la versión vieja pisaría la nueva.
+*Alternativa descartada:* re-pedir con el modal y pausar el sync hasta aceptar — cumple igual, pero le corta la sincronización a quien no quiere participar, y lo nuevo no hace falta para sincronizar.
+*Consecuencias:* las vistas agregadas del futuro panel tienen que filtrar por `data->consentimiento->>version >= '2026-12-03'` y aplicar el mínimo de 5 personas por corte. Sin cuenta no hay nada que filtrar: nunca sale del dispositivo.
+
+**ADR-22 · Los amigos son de a dos, y se agregan solo con un código.**
+*Contexto:* los grupos (ADR-18) resuelven "qué cursamos los cinco", pero no "qué puede cursar mi amiga", que es la pregunta de todos los días, ni dejan ver quién es quién (el mail). Y la app tiene que seguir siendo íntima: nada de buscadores ni de perfiles públicos.
+*Decisión:* tres tablas aparte. `amigo_lista` es la foto de cada uno —la misma que comparte un grupo, armada por `listaParaCompartir`—, una sola por persona. `amigo_codigo` es su código personal, que solo ve su dueño. `amistad` es la relación de a dos (`de` pide, `para` acepta), `pendiente` o `aceptada`. Las tres tienen RLS de "lo tuyo"; **nadie lee la lista de otro con un `SELECT`**: lo que ves sale de `mis_amigos()`, una función `security definer` que decide por estado —de un amigo, nombre, mail, carrera y lista; de quien te pidió, nombre y mail; de a quien le pediste, solo el nombre—. El mail se lee en el momento de `auth.users`, no se copia: si la cuenta cambia de mail, cambia también acá. Pedir, responder, quitar y cambiar el código son funciones; si las dos se pidieron, la segunda acepta la primera. En el plan, `companerosPorMateria` junta amigos y grupos (cada persona una vez) y `Companeros` dibuja los círculos.
+*Alternativas descartadas:* (a) *buscar por mail o por nombre* — abre la puerta a encontrar a cualquiera, que es justo lo que no queremos; (b) *una lista por amistad* — duplicaría la foto por cada amigo y obligaría a subirla N veces; (c) *amigos como un grupo de dos* — los grupos no muestran el mail ni tienen solicitud que aceptar, y mezclarlos complicaría las dos reglas.
+*Consecuencias:* RN-21 sigue en pie: `progreso` no se tocó. Quitar a alguien borra la fila de `amistad` y con eso corta todo en los dos sentidos. Límites en la base (200 amistades y solicitudes, 30 enviadas sin responder) frenan que alguien junte listas ajenas a lo loco. 23 chequeos de RLS en `015-verificar-amigos.sql`. Lo compartido con amigos queda **afuera** de las estadísticas (RN-24).
+
+**ADR-23 · Del pack de otro, solo el número; y la foto se lee, no se copia.**
+*Contexto:* en la inscripción de UADE lo primero que se habilita es el **pack** (un número, como `1478`, por carrera, año académico y turno), y después las materias sueltas con su «Curso». Para ponerse de acuerdo hace falta saber a cuál se anota cada amiga; y para la próxima persona de la carrera sirve saber qué números existen. La consigna de producto fue que quien no es amigo vea **solo el número**: ni quién, ni cuántos. Además, se pidió mostrar la foto de Google de cada persona.
+*Decisión:* `pack_eleccion`, una fila por cuenta, plan y cuatrimestre, con RLS de "lo tuyo". Lo de los demás sale de dos funciones `security definer`: `packs_conocidos(plan, ciclo, período)` devuelve **año y número, con `distinct`** —no hay columna por la que filtrar a alguien ni una cantidad que contar—, y `packs_de_mis_amigos()` devuelve el pack, con quién es, solo de amistades aceptadas. Los grupos no ven packs. El período por defecto sale de la fecha (`periodoDeInscripcion`) y se puede cambiar. La foto viene de `auth.users.raw_user_meta_data.avatar_url`, leída en el momento por `mis_amigos()` y `fotos_de_mis_grupos()`, **solo si es https** (y el cliente vuelve a validarla con `fotoValida`). En los grupos, solo de quien aceptó la Privacidad 2026-12-03: la política promete que un cambio se aplica a tu cuenta solo si lo aceptás, y quien se sumó antes no aceptó mostrar su foto.
+*Alternativas descartadas:* (a) *contar personas por pack* — es justo lo que se pidió no mostrar, y en un pack de 12 vacantes un conteo dice mucho; (b) *guardar la descripción* (`3T1621B`) — no es lo que se dicen entre ellas; (c) *copiar la foto a nuestras tablas* — quedaría vieja y sería un dato más que borrar.
+*Consecuencias:* RN-21 sigue en pie: `progreso` no se tocó (la función de fotos lee de ahí solo la versión del consentimiento). Las comisiones por materia («Curso») esperan a tener la pantalla de inscripción a materias sueltas. 24 chequeos en `017-verificar-packs-y-fotos.sql`.
 
 ## 4.11 Evolución futura (técnica)
 

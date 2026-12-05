@@ -18,7 +18,7 @@ Estas historias son la **vista ágil del mismo alcance** definido en los requeri
 | E6 · Mi avance en todos lados | Cuenta opcional y sincronización entre dispositivos | HU-18, HU-19 |
 | E7 · Planes que se mantienen | Que el plan se corrija sin que el estudiante pierda nada | HU-20 |
 | E8 · Cargar y mantener un plan | Que una universidad mantenga sus propios planes, sin código ni deploy | HU-21 a HU-25 |
-| E9 · Cursar con amigos | Saber qué materias se pueden cursar juntas, sin mostrar el avance propio | HU-26 |
+| E9 · Cursar con amigos | Saber qué materias se pueden cursar juntas, sin mostrar el avance propio | HU-26 a HU-30 |
 
 Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien mantiene los datos académicos (§2.2). Se incorporaron cuando la carga de planes dejó de ser código y pasó a ser una pantalla.
 
@@ -386,3 +386,59 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 6. **Dado** que marco una materia como aprobada, **cuando** las demás abren el grupo, **entonces** mi lista ya está actualizada, sin que yo haga nada.
 7. **Dado** que estoy en un grupo, **cuando** alguien del grupo mira lo que comparto, **entonces** ve mi nombre, mi carrera y mi lista de disponibles, y **nada más**: ni notas, ni estados, ni el resto de mi avance.
 8. **Dado** que salgo del grupo, **cuando** confirmo, **entonces** mi lista se borra de ahí.
+
+### HU-27 · Agregar a mis amigas y ver qué pueden cursar
+
+> **Como** estudiante, **quiero** agregar a mis amigas con un código y ver qué materias pueden cursar ellas, **para** ponernos de acuerdo en qué anotarnos, sin que la app se vuelva pública.
+
+**Prioridad:** Media · **Refs:** RF-34 · CU-27 · RN-21, RN-25
+
+**Criterios de aceptación**
+
+1. **Dado** que tengo la sesión iniciada, **cuando** toco «Invitar a un amigo» y pongo mi nombre, **entonces** veo mi código personal y un link para mandar.
+2. **Dado** el link de una amiga, **cuando** lo abro, **entonces** caigo en «Agregar un amigo» con el código ya puesto.
+3. **Dado** que mandé una solicitud, **cuando** mi amiga abre la app, **entonces** ve mi nombre y mi mail y puede aceptarla o rechazarla; hasta que acepte, no ve mis materias.
+4. **Dado** que me aceptó, **cuando** la toco, **entonces** veo su mail, su carrera, las materias que **podemos cursar juntas** y las que **además puede cursar ella**, cada una en el año y cuatrimestre de **mi** plan.
+5. **Dado** que alguien no es mi amiga, **cuando** usa la app, **entonces** no hay forma de encontrarme: sin mi código, no existo para ella.
+6. **Dado** que quito a una amiga, **cuando** confirmo, **entonces** ninguna de las dos ve más nada de la otra.
+7. **Dado** que cambio mi código, **cuando** alguien abre el link viejo, **entonces** no le encuentra a nadie; mis amigas de antes siguen.
+
+### HU-28 · Ver en mi plan quién puede cursar cada materia conmigo
+
+> **Como** estudiante, **quiero** ver en mi propio plan quiénes de mis amigas y mis grupos pueden cursar cada materia, **para** decidir sin tener que entrar a cada una.
+
+**Prioridad:** Media · **Refs:** RF-35 · CU-27 · RN-22, RN-25
+
+**Criterios de aceptación**
+
+1. **Dado** una materia disponible que también puede cursar una amiga o alguien de mis grupos, **cuando** miro el plan, **entonces** veo un círculo con su inicial al lado de la materia.
+2. **Dado** que hay más de tres personas, **cuando** miro el plan, **entonces** veo tres círculos y un «+N».
+3. **Dado** los círculos, **cuando** paso el mouse (o los toco en el celu), **entonces** veo los nombres completos.
+4. **Dado** alguien que es mi amiga y además está en mi grupo, **cuando** miro el plan, **entonces** aparece una sola vez.
+
+### HU-29 · Anotarnos al mismo pack
+
+> **Como** estudiante, **quiero** decir a qué pack me anoto y ver a cuál se anotan mis amigas, **para** inscribirnos juntas sin preguntar una por una.
+
+**Prioridad:** Media · **Refs:** RF-36 · CU-28 · RN-21, RN-26
+
+**Criterios de aceptación**
+
+1. **Dado** que se abre la inscripción, **cuando** abro «Amigos y grupos», **entonces** veo el cuatrimestre que viene y a qué pack se anota cada amiga.
+2. **Dado** que alguien de mi carrera ya cargó su pack, **cuando** miro la lista, **entonces** veo el número en su año, sin su nombre ni cuántas personas lo eligieron.
+3. **Dado** un número de la lista, **cuando** lo toco, **entonces** queda puesto en el formulario, listo para guardar.
+4. **Dado** que guardo el mismo pack que una amiga, **cuando** miro el bloque, **entonces** dice «con vos» al lado de ella.
+5. **Dado** que alguien no es mi amiga, **cuando** mira los packs, **entonces** no puede saber cuál es el mío.
+
+### HU-30 · Reconocer a cada persona por su foto
+
+> **Como** estudiante, **quiero** ver la foto de Google de mis amigas y de la gente de mis grupos, **para** saber quién es quién sin leer cada nombre.
+
+**Prioridad:** Baja · **Refs:** RF-37 · CU-27 · RN-27
+
+**Criterios de aceptación**
+
+1. **Dado** una solicitud de amistad, **cuando** la miro, **entonces** veo la foto de quien me la mandó.
+2. **Dado** mis amigas y mis grupos, **cuando** los miro (y en los círculos del plan), **entonces** cada persona aparece con su foto.
+3. **Dado** alguien sin foto, o cuya foto no carga, **cuando** lo miro, **entonces** veo sus iniciales.
+4. **Dado** alguien que se sumó a un grupo antes y no aceptó la Privacidad nueva, **cuando** lo miro en el grupo, **entonces** veo sus iniciales, no su foto.
