@@ -26,8 +26,8 @@ test.beforeEach(async ({ page }) => {
 test('la app carga y muestra el dashboard de avance', async ({ page }) => {
   await expect(page.locator('.hero')).toBeVisible()
   await expect(page.locator('.bignum .num')).toContainText('0')
-  // el total del plan ya no es un chip suelto: vive en el titular del hero
-  await expect(page.locator('.hero-tit')).toHaveText('Te faltan 52 materias')
+  // el total del plan vive en el titular del hero (sin nada aprobado, la carrera entera)
+  await expect(page.locator('.hero-tit')).toHaveText('Tu carrera: 52 materias')
 
   // la versión vive al pie del menú de Opciones (fecha del commit + hash corto)
   await page.locator('.tool-btn').click()
@@ -42,6 +42,9 @@ test('marcar una materia como aprobada actualiza el avance', async ({ page }) =>
 
   await expect(page.locator('.counts')).toContainText('1 aprobadas')
   await expect(page.locator('.bignum .num')).toContainText('2') // 1/52 ≈ 2%
+  // primero lo hecho; lo que falta, debajo
+  await expect(page.locator('.hero-tit')).toHaveText('Llevás 1 de 52 materias')
+  await expect(page.locator('.hero-sub')).toHaveText('Te faltan 51 para recibirte')
 })
 
 test('marcar una materia sin las previas dispara el toast de correlativas', async ({ page }) => {
@@ -663,7 +666,7 @@ test('un plan bajado del backend (caché) reemplaza al del bundle', async ({ pag
   await page.reload()
 
   await expect(page.locator('.head .sub')).toContainText('Carrera Del Backend')
-  await expect(page.locator('.hero-tit')).toHaveText('Te faltan 2 materias') // no las 52 del bundle
+  await expect(page.locator('.hero-tit')).toHaveText('Tu carrera: 2 materias') // no las 52 del bundle
   await expect(page.locator('#plan')).toContainText('Materia Del Backend')
 
   // y un caché ROTO (correlativa a una materia que no existe) se descarta: vuelve el bundle
@@ -675,7 +678,7 @@ test('un plan bajado del backend (caché) reemplaza al del bundle', async ({ pag
   })
   await page.reload()
 
-  // el total del plan ya no es un chip suelto: vive en el titular del hero
-  await expect(page.locator('.hero-tit')).toHaveText('Te faltan 52 materias')
+  // el total del plan vive en el titular del hero
+  await expect(page.locator('.hero-tit')).toHaveText('Tu carrera: 52 materias')
   await expect(page.locator('#plan')).toContainText('Fundamentos de Informática')
 })

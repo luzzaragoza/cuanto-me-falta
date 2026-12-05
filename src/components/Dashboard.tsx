@@ -1,6 +1,10 @@
 import type { DB } from '../types'
 import { avanceDe } from '../domain/Avance'
 import { plan } from '../domain/Plan'
+import { useAmigos } from '../state/amigos'
+import { useGrupos } from '../state/grupos'
+import { useCompaneros } from '../state/companeros'
+import { FotoPersona } from './FotoPersona'
 
 interface Props {
   db: DB
@@ -53,6 +57,23 @@ export function Dashboard({ db, onOpenTree, onOpenNotas, onOpenGrupos }: Props) 
   const disponibles = mats.filter((m) => av.disponible(m.cod)).length
   const faltan = a.total - a.aprobadas
 
+  // La vista previa de Amigos y grupos: con quiénes y cuántas materias en común.
+  const { amigos } = useAmigos()
+  const { grupos } = useGrupos()
+  const companeros = useCompaneros()
+  const aceptados = (amigos ?? []).filter((x) => x.estado === 'amigo')
+  const solicitudes = (amigos ?? []).filter((x) => x.estado === 'recibida').length
+  const nGrupos = grupos?.length ?? 0
+  const enComun = mats.filter(
+    (m) => av.disponible(m.cod) && companeros.has(`${plan.def.universidad}:${m.cod}`),
+  ).length
+  const caras = aceptados.slice(0, 4)
+  const previa = [
+    aceptados.length > 0 && `${aceptados.length} ${plural(aceptados.length, 'amigo', 'amigos')}`,
+    nGrupos > 0 && `${nGrupos} ${plural(nGrupos, 'grupo', 'grupos')}`,
+    enComun > 0 && `${enComun} ${plural(enComun, 'materia', 'materias')} en común`,
+  ].filter(Boolean)
+
   // Histograma de Notas: cuántas aprobadas hay con cada nota.
   const notas = mats
     .filter((m) => av.estado(m.cod) === 'aprobada')
@@ -73,28 +94,41 @@ export function Dashboard({ db, onOpenTree, onOpenNotas, onOpenGrupos }: Props) 
       <div className="hero">
         <div className="hero-top">
           <div className="hero-tx">
-            {/* La respuesta a la pregunta que le da nombre a la app, resaltada. */}
-            <h2 className="hero-tit">
-              {faltan === 0 ? (
-                <>
-                  Ya <mark>no te falta nada</mark>
-                </>
-              ) : (
-                <>
-                  {plural(faltan, 'Te falta', 'Te faltan')}{' '}
-                  <mark>
-                    {faltan} {plural(faltan, 'materia', 'materias')}
-                  </mark>
-                </>
-              )}
-            </h2>
+            {/* Primero lo que ya hiciste; lo que falta, debajo y más chico. */}
+            {faltan === 0 ? (
+              <>
+                <h2 className="hero-tit">
+                  Ya <span className="hero-n">no te falta nada</span>
+                </h2>
+                <p className="hero-sub">
+                  Aprobaste {a.total === 1 ? 'la única materia' : `las ${a.total} materias`}.
+                </p>
+              </>
+            ) : a.aprobadas === 0 ? (
+              <>
+                <h2 className="hero-tit">
+                  Tu carrera: {a.total} {plural(a.total, 'materia', 'materias')}
+                </h2>
+                <p className="hero-sub">Marcá las que ya aprobaste y te decimos cuánto te falta.</p>
+              </>
+            ) : (
+              <>
+                <h2 className="hero-tit">
+                  Llevás <span className="hero-n">{a.aprobadas}</span> de {a.total}{' '}
+                  {plural(a.total, 'materia', 'materias')}
+                </h2>
+                <p className="hero-sub">
+                  {plural(faltan, 'Te falta', 'Te faltan')} {faltan} para recibirte
+                </p>
+              </>
+            )}
           </div>
           <div className="bignum">
             <span className="num">
               {a.pct}
               <small>%</small>
             </span>
-            <span className="cap">aprobado</span>
+            <span className="cap">de la carrera</span>
           </div>
         </div>
 
@@ -151,12 +185,18 @@ export function Dashboard({ db, onOpenTree, onOpenNotas, onOpenGrupos }: Props) 
       </div>
 
       <div className="nav-tiles">
-        <button className="nav-tile" type="button" onClick={onOpenTree}>
+        {/* El árbol es la vista más fuerte de la app: entrada principal, con su dato. */}
+        <button className="nav-tile nt-arbol" type="button" onClick={onOpenTree}>
           <span className="nt-ico">
             <TreeIcon />
           </span>
           <span className="nt-tx">
             <span className="nt-t">Árbol de correlativas</span>
+            <span className="nt-d">
+              {disponibles > 0
+                ? `${disponibles} ${plural(disponibles, 'materia que podés', 'materias que podés')} cursar`
+                : 'Qué necesitás y qué habilita cada una'}
+            </span>
           </span>
           <span className="nt-fl" aria-hidden="true">
             <Flecha />
@@ -195,12 +235,30 @@ export function Dashboard({ db, onOpenTree, onOpenNotas, onOpenGrupos }: Props) 
         </button>
 
         {onOpenGrupos && (
-          <button className="nav-tile nt-ancho" type="button" onClick={onOpenGrupos}>
-            <span className="nt-ico">
-              <GrupoIcon />
-            </span>
+          <button className="nav-tile nt-ancho nt-amigos" type="button" onClick={onOpenGrupos}>
+            {caras.length > 0 ? (
+              <span className="gr-caras nt-caras" aria-hidden="true">
+                {caras.map((x) => (
+                  <FotoPersona key={x.userId} className="gr-ini gr-cara" nombre={x.nombre} foto={x.foto} una />
+                ))}
+              </span>
+            ) : (
+              <span className="nt-ico">
+                <GrupoIcon />
+              </span>
+            )}
             <span className="nt-tx">
-              <span className="nt-t">Amigos y grupos</span>
+              <span className="nt-t">
+                Amigos y grupos
+                {solicitudes > 0 && (
+                  <span className="nt-aviso">
+                    {solicitudes} {plural(solicitudes, 'solicitud', 'solicitudes')}
+                  </span>
+                )}
+              </span>
+              <span className="nt-d">
+                {previa.length > 0 ? previa.join(' · ') : 'Mirá qué materias pueden cursar juntos'}
+              </span>
             </span>
             <span className="nt-fl" aria-hidden="true">
               <Flecha />

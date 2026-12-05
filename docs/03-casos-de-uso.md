@@ -270,7 +270,7 @@ Desde el navegador, el estudiante usa "Agregar a pantalla de inicio" (o el aviso
 **Flujo principal**
 
 1. La aplicación redirige a Google; el estudiante autoriza y vuelve con la sesión iniciada.
-2. **Primera vez con esa cuenta:** la aplicación muestra la pantalla de consentimiento —qué datos se van a guardar y los enlaces a los Términos y la Política de Privacidad— y el estudiante acepta. *(El consentimiento se registra y viaja con sus datos: no se vuelve a pedir en otros dispositivos.)*
+2. **Primera vez con esa cuenta:** la aplicación muestra la pantalla de consentimiento —los enlaces a los Términos y la Política de Privacidad, que dicen qué se guarda— y el estudiante acepta. *(El consentimiento se registra y viaja con sus datos: no se vuelve a pedir en otros dispositivos.)*
 3. La aplicación compara el avance local con el de la cuenta y resuelve: si la cuenta está vacía, **sube** lo local; si el dispositivo está vacío, **baja** lo de la cuenta; si son iguales, no hace nada. *(Si quedaron cambios locales sin subir —el estudiante editó o borró y recargó antes de que se guardara— lo local es más nuevo y **prevalece**: por ejemplo, un "Reiniciar todo" seguido de recargar no restaura el avance desde la cuenta.)*
 4. Desde entonces, cada cambio se sube automáticamente; el estado ("Sincronizando…", "Sincronizado") es visible junto a la cuenta en el perfil.
 
@@ -501,10 +501,10 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 
 **Flujo principal**
 
-1. Sin sesión, el panel ofrece **entrar con Google**. Con sesión, abajo de los amigos (CU-27), ofrece **crear un grupo** o **sumarse** a uno.
+1. Sin sesión, el panel ofrece **entrar con Google**. Con sesión, en la pestaña **Grupos**, cada grupo es una tarjeta con las caras de sus integrantes, quiénes son y cuántas materias puede cursar el estudiante con alguien de ahí; abajo, ofrece **crear un grupo** o **sumarse** a uno.
 2. **Crear:** el estudiante pone el nombre del grupo y el suyo, ve qué se va a compartir y crea. La aplicación muestra el código y ofrece **copiar el link** (o **invitar** con el menú de compartir del teléfono).
 3. **Sumarse:** con el link, el código ya viene puesto; si no, lo escribe (8 letras y números, por ejemplo `KQ7M-4RTX`). Pone su nombre, ve qué se va a compartir y se suma.
-4. Adentro del grupo, la aplicación muestra las materias que tienen **disponibles dos o más integrantes**, en tres bloques: **todo el grupo**, **vos y alguien más** (con quiénes) y **entre otras personas**. Cada materia dice **de qué año y cuatrimestre es en el plan propio**. Al lado de cada nombre se ve cuándo se actualizó su lista y, si además es su amigo (CU-27), su mail.
+4. Adentro del grupo, arriba está la portada: las caras de los integrantes, cuántas materias puede cursar con alguien del grupo y el código para sumar gente (la bajada dice cuántas personas son y cuándo se actualizó la última lista). Después, la aplicación muestra las materias que tienen **disponibles dos o más integrantes**, en tres bloques: **todo el grupo**, **vos y alguien más** y **entre otras personas**, cada materia con las caras de quiénes la pueden cursar y sus nombres. Cada materia dice **de qué año y cuatrimestre es en el plan propio**. Al lado de cada nombre se ve cuándo se actualizó su lista y, si además es su amigo (CU-27), su mail.
 5. Desde una materia que está en su plan, el estudiante toca **ver en el árbol**: el panel se cierra, el árbol abre enfocado en esa materia y, al volver, el panel se reabre en el mismo grupo.
 
 **Flujos alternativos**
@@ -529,11 +529,11 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 
 **Flujo principal**
 
-1. Con sesión, el panel muestra arriba sus **amigos**, las **solicitudes** que recibió (con nombre y mail) y las que mandó y esperan respuesta.
-2. **Invitar:** toca **Invitar a un amigo**, pone su nombre (lo que verá quien lo agregue), lee qué se comparte y toca **Ver mi código**. La aplicación muestra su código personal y ofrece **copiar el link** (o **invitar** con el menú de compartir del teléfono).
-3. **Agregar:** con el link, el código ya viene puesto; si no, toca **Tengo un código** y lo escribe. Pone su nombre, ve qué se comparte y toca **Mandar solicitud**.
+1. Con sesión, el panel abre en la pestaña **Amigos** (con un aviso si hay solicitudes sin responder): arriba, las **solicitudes** que recibió (con foto, nombre y mail); después, sus **amigos** como tarjetas con la foto, la carrera, cuántas materias tienen en común y su pack; y al final las que mandó y esperan respuesta.
+2. **Invitar:** toca **Invitar a un amigo**, pone su nombre (lo que verá quien lo agregue), lee qué se comparte y toca **Ver mi código**. La aplicación muestra su código personal y ofrece **copiar la invitación** (o **invitar** con el menú de compartir del teléfono): un mensaje que dice que es una invitación a ser amigos en ¿Cuánto me falta?, con el link adentro.
+3. **Agregar:** con el link, el código ya viene puesto; si no, toca **Tengo un código** y lo escribe (o pega el mensaje entero: la aplicación saca el código del link). Pone su nombre, ve qué se comparte y toca **Mandar solicitud**.
 4. Quien la recibe ve el nombre y el mail de quien la mandó, y toca **Aceptar** o **Rechazar**.
-5. Con la amistad aceptada, toca a su amigo y ve su mail y su carrera, y sus materias disponibles en dos bloques: **Pueden cursar juntos** y **Además puede cursar**, cada una con su año y cuatrimestre en el plan propio y el acceso al **árbol** (al volver, el panel se reabre en el mismo amigo).
+5. Con la amistad aceptada, toca a su amigo y ve su foto, su mail y su carrera; tres números —cuántas materias pueden cursar juntos, cuántas más puede cursar y a qué pack se anota—, y sus materias disponibles en dos bloques: **Pueden cursar juntos** y **Además puede cursar**, cada una con su año y cuatrimestre en el plan propio y el acceso al **árbol** (al volver, el panel se reabre en el mismo amigo).
 6. En el plan, al lado de cada materia disponible, aparecen las iniciales de los amigos y los integrantes de sus grupos que también pueden cursarla; al pasar el mouse o tocar, sus nombres completos.
 
 **Flujos alternativos**
@@ -555,18 +555,18 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 |---|---|
 | **Actor** | Estudiante (con cuenta) |
 | **Precondiciones** | La sincronización está configurada en el sitio publicado. |
-| **Disparador** | Se abre la inscripción a packs: el estudiante toca **Amigos y grupos** y mira el bloque **Inscripción**. |
+| **Disparador** | Se abre la inscripción a packs: el estudiante toca **Amigos y grupos** y abre la pestaña **Inscripción**. |
 
 **Flujo principal**
 
-1. El bloque muestra el cuatrimestre de la inscripción que viene (por ejemplo «2027 · 1° cuatrimestre») y la carrera activa.
+1. La pestaña muestra los dos cuatrimestres que se pueden elegir, con el de la inscripción que viene ya marcado (por ejemplo «1° cuatrimestre 2027»), y la carrera activa.
 2. Ve a qué pack se anota cada uno de sus **amigos**, y los **números que ya cargó su carrera**, por año académico, sin nombres ni cantidades.
-3. Elige su pack: toca uno de la lista o escribe el número, con el año (de entrada, el de la mayoría de sus materias disponibles), y toca **Guardar**.
-4. El bloque muestra **Tu pack** y, al lado de los amigos que eligieron el mismo, «con vos». El detalle de cada amigo dice a qué pack se anota.
+3. Elige su pack: toca **Anotarme al mismo** en la tarjeta de un amigo (queda guardado en un toque), o toca uno de la lista o escribe el número, con el año (de entrada, el de la mayoría de sus materias disponibles), y toca **Guardar**.
+4. La pestaña muestra **Tu pack**, con el número grande, y, al lado de los amigos que eligieron el mismo, «con vos». El detalle de cada amigo dice a qué pack se anota.
 
 **Flujos alternativos**
 
-- **1a. Otro cuatrimestre:** con el selector, el siguiente.
+- **1a. Otro cuatrimestre:** toca el otro botón de cuatrimestre.
 - **3a. Lo que escribió no es un número:** no se puede guardar (el pack es el número, no la descripción como `3T1621B`).
 - **4a. Cambiar o borrar:** desde **Tu pack**.
 - **2a. Un amigo de otra carrera:** aparece con su carrera en lugar del año.

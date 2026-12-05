@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Amigo, compararConAmigo, companerosPorMateria, fotoValida, iniciales, linkDeAmistad } from './amigos'
+import { Amigo, compararConAmigo, companerosPorMateria, fotoValida, iniciales, linkDeAmistad, mensajeDeAmistad } from './amigos'
 import { normalizarCodigo, type MateriaCompartida } from './grupos'
 
 const mat = (c: string, u = 'uade'): MateriaCompartida => ({ u, c, n: `Materia ${c}` })
@@ -104,5 +104,17 @@ describe('fotoValida · solo una foto de verdad entra a un <img>', () => {
   it('los compañeros de cada materia llevan su foto', () => {
     const m = companerosPorMateria([{ userId: 'a', nombre: 'Ana', foto: 'https://f/a', disponibles: [mat('A')] }], 'yo')
     expect(m.get('uade:A')).toEqual([{ userId: 'a', nombre: 'Ana', foto: 'https://f/a' }])
+  })
+})
+
+describe('mensajeDeAmistad', () => {
+  it('dice que es una invitación a ser amigos en la app y lleva el link adentro', () => {
+    const link = 'https://cuantomefalta.app/#amigo=ABCD2345'
+    const m = mensajeDeAmistad(link)
+    expect(m).toContain('amigo')
+    expect(m).toContain('¿Cuánto me falta?')
+    expect(m.endsWith(link)).toBe(true)
+    // si lo pegan entero en "Tengo un código", igual se entiende
+    expect(normalizarCodigo(m)).toBe('ABCD2345')
   })
 })

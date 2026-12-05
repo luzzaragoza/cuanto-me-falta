@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type CSSProperties, type FormEvent } from 'react'
 import { Packs, usePacks } from '../state/packs'
 import { Amigos } from '../state/amigos'
 import type { Amigo } from '../lib/amigos'
@@ -42,7 +42,30 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
     [amigos],
   )
   const carrera = PLANES.find((p) => p.id === PlanActivo.id())?.carrera ?? ''
-  const conAmigos = deAmigos.filter((p) => nombres.has(p.userId))
+  // los de tu carrera primero, por año; los de otra carrera al final
+  const conAmigos = deAmigos
+    .filter((p) => nombres.has(p.userId))
+    .sort(
+      (x, y) =>
+        Number(x.planId !== PlanActivo.id()) - Number(y.planId !== PlanActivo.id()) ||
+        x.anio - y.anio ||
+        x.pack.localeCompare(y.pack),
+    )
+  const [anotando, setAnotando] = useState<string | null>(null)
+
+  /** "Anotarme al mismo": un toque y queda guardado, sin pasar por el formulario. */
+  const anotarme = async (anio: number, pack: string) => {
+    if (anotando) return
+    setAnotando(pack)
+    const err = await Packs.elegir(anio, pack)
+    setAnotando(null)
+    if (err) return toast.show(err, 'warn')
+    Analytics.evento('pack_elegido')
+    toast.show(`Te anotás al pack ${pack}`)
+    setPrellenado(null)
+    setEditando(false)
+    setRecien(true)
+  }
 
   const elegirDeLaLista = (anio: number, pack: string) => {
     setPrellenado({ anio, pack })
@@ -125,25 +148,44 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
 
       {conAmigos.length > 0 && (
         <>
-          <h3 className="gr-sub">Tus amigos</h3>
-          <ul className="pk-amigos" aria-label="Tus amigos">
-            {conAmigos.map((p) => {
+          <h3 className="gr-sub">Packs de tus amigos</h3>
+          <ul className="pk-amigos" aria-label="Packs de tus amigos">
+            {conAmigos.map((p, i) => {
               const a = nombres.get(p.userId) as Amigo
               const otraCarrera = p.planId !== PlanActivo.id()
               const juntos = !otraCarrera && mio?.pack === p.pack
               return (
-                <li key={`${p.userId}-${p.planId}`} className={juntos ? 'juntos' : ''}>
-                  <FotoPersona className="gr-ini pk-amigo-foto" nombre={a.nombre} foto={a.foto} />
-                  <span className="pk-amigo-tx">
-                    <b>{a.nombre}</b>
+                <li
+                  key={`${p.userId}-${p.planId}`}
+                  className={'pk-amigo gr-entra' + (juntos ? ' juntos' : '')}
+                  style={{ '--n': i } as CSSProperties}
+                >
+                  <span className="pk-amigo-arriba">
+                    <b className="pk-num">{p.pack}</b>
                     <small>
                       {otraCarrera
                         ? (PLANES.find((x) => x.id === p.planId)?.carrera ?? 'otra carrera')
                         : textoAnio(p.anio)}
                     </small>
                   </span>
-                  <span className="pk-num">{p.pack}</span>
-                  {juntos && <span className="pk-juntos">con vos</span>}
+                  <span className="pk-amigo-quien">
+                    <FotoPersona className="gr-ini pk-amigo-foto" nombre={a.nombre} foto={a.foto} />
+                    <span>{a.nombre}</span>
+                  </span>
+                  {juntos ? (
+                    <span className="pk-juntos">Con vos</span>
+                  ) : (
+                    !otraCarrera && (
+                      <button
+                        type="button"
+                        className="pk-mismo"
+                        disabled={anotando !== null}
+                        onClick={() => void anotarme(p.anio, p.pack)}
+                      >
+                        {anotando === p.pack ? 'Anotando…' : 'Anotarme al mismo'}
+                      </button>
+                    )
+                  )}
                 </li>
               )
             })}
