@@ -18,6 +18,8 @@ export interface Step {
    * así que si el spotlight invita a tocar algo, tocarlo tiene que funcionar.
    */
   ctaSel?: string
+  /** Solo si se puede entrar con cuenta (sin Supabase el botón no existe). */
+  conCuenta?: boolean
 }
 
 /** Los pasos del alumno. Viven acá porque son parte de la app, no del componente. */
@@ -41,6 +43,12 @@ export const PASOS_ALUMNO: Step[] = [
     sel: '.nav-tiles .nav-tile:nth-child(2)',
     titulo: 'Notas',
     texto: 'Cargá tus notas y mirá tu promedio.',
+  },
+  {
+    sel: '.nav-tiles .nt-ancho',
+    titulo: 'Amigos y grupos',
+    texto: 'Sumá amigos, armá un grupo y mirá qué materias pueden cursar juntos.',
+    conCuenta: true,
   },
   {
     sel: '.head .actions',

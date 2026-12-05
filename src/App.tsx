@@ -28,6 +28,7 @@ import { Welcome } from './components/Welcome'
 import { Tour } from './components/Tour'
 import { PASOS_ALUMNO } from './components/tourPasos'
 
+
 // El árbol vive en un chunk aparte. Con el rediseño (2-sep) dejó de ser pesado
 // —murieron elkjs y React Flow, ~506 KB gz— pero el split se queda: no hace falta
 // para abrir la app, y el precalentado en idle (abajo) mantiene la primera
@@ -42,6 +43,9 @@ const GruposPanel = lazy(() =>
 )
 import { Analytics } from './lib/analytics'
 import { Instalar } from './lib/instalar'
+
+/** Sin cuentas, el botón de Amigos y grupos no está: ese paso ni se cuenta. */
+const pasosTour = PASOS_ALUMNO.filter((p) => authHabilitado || !p.conCuenta)
 
 const TOUR_KEY = 'cmf-tour-visto'
 // Cuánto espera la invitación a instalar cuando la app abre de nuevo. No es estética:
@@ -342,7 +346,7 @@ export function App() {
           </Suspense>
         )}
 
-        {showTour && <Tour pasos={PASOS_ALUMNO} onClose={closeTour} onMark={marcarPrimera} />}
+        {showTour && <Tour pasos={pasosTour} onClose={closeTour} onMark={marcarPrimera} />}
 
         {notas && <NotasPanel onClose={() => setNotas(false)} />}
 
