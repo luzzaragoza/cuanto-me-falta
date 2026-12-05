@@ -19,9 +19,9 @@
    visible (la original las pintaba enteras), así lo que está pasando hoy —cursando, el
    final pendiente— sigue saltando a la vista en un plan avanzado.
 
-   ALCANCE: toda la parte del estudiante. Los tokens se redefinen sobre :root y lo
-   demás de este archivo son las piezas que cambian de forma, no solo de color. El
-   atributo lo pone App en <html>; la administración todavía no lo lleva.
+   ALCANCE: toda la app, la del estudiante y (desde el 5-dic) la administración. Los
+   tokens se redefinen sobre :root y lo demás de este archivo son las piezas que cambian
+   de forma, no solo de color. El atributo lo pone Root en <html>.
 
    EL LOGO NO CAMBIA: el casillero amarillo con el ¿ azul es la personalidad de la app
    (--logo-fondo, --logo-trazo en global.css), sea cual sea el tema.
@@ -454,4 +454,146 @@
 }
 :root[data-tema='original'] #print-summary .ps-legal strong {
   font-weight: 700;
+}
+
+/* ══ La administración (5-dic: "seguí con la parte de la universidad") ══
+   Desde el 5-dic el tema lo pone Root, así que la administración ya toma los colores
+   y la fuente. Acá van las piezas que cambian de forma, en el mismo idioma que el plan
+   del estudiante: la regla de tinta bajo la cabecera, los nombres en Fraunces, cada año
+   con su número dorado, etiquetas en píldora y en versalitas, cada plan con la barra de
+   su estado a la izquierda, y círculos donde había cuadraditos. */
+
+/* cabecera: el papel de la app y la regla de tinta, como la del estudiante */
+:root[data-tema='original'] .adm-head {
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+:root[data-tema='original'] .adm-titulo {
+  font-weight: 900;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+:root[data-tema='original'] :is(.adm-kicker, .adm-cupo) {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+/* la lista de planes */
+:root[data-tema='original'] .adm-uni-head h2 {
+  font-weight: 900;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 96;
+}
+:root[data-tema='original'] .adm-planes {
+  border-radius: var(--r-lg);
+}
+/* cada plan, con la barra de su estado: publicado en verde, con cambios sin publicar
+   en dorado (es lo que hay que mirar), sin publicar en gris */
+:root[data-tema='original'] .adm-plan {
+  box-shadow: inset 3px 0 0 var(--barra, var(--line-fuerte));
+}
+:root[data-tema='original'] .adm-plan:has(.adm-pill.ok) {
+  --barra: var(--ap);
+}
+:root[data-tema='original'] .adm-plan:has(.adm-pill.pend) {
+  --barra: var(--oro);
+}
+:root[data-tema='original'] .adm-carrera {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 16.5px;
+  letter-spacing: -0.005em;
+}
+:root[data-tema='original'] .adm-pill {
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 4px 9px;
+}
+:root[data-tema='original'] .adm-pill.pend {
+  color: var(--oro-tx);
+  background: var(--oro-bg-2);
+}
+/* "+ Plan nuevo": el borde punteado dorado de lo que se puede hacer */
+:root[data-tema='original'] .adm-nuevo {
+  border: 1px dashed var(--oro);
+  border-radius: 999px;
+  background: var(--oro-bg);
+  color: var(--oro-tx);
+}
+:root[data-tema='original'] .adm-nuevo:hover:not(:disabled) {
+  background: var(--oro-bg-2);
+}
+:root[data-tema='original'] :is(.adm-volver, .adm-card) {
+  border-radius: 999px;
+}
+:root[data-tema='original'] .adm-card {
+  border-radius: var(--r-lg);
+}
+
+/* el editor: cada año como en el plan, con el número grande en dorado */
+:root[data-tema='original'] :is(.ed-anio h3, .ed-anio-tit) {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+:root[data-tema='original'] :is(.ed-anio h3, .ed-anio-tit) b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--oro);
+}
+:root[data-tema='original'] .ed-cuatri-tit {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* permisos y cupos: el cupo en puntos, como el mapa del avance */
+:root[data-tema='original'] .pc-slots i {
+  border-radius: 50%;
+}
+:root[data-tema='original'] .pc-slots i.lleno {
+  background: var(--oro);
+  border-color: var(--oro);
+}
+:root[data-tema='original'] .pc-cupo-num b {
+  font-weight: 900;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+:root[data-tema='original'] .pc-cupo .cp-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+:root[data-tema='original'] .pc-uni-tx > :first-child {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+}
+/* dar de alta una institución: lo que se puede hacer, en dorado punteado */
+:root[data-tema='original'] .pc-alta-btn {
+  border-color: var(--oro);
+  background: var(--oro-bg);
+  color: var(--oro-tx);
 }

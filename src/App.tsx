@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Perfil } from './types'
 import { store, useDB } from './state/store'
 import { useSession } from './state/auth'
@@ -149,16 +149,6 @@ export function App() {
   const session = useSession()
   const syncEstado = useSyncEstado()
   const conflicto = syncEstado === 'conflicto' ? Sync.conflicto() : null
-
-  // El tema (5-dic): la identidad original —Fraunces, papel cálido, dorado— sobre la
-  // estructura de hoy (ver tema-original.css). Va en <html> para que más adelante se
-  // pueda elegir. La administración todavía no lo lleva.
-  useLayoutEffect(() => {
-    document.documentElement.dataset.tema = 'original'
-    return () => {
-      delete document.documentElement.dataset.tema
-    }
-  }, [])
 
   // Usuario existente que inicia sesión (desde el perfil o el aviso): si su perfil
   // local no tiene foto, adoptamos la de Google (y el nombre, si tampoco tenía).

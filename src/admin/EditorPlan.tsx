@@ -548,7 +548,9 @@ export function EditorPlan({
           )}
           {anios.map((anio) => (
             <section className="ed-anio" key={anio}>
-              <h3>{anio}° año</h3>
+              <h3>
+                <b>{anio}°</b> año
+              </h3>
               {[1, 2].map((cuatri) => {
                 const filas = materias.filter((m) => m.anio === anio && m.cuatri === cuatri)
                 return (
@@ -814,7 +816,9 @@ export function EditorPlan({
             if (bloques.length === 0) return null
             return (
               <div className="ed-anio" key={anio}>
-                <div className="ed-anio-tit">{anio}° año</div>
+                <div className="ed-anio-tit">
+                  <b>{anio}°</b> año
+                </div>
                 {bloques.map(({ cuatri, filas }) => {
                   // Todo el bloque es de arranque del plan: se dice acá, no en cada fila.
                   const arranque = filas.every((m) => b.elegiblesComoPrevia(m.cod).length === 0)
