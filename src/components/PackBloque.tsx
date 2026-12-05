@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
 import { Packs, nombreDeMateria, usePacks } from '../state/packs'
 import { Amigos } from '../state/amigos'
 import type { Amigo } from '../lib/amigos'
@@ -7,6 +7,9 @@ import {
   MAX_MATERIAS,
   anioSugerido,
   ciclosParaElegir,
+  cuatriDe,
+  cuatriDePregunta,
+  juntarCuatris,
   materiasDelPack,
   materiasEnComun,
   normalizarPack,
@@ -26,15 +29,25 @@ import { Analytics } from '../lib/analytics'
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios)
 
 /**
- * "Inscripción": a qué pack te anotás este año, en qué materias quedaste (todos se bajan
+ * "Inscripción": a qué pack te anotás este año, en qué materias te inscribiste (todos se bajan
  * de alguna y se anotan a mano en otras), lo mismo de tus amigos, y los números que ya
  * cargó tu carrera. De los que no son tus amigos se ve SOLO el número: ni quién, ni
  * cuántos, ni materias.
  */
-export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
-  const { ciclo, mio, deAmigos, conocidos, cargando, error } = usePacks()
+export function PackBloque({
+  amigos,
+  abrirMaterias,
+}: {
+  amigos: readonly Amigo[]
+  /** Abrir directo "¿en qué materias te inscribiste?" de ese ciclo (el aviso de julio). */
+  abrirMaterias?: number
+}) {
+  const { ciclo, mio, deAmigos, conocidos, cargando, error, segundo } = usePacks()
   const [editando, setEditando] = useState(false)
-  const [eligiendoMaterias, setEligiendoMaterias] = useState(false)
+  const [eligiendoMaterias, setEligiendoMaterias] = useState(abrirMaterias !== undefined)
+  useEffect(() => {
+    if (abrirMaterias !== undefined) void Packs.cambiarCiclo(abrirMaterias)
+  }, [abrirMaterias])
   // recién guardado: el ticket entra con un golpe de sello (no al abrir la pestaña)
   const [recien, setRecien] = useState(false)
 
@@ -67,7 +80,7 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
     return m
   }, [deAmigos, nombres])
 
-  /** Recién elegido el pack, y todavía sin materias: que diga en cuáles quedó. */
+  /** Recién elegido el pack, y todavía sin materias: que diga en cuáles se inscribió. */
   const packListo = (sinMaterias: boolean) => {
     setEditando(false)
     setRecien(true)
@@ -158,7 +171,12 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
               onCancelar={() => setEligiendoMaterias(false)}
             />
           ) : (
-            <MisMaterias mio={mio} ciclo={ciclo} onEditar={() => setEligiendoMaterias(true)} />
+            <MisMaterias
+              mio={mio}
+              ciclo={ciclo}
+              preguntarSegundo={segundo?.ciclo === ciclo && segundo.planId === mio.planId}
+              onEditar={() => setEligiendoMaterias(true)}
+            />
           )}
         </>
       ) : (
@@ -220,7 +238,7 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
                         </>
                       ) : (
                         <span>
-                          Quedó en {p.materias.length} {plural(p.materias.length, 'materia', 'materias')}
+                          Se inscribió en {p.materias.length} {plural(p.materias.length, 'materia', 'materias')}
                         </span>
                       )}
                     </p>
@@ -252,14 +270,25 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
 }
 
 /** Tus materias del año, por cuatrimestre; o la invitación a cargarlas. */
-function MisMaterias({ mio, ciclo, onEditar }: { mio: PackElegido; ciclo: number; onEditar: () => void }) {
+function MisMaterias({
+  mio,
+  ciclo,
+  preguntarSegundo,
+  onEditar,
+}: {
+  mio: PackElegido
+  ciclo: number
+  /** empezó el 2° cuatrimestre y todavía no dijiste en cuáles te inscribiste */
+  preguntarSegundo: boolean
+  onEditar: () => void
+}) {
   useDB() // los nombres de las optativas pueden cambiar
   if (!mio.materias.length) {
     return (
       <div className="pk-vacias">
         <p>
-          <b>¿En qué materias quedaste?</b>
-          Casi nadie cursa el pack entero: contales a tus amigos en cuáles quedaste y van a ver
+          <b>¿En qué materias te inscribiste?</b>
+          Casi nadie cursa el pack entero: contales a tus amigos en cuáles te inscribiste y van a ver
           con cuáles coinciden.
         </p>
         <button className="btn" type="button" onClick={onEditar}>
@@ -274,6 +303,17 @@ function MisMaterias({ mio, ciclo, onEditar }: { mio: PackElegido; ciclo: number
   ].filter((g) => g.cods.length)
   return (
     <div className="pk-mias">
+      {preguntarSegundo && (
+        <div className="pk-segundo">
+          <p>
+            <b>Empezó el 2° cuatrimestre</b>
+            ¿En qué materias te inscribiste? Tus amigos van a ver con cuáles coinciden.
+          </p>
+          <button className="btn" type="button" onClick={onEditar}>
+            Elegir las del 2°
+          </button>
+        </div>
+      )}
       <div className="pk-mias-head">
         <h3 className="gr-sub">
           Tus materias de {ciclo} <span className="gr-sec-n">{mio.materias.length}</span>
@@ -297,9 +337,11 @@ function MisMaterias({ mio, ciclo, onEditar }: { mio: PackElegido; ciclo: number
 }
 
 /**
- * Elegir en qué materias quedaste: arranca con las del año del pack que te faltan,
- * destildás las que dejaste y sumás las que agregaste a mano. Opcional: marcar
- * "cursando" en tu plan las del 1° cuatrimestre (el pack se elige a principio de año).
+ * Elegir en qué materias te inscribiste, de UN cuatrimestre: el que corre (ver
+ * `cuatriDePregunta`). Hasta junio se pregunta por el 1°; en julio se vuelve a preguntar
+ * por el 2° (5-dic). Arranca con las del año del pack que te faltan de ese cuatrimestre,
+ * destildás las que dejaste y sumás las que agregaste a mano; las del otro cuatrimestre
+ * se conservan como estaban. Opcional: marcarlas "cursando" en tu plan.
  */
 function EditorMaterias({
   mio,
@@ -315,26 +357,35 @@ function EditorMaterias({
   const db = useDB()
   const estado = (c: string) => db.estado(c)
   const nombre = (c: string) => db.optName(c) ?? miPlan.nombre(c)
+  const materia = (c: string) => miPlan.materia(c)
+  const [cuatri] = useState(() => cuatriDePregunta(new Date(), ciclo))
+  const deEste = (c: string) => cuatriDe(materia(c)) === cuatri
+  const yaEstaban = mio.materias.filter(deEste)
   const [elegidas, setElegidas] = useState<string[]>(() =>
-    mio.materias.length ? [...mio.materias] : materiasDelPack(miPlan.def.materias, mio.anio, estado),
+    yaEstaban.length ? [...yaEstaban] : materiasDelPack(miPlan.def.materias, mio.anio, cuatri, estado),
   )
   const [marcar, setMarcar] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // las del año del pack (sin las que ya aprobaste, salvo que estén en tu lista), y
-  // debajo las que sumaste a mano
+  // las del año del pack de este cuatrimestre (sin las que ya aprobaste, salvo que estén
+  // en tu lista), y debajo las que sumaste a mano
   const delPack = miPlan.def.materias
-    .filter((m) => m.anio === mio.anio && !m.opt)
+    .filter((m) => m.anio === mio.anio && !m.opt && cuatriDe(m) === cuatri)
     .filter((m) => estado(m.cod) !== 'aprobada' || elegidas.includes(m.cod))
     .map((m) => m.cod)
   const aMano = elegidas.filter((c) => !delPack.includes(c))
   const paraAgregar = miPlan.def.materias.filter(
-    (m) => !elegidas.includes(m.cod) && !delPack.includes(m.cod) && estado(m.cod) !== 'aprobada',
+    (m) =>
+      cuatriDe(m) === cuatri &&
+      !elegidas.includes(m.cod) &&
+      !delPack.includes(m.cod) &&
+      estado(m.cod) !== 'aprobada',
   )
   const aniosParaAgregar = [...new Set(paraAgregar.map((m) => m.anio))].sort((a, b) => a - b)
-  const aMarcar = paraMarcarCursando(elegidas, (c) => miPlan.materia(c), estado)
-  const lleno = elegidas.length >= MAX_MATERIAS
+  const aMarcar = paraMarcarCursando(elegidas, cuatri, materia, estado)
+  const todas = juntarCuatris(mio.materias, cuatri, elegidas, materia)
+  const lleno = todas.length >= MAX_MATERIAS
 
   const alternar = (c: string) =>
     setElegidas((xs) => (xs.includes(c) ? xs.filter((x) => x !== c) : lleno ? xs : [...xs, c]))
@@ -343,10 +394,11 @@ function EditorMaterias({
     if (guardando) return
     setGuardando(true)
     setError(null)
-    const err = await Packs.guardar(mio.anio, mio.pack, elegidas)
+    const err = await Packs.guardar(mio.anio, mio.pack, todas)
     setGuardando(false)
     if (err) return setError(err)
     Analytics.evento('pack_materias')
+    if (cuatri === 2) Packs.segundoRespondido(ciclo)
     const marcadas = marcar ? aMarcar : []
     if (marcadas.length) {
       const inverso = store.setEstados(Object.fromEntries(marcadas.map((c) => [c, 'cursando' as const])))
@@ -365,6 +417,15 @@ function EditorMaterias({
     const on = elegidas.includes(c)
     const m = miPlan.materia(c)
     const e = estado(c)
+    // el cuatrimestre ya lo dice el título: acá, solo lo que se sale de lo esperado
+    const detalle = [
+      m?.cuatri === 0 && 'anual',
+      m && m.anio !== mio.anio && textoAnio(m.anio),
+      e === 'cursando' && 'ya la cursás',
+      e === 'final' && 'la tenés para final',
+    ]
+      .filter(Boolean)
+      .join(' · ')
     return (
       <li key={c}>
         <button
@@ -384,12 +445,7 @@ function EditorMaterias({
           </span>
           <span className="pk-check-tx">
             <span>{nombre(c)}</span>
-            <small>
-              {m && (m.cuatri === 2 ? '2° cuatri' : m.cuatri === 1 ? '1° cuatri' : 'anual')}
-              {m && m.anio !== mio.anio && ` · ${textoAnio(m.anio)}`}
-              {e === 'cursando' && ' · ya la cursás'}
-              {e === 'final' && ' · la tenés para final'}
-            </small>
+            {detalle && <small>{detalle}</small>}
           </span>
         </button>
       </li>
@@ -398,15 +454,16 @@ function EditorMaterias({
 
   return (
     <div className="pk-editor" role="group" aria-label={`Tus materias de ${ciclo}`}>
-      <h3 className="gr-sub">¿En qué materias quedaste?</h3>
+      <h3 className="gr-sub">
+        ¿En qué materias te inscribiste? <span className="pk-cuatri">{cuatri}° cuatrimestre</span>
+      </h3>
       <p className="pk-editor-ayuda">
-        Destildá las que dejaste del pack y sumá las que agregaste a mano.
+        Destildá las del pack a las que no te anotaste y sumá las que agregaste a mano.
+        {cuatri === 1 && ' Las del 2° cuatrimestre te las preguntamos en julio, cuando empiece.'}
       </p>
 
-      <small className="pk-editor-sec">Del pack · {textoAnio(mio.anio)}</small>
-      <ul className="pk-checks">
-        {delPack.map(fila)}
-      </ul>
+      {delPack.length > 0 && <small className="pk-editor-sec">Del pack · {textoAnio(mio.anio)}</small>}
+      {delPack.length > 0 && <ul className="pk-checks">{delPack.map(fila)}</ul>}
 
       {aMano.length > 0 && (
         <>
@@ -461,16 +518,15 @@ function EditorMaterias({
             )}
           </span>
           <span className="pk-check-tx">
-            <span>Marcar como cursando las del 1° cuatrimestre</span>
+            <span>Marcar como cursando las del {cuatri}° cuatrimestre</span>
             <small>
-              {aMarcar.length} {plural(aMarcar.length, 'materia', 'materias')} en tu plan · las del 2° las
-              marcás cuando empiece
+              {aMarcar.length} {plural(aMarcar.length, 'materia', 'materias')} en tu plan
             </small>
           </span>
         </button>
       )}
 
-      <p className="gr-aviso">Tus amigos van a ver tu pack y en qué materias quedaste.</p>
+      <p className="gr-aviso">Tus amigos van a ver tu pack y en qué materias te inscribiste.</p>
       {error && <p className="gr-error">{error}</p>}
       <div className="pk-editor-btns">
         <button className="lnk" type="button" onClick={onCancelar}>

@@ -34,13 +34,18 @@ Con cada cambio se actualizan solos el porcentaje de avance, el avance por año 
 
 ## Notas y promedio
 
-> **¿Querés ver solo las materias?** En la compu, la flecha de arriba de cada columna la achica a una barra fina; tocando la barra vuelve. La app se acuerda de cómo las dejaste.
+> **En la compu**, Notas y Amigos arrancan cerrados: son las lengüetas de arriba a cada costado (la de Notas ya te muestra tu promedio). Tocalas para abrirlas al lado del plan, y con la flecha de arriba las volvés a cerrar. La app se acuerda de cómo las dejaste.
 
 **Notas** está a la izquierda: en la compu es una columna al costado del plan, y en el celu una pestaña en el borde izquierdo que se toca (o se arrastra hacia el centro) para abrirla. Cargá la nota de tus materias aprobadas (enteros del 1 al 10). El promedio se calcula solo con las materias que tienen nota — si todavía no cargaste ninguna, no pasa nada.
 
 ## Optativas
 
-Las optativas cambian todos los años, así que el plan trae "slots": tocá el nombre y ponele el de la materia que elegiste vos.
+Las optativas cambian todos los años, así que el plan trae "slots" (Optativa I, II…). Tocá
+uno y, en **¿Cuál optativa es?**, elegí la tuya de la lista de optativas que publica UADE para
+tu carrera: está en orden alfabético y se filtra mientras escribís (sin importar las tildes;
+también podés buscar por código). Debajo de cada una dice qué correlativa pide, si pide
+alguna. Las que ya elegiste en otra optativa no se repiten. Si la tuya no está en la lista,
+escribí el nombre y queda ese.
 
 ## Tu perfil
 
@@ -96,12 +101,18 @@ va filtrando mientras escribís. Elegí uno o escribí el número que te da la u
 ejemplo `1478`, no `3T1621B`), y **Guardar**. Arriba elegís el año: el que corre o el que
 viene.
 
-Casi nadie cursa el pack entero, así que después te pregunta **¿En qué materias quedaste?**:
-aparecen tildadas las de ese año que te faltan. **Destildá** las que dejaste y, con **Sumar otra
-materia**, agregá las que te anotaste a mano (de cualquier año). Si dejás tildado **Marcar como
-cursando las del 1° cuatrimestre**, esas pasan a «cursando» en tu plan (las del 2° las marcás
-cuando empiece; lo que ya aprobaste o tenés para final no se toca). El aviso tiene
-**Deshacer**. Lo podés cambiar cuando quieras con **Editar**.
+Casi nadie cursa el pack entero, así que después te pregunta **¿En qué materias te inscribiste?**,
+solo del **cuatrimestre que corre**: hasta junio, el 1°. Aparecen tildadas las de ese año y ese
+cuatrimestre que te faltan (las anuales van con el 1°). **Destildá** las del pack a las que no te anotaste y, con
+**Sumar otra materia**, agregá las que te anotaste a mano (de cualquier año). Si dejás tildado
+**Marcar como cursando las del 1° cuatrimestre**, esas pasan a «cursando» en tu plan (lo que ya
+aprobaste o tenés para final no se toca). El aviso tiene **Deshacer**. Lo podés cambiar cuando
+quieras con **Editar**.
+
+**En julio te vuelve a preguntar.** Cuando empieza el 2° cuatrimestre, en el inicio aparece
+**Empezó el 2° cuatrimestre. ¿En qué materias te inscribiste?**: tocá **Elegir** y se abre
+Inscripción con las del 2° (lo que cargaste del 1° queda como estaba). Si no querés, cerrala
+con ✕: en ese dispositivo no vuelve a aparecer.
 
 En la tarjeta de cada amigo dice **Mismo pack** si eligieron el mismo, y **Con vos en N
 materias** con cuáles. Entrando a un amigo ves la lista completa de las suyas, con las que

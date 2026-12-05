@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/global.css'
+import './styles/tema-original.css'
 import { Root } from './Root.tsx'
 import { Analytics } from './lib/analytics'
 import { Sync } from './state/sync'

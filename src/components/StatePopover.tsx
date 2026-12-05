@@ -6,6 +6,7 @@ import { store } from '../state/store'
 import { toast } from '../lib/toast'
 import { Analytics } from '../lib/analytics'
 import { Glifo } from './Glifo'
+import { OptativaPicker } from './OptativaPicker'
 
 const OPTS: { k: Estado; label: string }[] = [
   { k: 'pendiente', label: 'Pendiente' },
@@ -52,6 +53,14 @@ export function StatePopover({ cod, anchor, db, onClose, onVerArbol }: Props) {
 
   // reubicar al montar y cuando cambia el alto (aparece nota/aviso/rename)
   useLayoutEffect(reposition, [reposition, estado])
+  // y cuando cambia de tamaño por dentro (la lista de optativas se abre y se filtra)
+  useEffect(() => {
+    const pop = ref.current
+    if (!pop || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(reposition)
+    ro.observe(pop)
+    return () => ro.disconnect()
+  }, [reposition])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -123,26 +132,7 @@ export function StatePopover({ cod, anchor, db, onClose, onVerArbol }: Props) {
       {isOpt && (
         <>
           <div className="sp-sep" />
-          <div className="sp-nota sp-rename">
-            <label htmlFor="sp-opt-in">
-              Nombre de la optativa
-            </label>
-            <input
-              id="sp-opt-in"
-              type="text"
-              maxLength={48}
-              placeholder="Optativa…"
-              defaultValue={db.optNames[cod] ?? ''}
-              onChange={(e) => store.setOptName(cod, e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  ;(e.target as HTMLInputElement).blur()
-                  onClose()
-                }
-              }}
-            />
-          </div>
+          <OptativaPicker cod={cod} db={db} onListo={onClose} />
         </>
       )}
     </div>

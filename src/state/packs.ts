@@ -5,7 +5,14 @@
 
 import { useSyncExternalStore } from 'react'
 import { supabase } from '../lib/supabase'
-import { PackElegido, agruparPorAnio, cicloDeInscripcion, normalizarMaterias, type PacksDelAnio } from '../lib/packs'
+import {
+  PackElegido,
+  agruparPorAnio,
+  cicloDeInscripcion,
+  cuatriDePregunta,
+  normalizarMaterias,
+  type PacksDelAnio,
+} from '../lib/packs'
 import { PlanActivo } from './planActivo'
 import { PLANES } from '../data/planes'
 import { plan as miPlan } from '../domain/Plan'
@@ -22,6 +29,11 @@ export interface EstadoPacks {
   conocidos: PacksDelAnio[]
   cargando: boolean
   error: string | null
+  /**
+   * Tu pack del año que corre, si ya empezó su 2° cuatrimestre (julio) y en este
+   * dispositivo todavía no dijiste en cuáles del 2° te inscribiste: para volver a preguntar.
+   */
+  segundo: PackElegido | null
 }
 
 let estado: EstadoPacks = {
@@ -31,6 +43,7 @@ let estado: EstadoPacks = {
   conocidos: [],
   cargando: false,
   error: null,
+  segundo: null,
 }
 let userId: string | null = null
 
@@ -100,6 +113,36 @@ async function cargar(): Promise<void> {
   })
 }
 
+// "Ya respondí por el 2° cuatrimestre de este año" (o no quiero que me pregunte): se
+// guarda en el dispositivo, sin tocar la base.
+const claveSegundo = (ciclo: number) => `cmf-pack-c2-${ciclo}`
+function segundoRespondido(ciclo: number): boolean {
+  try {
+    return localStorage.getItem(claveSegundo(ciclo)) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** ¿Hay que volver a preguntar por el 2° cuatrimestre? Solo de julio en adelante. */
+async function cargarSegundo(): Promise<void> {
+  const hoy = new Date()
+  const ciclo = hoy.getFullYear()
+  if (!supabase || !userId || cuatriDePregunta(hoy, ciclo) !== 2 || segundoRespondido(ciclo)) {
+    if (estado.segundo) set({ segundo: null })
+    return
+  }
+  const { data, error } = await supabase
+    .from('pack_eleccion')
+    .select('user_id, plan_id, ciclo, anio, pack, materias')
+    .eq('user_id', userId)
+    .eq('plan_id', PlanActivo.id())
+    .eq('ciclo', ciclo)
+    .maybeSingle()
+  // un aviso que no llegó no es un error para mostrar: se pregunta la próxima vez
+  set({ segundo: error || segundoRespondido(ciclo) ? null : PackElegido.desde(data) })
+}
+
 /** Guarda tu pack del ciclo que estás mirando, con sus materias (la fila es una sola). */
 async function guardar(anio: number, pack: string, materias: readonly string[]): Promise<string | null> {
   if (!supabase || !userId) return 'Tenés que entrar con tu cuenta.'
@@ -146,9 +189,13 @@ function iniciar(): void {
       conocidos: [],
       cargando: false,
       error: null,
+      segundo: null,
     }
     listeners.forEach((l) => l())
-    if (uid) void cargar()
+    if (uid) {
+      void cargar()
+      void cargarSegundo()
+    }
   })
 }
 
@@ -170,7 +217,7 @@ export class Packs {
   }
 
   /**
-   * Guarda (o cambia) tu pack y las materias en las que quedaste. Devuelve el error, o
+   * Guarda (o cambia) tu pack y las materias en las que te inscribiste. Devuelve el error, o
    * `null`. Cambiar solo el número conserva tus materias: pasalas de nuevo.
    */
   static guardar(anio: number, pack: string, materias: readonly string[]): Promise<string | null> {
@@ -179,5 +226,18 @@ export class Packs {
 
   static borrar(): Promise<string | null> {
     return borrar()
+  }
+
+  /**
+   * Ya respondiste por el 2° cuatrimestre de ese año (o cerraste el aviso): no se vuelve
+   * a preguntar en este dispositivo.
+   */
+  static segundoRespondido(ciclo: number): void {
+    try {
+      localStorage.setItem(claveSegundo(ciclo), '1')
+    } catch {
+      /* sin almacenamiento: el aviso vuelve la próxima vez, no es grave */
+    }
+    if (estado.segundo?.ciclo === ciclo) set({ segundo: null })
   }
 }

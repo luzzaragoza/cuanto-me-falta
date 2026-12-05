@@ -111,7 +111,9 @@ export function PlanView({ db, openCod, onOpen, onVerArbol }: Props) {
         <section className="year" key={anio.year}>
           <div className="yhead">
             <div className="ytx">
-              <h2 className="ytit">{anio.year}° año</h2>
+              <h2 className="ytit">
+                <span className="ytit-n">{anio.year}°</span> año
+              </h2>
               <span className="yres">{av ? `${av.aprobadas} de ${av.total} aprobadas` : ''}</span>
             </div>
             {/* Los mismos tres tramos que el mapa de arriba y que la barra del PDF:

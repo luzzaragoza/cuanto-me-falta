@@ -25,7 +25,7 @@ La trazabilidad conecta cada requerimiento con su historia de usuario, sus casos
 | RF-09 | Panel de correlativas | HU-09 | CU-05 | — | Manual (base de datos del grafo: Unit `Plan`) |
 | RF-10 | Árbol de correlativas (línea de tiempo con la cadena resaltada) | HU-10 | CU-06 | RN-14 | Unit `Plan` + `arbolPlano` (invariantes por plan) · E2E 4 a 9 y 15 |
 | RF-11 | Tablero de avance e hitos | HU-06 | (transversal) | RN-07, RN-09 | Unit `Avance` · E2E 1 y 2 |
-| RF-12 | Renombrado de optativas | HU-08 | CU-07 | RN-10 | Unit `Store` |
+| RF-12 | Optativas elegidas de la lista de la carrera (o escritas a mano) | HU-08 | CU-07 | RN-10 | Unit `Store`, `optativas` · E2E |
 | RF-13 | Perfil local | HU-15 | CU-08 | — | Unit `Avance` (iniciales) · Manual (foto) |
 | RF-14 | Backup: exportar e importar | HU-11, HU-12 | CU-09, CU-10 | — | Manual |
 | RF-15 | Resumen imprimible / PDF | HU-13 | CU-11 | — | Unit `paleta` (la hoja) · E2E 18 y 19 |
@@ -39,7 +39,7 @@ La trazabilidad conecta cada requerimiento con su historia de usuario, sus casos
 | RF-33 | Cursar en grupo: materias disponibles en común | HU-26 | CU-26 | RN-06, RN-22 | Unit `grupos` (qué se comparte, el cruce, el código) · SQL `013` (18 chequeos) · Manual (con varias cuentas) |
 | RF-34 | Amigos: agregar con código, aceptar, comparar qué cursar | HU-27 | CU-27 | RN-06, RN-25 | Unit `amigos` (el cruce, las iniciales, el link) · SQL `015` (23 chequeos) · Manual (con varias cuentas) |
 | RF-35 | Iniciales de amigos y grupos en las materias del plan | HU-28 | CU-27 | RN-22, RN-25 | Unit `amigos` (`companerosPorMateria`: sin vos, cada persona una vez) · Manual |
-| RF-36 | Packs de inscripción (anuales) y las materias en las que quedaste: lo tuyo, lo de tus amigos y los números de la carrera | HU-29 | CU-28 | RN-26 | Unit `packs` (año, número, año sugerido, materias del pack, qué se marca cursando, en común, agrupado) · SQL `020` (30 chequeos) · Manual |
+| RF-36 | Packs de inscripción (anuales) y las materias en las que te inscribiste: lo tuyo, lo de tus amigos y los números de la carrera | HU-29 | CU-28 | RN-26 | Unit `packs` (año, número, año sugerido, de qué cuatrimestre se pregunta, materias del pack, qué se marca cursando, juntar cuatrimestres, en común, agrupado) · SQL `020` (30 chequeos) · Manual |
 | RF-37 | Foto de Google en solicitudes, amigos, grupos y plan | HU-30 | CU-27 | RN-27 | Unit `amigos` (`fotoValida`, la foto de cada compañero) · SQL `017` · Manual |
 
 **Administración de planes** (§2.3). El *actor* de estas filas es el administrador de universidad, salvo RF-31, que es exclusivo del superadministrador.
@@ -70,7 +70,7 @@ La trazabilidad conecta cada requerimiento con su historia de usuario, sus casos
 | RN-07 | Promedio solo con aprobadas con nota | `Avance.promedio` | Unit `Avance` · E2E 11 |
 | RN-08 | Nota entera entre 1 y 10 | `Store.setNota` (ajuste al rango) | Unit `Store` |
 | RN-09 | Títulos como hitos por año (con corte opcional por cuatrimestre) | `Avance.hitos` + `Plan.materiasHasta` (`hastaAnio`/`hastaCuatri`) | Unit `Avance` y `Plan` · Integridad (títulos → años/cuatrimestres válidos) |
-| RN-10 | Optativa renombrable, hasta 48 caracteres | `Store.setOptName` | Unit `Store` |
+| RN-10 | Optativa de la lista (sin repetir) o escrita, hasta 80 caracteres | `Store.setOptName`, `OptativaPicker` | Unit `Store`, `optativas` · E2E |
 | RN-11 | Progreso independiente por plan | Claves de storage por plan (`src/state`) | Unit `Store` (persistencia) · Manual |
 | RN-12 | Server solo con cuenta + consentimiento; dispositivo sincronizado no re-pregunta (base de última sincronización); conflicto real lo decide el usuario; cambios sin subir prevalecen | `lib/sync` (decidirMerge, base/huella, consentimiento, marca dirty) · `state/sync` (gate) · `ConsentModal`/`SyncConflicto` | Unit `sync` · Manual |
 | RN-14 | Las correlativas van siempre hacia la derecha y no se dibujan las que se deducen de otras | `lib/arbolPlano` (`planoDe`, `reducirTransitivamente`) · `components/Tree/TreeView` | Unit `arbolPlano`: toda arista hacia la derecha + la reducción conserva el alcance + ninguna redundante, por cada plan |

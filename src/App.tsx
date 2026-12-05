@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Perfil } from './types'
 import { store, useDB } from './state/store'
 import { useSession } from './state/auth'
@@ -13,6 +13,7 @@ import { NotasPanel } from './components/NotasPanel'
 import { Lateral, NotasIco, AmigosIco } from './components/Lateral'
 import { useMedia } from './hooks/useMedia'
 import { useAmigos } from './state/amigos'
+import { avanceDe } from './domain/Avance'
 import { normalizarCodigo, type Invitacion } from './lib/grupos'
 import { authHabilitado } from './lib/supabase'
 import { OptionsMenu } from './components/OptionsMenu'
@@ -23,6 +24,7 @@ import { InstalarSheet } from './components/InstalarSheet'
 import { StatePopover } from './components/StatePopover'
 import { SyncAviso } from './components/SyncAviso'
 import { PrivacidadAviso } from './components/PrivacidadAviso'
+import { SegundoCuatriAviso } from './components/SegundoCuatriAviso'
 import { SyncConflicto } from './components/SyncConflicto'
 import { ConsentModal } from './components/ConsentModal'
 import { Sync, useSyncEstado } from './state/sync'
@@ -69,8 +71,10 @@ const tourVisto = () => flag(TOUR_KEY)
 // plan; por debajo, pestañas en los bordes. Con los dos abiertos el plan queda en ~620px,
 // lo justo para leer las materias (pasan a una columna, ver `.cuatris`).
 const MQ_LATERALES = '(min-width: 1180px)'
-// Si los achicaste, se recuerda (solo en la compu: en el teléfono arrancan cerrados).
-const LATERALES_KEY = 'cmf-laterales'
+// Arrancan achicados —abiertos de entrada era mucha información de golpe (5-dic)— y lo
+// que elegiste se recuerda (solo en la compu: en el teléfono arrancan cerrados). La
+// clave es nueva: la de la primera versión los guardaba abiertos por defecto.
+const LATERALES_KEY = 'cmf-laterales-2'
 interface Laterales {
   notas: boolean
   amigos: boolean
@@ -78,9 +82,9 @@ interface Laterales {
 function leerLaterales(): Laterales {
   try {
     const o = JSON.parse(localStorage.getItem(LATERALES_KEY) ?? '{}') as Partial<Laterales>
-    return { notas: o.notas !== false, amigos: o.amigos !== false }
+    return { notas: o.notas === true, amigos: o.amigos === true }
   } catch {
-    return { notas: true, amigos: true }
+    return { notas: false, amigos: false }
   }
 }
 function guardarLateral(cual: keyof Laterales, abierto: boolean): void {
@@ -146,6 +150,16 @@ export function App() {
   const syncEstado = useSyncEstado()
   const conflicto = syncEstado === 'conflicto' ? Sync.conflicto() : null
 
+  // El tema (5-dic): la identidad original —Fraunces, papel cálido, dorado— vuelve de a
+  // poco sobre la estructura de hoy, empezando por el inicio (ver tema-original.css).
+  // Va en <html> para que más adelante se pueda elegir; la administración no lo lleva.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.tema = 'original'
+    return () => {
+      delete document.documentElement.dataset.tema
+    }
+  }, [])
+
   // Usuario existente que inicia sesión (desde el perfil o el aviso): si su perfil
   // local no tiene foto, adoptamos la de Google (y el nombre, si tampoco tenía).
   // Un intento por sesión — si falla el fetch no se reintenta en cada render.
@@ -187,6 +201,7 @@ export function App() {
   const notasTapa = notas && !ancho
   const gruposTapa = grupos && !ancho
   const solicitudes = (useAmigos().amigos ?? []).filter((a) => a.estado === 'recibida').length
+  const promedio = avanceDe(db).promedio.valor
   // Grupo o amigo al que se vuelve al cerrar el árbol, si se abrió desde una materia en común.
   const [vuelta, setVuelta] = useState<Vuelta | null>(null)
   const [invitacion, setInvitacion] = useState<Invitacion | null>(() =>
@@ -305,6 +320,14 @@ export function App() {
     setGrupos(true)
     if (ancho) guardarLateral('amigos', true)
   }
+  // El aviso de julio: abre Amigos → Inscripción, directo en las materias del 2°. El
+  // panel se vuelve a armar para que arranque ahí aunque ya estuviera abierto.
+  const [materiasDe, setMateriasDe] = useState<number | undefined>(undefined)
+  const elegirSegundo = (ciclo: number) => {
+    setMateriasDe(ciclo)
+    setClavePanel((k) => k + 1)
+    openGrupos()
+  }
   const usarInvitacion = () => {
     soltarInvitacion()
     setInvitacion(null)
@@ -346,6 +369,7 @@ export function App() {
         lado="izq"
         titulo="Notas"
         icono={<NotasIco />}
+        dato={promedio == null ? undefined : promedio.toFixed(2).replace('.', ',')}
         abierto={notas}
         fijo={ancho}
         onAbrir={openNotas}
@@ -380,6 +404,7 @@ export function App() {
 
         {modal === 'closed' && <SyncAviso />}
         {modal === 'closed' && <PrivacidadAviso />}
+        {modal === 'closed' && authHabilitado && <SegundoCuatriAviso onElegir={elegirSegundo} />}
 
 
         <Dashboard db={db} onOpenTree={() => openTree(null)} />
@@ -444,10 +469,12 @@ export function App() {
               invitacion={invitacion}
               onInvitacionUsada={usarInvitacion}
               vueltaInicial={vuelta}
+              materiasDe={materiasDe}
               onVerArbol={verEnArbolDesdeGrupo}
               onClose={() => {
                 setGrupos(false)
                 setVuelta(null)
+                setMateriasDe(undefined)
                 if (ancho) guardarLateral('amigos', false)
                 // cerrar sin sumarse también la descarta: si no, se reabriría sola
                 usarInvitacion()

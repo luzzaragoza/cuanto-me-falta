@@ -200,7 +200,7 @@
 
 **Actor:** Estudiante · **Precondición:** el plan activo tiene materias optativas.
 
-El estudiante edita el nombre de una optativa para reflejar la materia real que eligió ese año (la oferta de optativas se publica anualmente y no forma parte del plan). La aplicación admite hasta 48 caracteres y persiste el nombre; si el estudiante deja el campo vacío, se restaura el nombre genérico del plan (RN-10). El nombre personalizado se usa en toda la aplicación: listado, avisos, árbol y resumen.
+El estudiante elige el nombre de una optativa para reflejar la materia real que eligió ese año (la oferta de optativas se publica anualmente y no forma parte del plan). Al tocar el campo **¿Cuál optativa es?** se abre la lista de optativas que UADE publica para su carrera (Anexo I RD 89/25), en orden alfabético, con el código y la correlativa que pide cada una; escribiendo se filtra sin importar tildes ni mayúsculas, y también por código. Elegir una (con el dedo o con las flechas y Enter) deja ese nombre; las que ya eligió en otra optativa no se repiten. Si la suya no está, lo que escribe queda como nombre. La aplicación admite hasta 80 caracteres y persiste el nombre; si el estudiante deja el campo vacío, se restaura el nombre genérico del plan (RN-10). El nombre personalizado se usa en toda la aplicación: listado, avisos, árbol y resumen.
 
 ---
 
@@ -536,7 +536,7 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 2. **Invitar:** toca **Invitar a un amigo**, pone su nombre (lo que verá quien lo agregue), lee qué se comparte y toca **Ver mi código**. La aplicación muestra su código personal y ofrece **copiar la invitación** (o **invitar** con el menú de compartir del teléfono): un mensaje que dice que es una invitación a ser amigos en ¿Cuánto me falta?, con el link adentro.
 3. **Agregar:** con el link, el código ya viene puesto; si no, toca **Tengo un código** y lo escribe (o pega el mensaje entero: la aplicación saca el código del link). Pone su nombre, ve qué se comparte y toca **Mandar solicitud**.
 4. Quien la recibe ve el nombre y el mail de quien la mandó, y toca **Aceptar** o **Rechazar**.
-5. Con la amistad aceptada, toca a su amigo y ve su foto, su mail y su carrera; tres números —cuántas materias pueden cursar juntos, cuántas más puede cursar y a qué pack se anota—; si cargó en qué materias quedó, la lista **Quedó en estas materias**, con las que cursan juntos primero y marcadas «con vos»; y sus materias disponibles en dos bloques: **Pueden cursar juntos** y **Además puede cursar**, cada una con su año y cuatrimestre en el plan propio y el acceso al **árbol** (al volver, el panel se reabre en el mismo amigo).
+5. Con la amistad aceptada, toca a su amigo y ve su foto, su mail y su carrera; tres números —cuántas materias pueden cursar juntos, cuántas más puede cursar y a qué pack se anota—; si cargó en qué materias se inscribió, la lista **Se inscribió en estas materias**, con las que cursan juntos primero y marcadas «con vos»; y sus materias disponibles en dos bloques: **Pueden cursar juntos** y **Además puede cursar**, cada una con su año y cuatrimestre en el plan propio y el acceso al **árbol** (al volver, el panel se reabre en el mismo amigo).
 6. En el plan, al lado de cada materia disponible, aparecen las iniciales de los amigos y los integrantes de sus grupos que también pueden cursarla; al pasar el mouse o tocar, sus nombres completos.
 
 **Flujos alternativos**
@@ -565,8 +565,8 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 1. La pestaña muestra los dos años lectivos que se pueden elegir —el que corre y el que viene—, con el de la inscripción que viene ya marcado (desde agosto, el año siguiente), y la carrera activa. El pack es anual.
 2. Ve a qué pack se anota cada uno de sus **amigos** y, si lo cargaron, en cuántas materias coinciden con él.
 3. Elige su pack: toca **Anotarme al mismo** en la tarjeta de un amigo (queda guardado en un toque), o elige el año (de entrada, el de la mayoría de sus materias disponibles) y toca el campo del número: se abre pegada una lista con los **números que ya cargó su carrera** para ese año —sin nombres ni cantidades; los de sus amigos dicen quién—, que se filtra mientras escribe. Elige uno o escribe el suyo, y toca **Guardar**.
-4. Se abre **¿En qué materias quedaste?**, con las materias de ese año del plan que todavía no aprobó ya tildadas. Destilda las que dejó, suma con **Sumar otra materia** las que agregó a mano (de cualquier año), y deja tildado o no **Marcar como cursando las del 1° cuatrimestre**. Toca **Guardar**.
-5. La pestaña muestra **Tu pack**, con el número grande, y debajo **Tus materias**, por cuatrimestre. Si dejó tildada la opción, las del 1° cuatrimestre (y las anuales) que estaban pendientes quedan «cursando» en su plan, con **Deshacer** en el aviso. En la tarjeta de cada amigo de su carrera dice «Mismo pack» o «Anotarme al mismo», y «Con vos en N materias» con los nombres.
+4. Se abre **¿En qué materias te inscribiste? · 1° cuatrimestre**: se pregunta **solo por el cuatrimestre que corre** (hasta junio del año lectivo, el 1°; desde el 1 de julio, el 2°). Aparecen tildadas las materias de ese año y ese cuatrimestre del plan que todavía no aprobó (las anuales van con el 1°). Destilda las que dejó, suma con **Sumar otra materia** las que agregó a mano (de cualquier año, de ese cuatrimestre), y deja tildado o no **Marcar como cursando las del 1° cuatrimestre**. Toca **Guardar**; lo que ya tenía cargado del otro cuatrimestre se conserva.
+5. La pestaña muestra **Tu pack**, con el número grande, y debajo **Tus materias**, por cuatrimestre. Si dejó tildada la opción, las de ese cuatrimestre que estaban pendientes quedan «cursando» en su plan, con **Deshacer** en el aviso. En la tarjeta de cada amigo de su carrera dice «Mismo pack» o «Anotarme al mismo», y «Con vos en N materias» con los nombres.
 
 **Flujos alternativos**
 
@@ -576,6 +576,7 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 - **4b. Ya aprobó o tiene para final una del año:** la aprobada no aparece; la de final aparece sin tildar. Nada de lo que ya aprobó o tiene para final se pisa con «cursando».
 - **5a. Cambiar o borrar:** desde **Tu pack** (**Cambiar** conserva las materias si el año del pack es el mismo; **Borrar** se lleva el pack y las materias) o **Editar** en **Tus materias**.
 - **2a. Un amigo de otra carrera:** aparece con su carrera en lugar del año.
+- **6a. Empieza el 2° cuatrimestre (desde el 1 de julio):** si tiene pack en el año que corre, en el inicio aparece la franja **Empezó el 2° cuatrimestre. ¿En qué materias te inscribiste?** con **Elegir** y ✕, y lo mismo dentro de Inscripción (**Elegir las del 2°**). **Elegir** abre Amigos y grupos → Inscripción con el editor del **2° cuatrimestre** ya abierto (mismos pasos que el 4, con las del 2°). Guardar o cerrar la franja hace que no vuelva a preguntar en ese dispositivo (se recuerda en el navegador; en la base no se guarda nada nuevo).
 
 **Postcondiciones**
 
