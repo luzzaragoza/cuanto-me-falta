@@ -19,8 +19,6 @@ import { FotoPersona } from './FotoPersona'
 import { toast } from '../lib/toast'
 import { Analytics } from '../lib/analytics'
 
-const base = import.meta.env.BASE_URL
-
 /**
  * "Inscripción": a qué pack te anotás, a cuál tus amigos, y los números que ya cargó tu
  * carrera. De los que no son tus amigos se ve SOLO el número: ni quién, ni cuántos.
@@ -245,12 +243,7 @@ function FormPack({
           {enviando ? 'Guardando…' : 'Guardar'}
         </button>
       </div>
-      <p className="gr-aviso">
-        Tus amigos ven a qué pack te anotás. El resto de tu carrera ve solo el número, sin tu nombre.{' '}
-        <a href={`${base}privacidad.html`} target="_blank" rel="noreferrer">
-          Privacidad
-        </a>
-      </p>
+      <p className="gr-aviso">Tus amigos van a poder ver a qué pack te anotás.</p>
       {error && <p className="gr-error">{error}</p>}
       {onCancelar && (
         <button className="lnk" type="button" onClick={onCancelar}>

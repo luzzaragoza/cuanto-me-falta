@@ -8,8 +8,9 @@ const base = import.meta.env.BASE_URL
 /**
  * Franja de "actualizamos la Privacidad", una sola vez por versión y por dispositivo.
  *
- * No bloquea nada: quien tiene cuenta sigue sincronizando igual. Aceptar suma su cuenta
- * a las estadísticas anónimas; cerrarla (✕) es un "no" y la deja afuera. A quien entra
+ * No bloquea nada: quien tiene cuenta sigue sincronizando igual. El texto solo avisa y
+ * lleva a la política: qué cambió se lee ahí (decisión de Luz, 5-dic). Aceptar suma su
+ * cuenta a lo que agrega la versión nueva; cerrarla (✕) es un "no" y la deja afuera. A quien entra
  * por primera vez no le aparece: ya le pide la versión vigente el modal de consentimiento.
  */
 export function PrivacidadAviso() {
@@ -39,12 +40,11 @@ export function PrivacidadAviso() {
   return (
     <div className="sync-aviso priv-aviso" role="region" aria-label="Privacidad">
       <span className="sa-tx">
-        Actualizamos la{' '}
-        <a href={`${base}privacidad.html#estadisticas`} target="_blank" rel="noreferrer">
-          Privacidad
+        Actualizamos la Política de Privacidad.{' '}
+        <a href={`${base}privacidad.html`} target="_blank" rel="noreferrer">
+          Leela acá
         </a>
-        : estadísticas anónimas para universidades (sin nombres ni notas) y tu foto de Google en
-        tus grupos.
+        .
       </span>
       <div className="sa-acts">
         <button className="btn sa-btn" onClick={aceptar}>

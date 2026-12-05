@@ -13,8 +13,8 @@ export function ConsentModal() {
       <div className="sheet">
         <h2>Antes de sincronizar</h2>
         <p className="m-desc">
-          Guardamos en tu cuenta tus materias, notas y perfil. Solo vos podés verlos. Con las
-          cuentas armamos estadísticas anónimas para universidades, sin nombres ni notas.{' '}
+          Guardamos en tu cuenta tus materias, notas y perfil. Solo vos podés verlos. Todo lo que
+          hacemos con tus datos está en los{' '}
           <a href={`${base}terminos.html`} target="_blank" rel="noreferrer">
             Términos
           </a>{' '}
