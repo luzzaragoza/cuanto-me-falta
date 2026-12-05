@@ -61,47 +61,31 @@
         background: linear-gradient(var(--papel) 0, var(--papel) 330px, rgba(245, 243, 238, 0) 460px);
       }
 
-      /* ── Arriba: la ficha (dónde estamos) y la frase resaltada ── */
-      #ficha,
+      /* ── Arriba: la frase, en una franja oscura sobre papel limpio ── */
       #titulo {
         left: 0;
-        width: 1080px;
+        width: 1040px; /* centrada en 520, como el celular: lejos de la columna de TikTok */
+        top: 300px;
         text-align: center;
         white-space: nowrap;
       }
-      #ficha {
-        top: 236px;
-      }
-      #ficha span {
+      #titulo span {
         display: inline-block;
-        padding: 9px 26px 11px;
-        border-radius: 999px;
-        background: #fff;
-        border: 2px solid var(--linea);
-        box-shadow: 0 6px 16px rgba(35, 32, 25, 0.1);
-        font-size: 36px;
-        line-height: 44px;
-        font-weight: 700;
-        letter-spacing: 0.01em;
-        color: var(--oro-tx);
+        padding: 14px 34px 19px;
+        border-radius: 20px;
+        background: var(--marca);
+        color: #fff;
+        box-shadow: 0 10px 26px rgba(35, 32, 25, 0.22);
+        font-family: 'Fraunces', serif;
+        font-size: 52px;
+        line-height: 60px;
+        font-weight: 800;
+        letter-spacing: -0.005em;
       }
-      #titulo {
-        top: 318px;
-      }
-      #titulo span,
       #c-url b {
         display: inline-block;
         border-radius: 10px;
-        /* El resaltador se pasa de izquierda a derecha: el ancho lo pone render(). */
         background: linear-gradient(var(--resalta), var(--resalta)) no-repeat left center;
-      }
-      #titulo span {
-        padding: 2px 20px 8px;
-        font-family: 'Fraunces', serif;
-        font-size: 56px;
-        line-height: 66px;
-        font-weight: 800;
-        letter-spacing: -0.01em;
       }
 
       /* ── El chat: genérico, con los colores de la app ── */
@@ -112,11 +96,11 @@
         position: absolute;
         left: 0;
         width: 1080px;
-        top: 318px;
+        top: 262px;
         display: flex;
-        justify-content: center;
+        flex-direction: column;
         align-items: center;
-        gap: 18px;
+        gap: 4px;
       }
       #chat-cabeza b {
         font-family: 'Fraunces', serif;
@@ -126,15 +110,16 @@
       }
       #chat-cabeza small {
         font-size: 30px;
-        font-weight: 600;
-        color: var(--suave);
+        line-height: 36px;
+        font-weight: 700;
+        color: var(--oro-tx);
       }
       #mensajes {
         position: absolute;
         inset: 0;
         /* lo viejo se va por arriba, desvaneciéndose */
-        -webkit-mask-image: linear-gradient(transparent 0, transparent 410px, #000 560px);
-        mask-image: linear-gradient(transparent 0, transparent 410px, #000 560px);
+        -webkit-mask-image: linear-gradient(transparent 0, transparent 430px, #000 580px);
+        mask-image: linear-gradient(transparent 0, transparent 430px, #000 580px);
       }
       .msg {
         position: absolute;
@@ -163,7 +148,7 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        max-width: 660px;
+        max-width: 760px;
       }
       .msg .nom {
         padding-left: 6px;
@@ -179,7 +164,7 @@
         background: #fff;
         border: 2px solid var(--linea);
         box-shadow: 0 8px 22px rgba(35, 32, 25, 0.1);
-        font-size: 43px;
+        font-size: 46px;
         line-height: 1.2;
         font-weight: 600;
         letter-spacing: -0.01em;
@@ -279,7 +264,6 @@
         <div id="chat-cabeza"><b></b><small></small></div>
         <div id="mensajes"></div>
       </div>
-      <div id="ficha"><span></span></div>
       <div id="titulo"><span></span></div>
       <div id="cierre">
         <svg viewBox="0 0 100 100" width="170" height="170" aria-hidden="true" id="c-logo">
@@ -386,7 +370,7 @@
         for (const x of chats) if (x !== c) for (const m of x.mensajes) (m.el.style.display = 'none', m.puntos && (m.puntos.style.display = 'none'))
         if (!c) return
         $('#chat-cabeza b').textContent = c.titulo
-        $('#chat-cabeza small').textContent = c.titulo === 'Abu' ? '' : '5 personas'
+        $('#chat-cabeza small').textContent = `${c.subtitulo} · 5 personas`
         firma.push('chat', c.titulo, vC.o)
         // De abajo hacia arriba: cada mensaje nuevo empuja a los de antes.
         const ms = c.mensajes
@@ -527,19 +511,12 @@
         await dibujarCelular(t, enApp ? toma : null, firma)
         dibujarChats(t, firma)
 
-        // Arriba: la ficha y la frase.
-        const fi = G.fichas.find((x) => t >= x.t0 && t < x.t1)
-        const vFi = fi ? vida(t, fi.t0, fi.t1, 0.25, 0.12, 12) : { o: 0, y: 0 }
-        if (fi) $('#ficha span').textContent = fi.texto
-        pon($('#ficha'), vFi)
+        // Arriba: la frase.
         const ti = G.titulos.find((x) => t >= x.t0 && t < x.t1)
-        const vTi = ti ? vida(t, ti.t0, ti.t1, 0.2, 0.15, 10) : { o: 0, y: 0 }
-        const trazo = ti ? r(100 * suave((t - ti.t0 - 0.05) / 0.4)) : 0
+        const vTi = ti ? vida(t, ti.t0, ti.t1, 0.25, 0.18, 12) : { o: 0, y: 0 }
         if (ti) $('#titulo span').textContent = ti.texto
-        $('#titulo span').style.backgroundSize = `${trazo}% 100%`
         pon($('#titulo'), vTi)
-        // En el chat, la cabecera del grupo ocupa el lugar de la frase.
-        firma.push(fi?.texto, vFi.o, vFi.y, ti?.texto, vTi.o, vTi.y, trazo)
+        firma.push(ti?.texto, vTi.o, vTi.y)
 
         dibujarCierre(t, firma)
         return firma.join('|')
