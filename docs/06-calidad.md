@@ -8,10 +8,10 @@ La aplicación maneja el dato más sensible de un estudiante — su avance real 
 |---|---|---|---|
 | Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 394 tests |
 | Integridad de datos | Vitest | Que los planes **reales** del repo pasen el validador sin errores | 10 tests |
-| End-to-end | Playwright (Chromium) | Los flujos reales del usuario en el navegador, en escritorio y en teléfono | 23 escenarios |
+| End-to-end | Playwright (Chromium) | Los flujos reales del usuario en el navegador, en escritorio y en teléfono | 24 escenarios |
 | Estático | TypeScript estricto + oxlint | Tipos y errores de código antes de ejecutar | — |
 
-En total, **427 tests automatizados** (404 de Vitest y 23 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
+En total, **428 tests automatizados** (404 de Vitest y 24 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
 
 > El comando que chequea los tipos es **`tsc -b`**, no `tsc --noEmit`: el `tsconfig.json` raíz es *solution-style* (`"files": []` + referencias), así que `--noEmit` sale en cero **sin mirar una línea**. Es el que corre `npm run build`.
 
@@ -51,7 +51,7 @@ Dos verificaciones cubren el registro completo (los ids de plan son únicos; el 
 
 Agregar una carrera nueva es agregar datos — y estos tests la validan automáticamente sin escribir un test más: el archivo recorre el registro completo de planes.
 
-## 6.4 Tests end-to-end (23)
+## 6.4 Tests end-to-end (24)
 
 Playwright ejercita la aplicación real en Chromium, como un usuario. Los escenarios marcados *(teléfono)* emulan una pantalla de celular:
 
@@ -64,7 +64,7 @@ Playwright ejercita la aplicación real en Chromium, como un usuario. Los escena
 7. *(teléfono)* Elegir una materia en el árbol no achica el lienzo: la ficha flota y la última fila se puede sacar de abajo.
 8. Los chips de año saltan de año, también en la compu.
 9. *(teléfono)* El árbol abre lleno, no en vista de mapa.
-10. El panel de Notas abre, muestra el promedio y cierra.
+10. Notas es una columna a la izquierda: muestra el promedio, se achica a una barra y queda achicada al volver.
 11. Cargar una nota actualiza el promedio.
 12. La bienvenida de primera visita pide el nombre y entra a la app.
 13. *(teléfono)* La bienvenida entra en la pantalla y el "OK" del teclado no saltea la opción de Google.
@@ -78,6 +78,7 @@ Playwright ejercita la aplicación real en Chromium, como un usuario. Los escena
 21. El interruptor de año aprueba el año entero y se puede deshacer (RN-15).
 22. **La administración vive en `#admin`**, en su propio chunk, y no deja entrar sin permiso: se monta su pantalla (no la del alumno), no se ve la lista de planes, y el botón vuelve a la app.
 23. **Un plan bajado del backend reemplaza al del bundle** (ADR-11): con un plan en el caché, la app entera se dibuja con ese plan; y si ese mismo caché queda roto (una correlativa a una materia que no existe), se descarta y vuelve el plan del bundle.
+24. *(teléfono)* Notas es una pestaña en el borde izquierdo: abre un panel que entra desde ese lado, deja ver una franja del plan y se cierra con `Escape`.
 
 Cubren de punta a punta los flujos principales: primer ingreso y elección de carrera (CU-01), estados y aviso de correlativas (CU-03), notas y promedio (CU-04), árbol de correlativas (CU-06), materias compartidas entre carreras (RN-13), resumen en PDF (CU-11), tutorial (CU-12), marcado por año (RN-15), el origen de los datos académicos (ADR-11) y el acceso a la administración (ADR-12). Lo que necesita una sesión de Google —sincronizar, los grupos, editar un plan— no corre acá (§6.6).
 
@@ -90,7 +91,7 @@ Cada push a `main` dispara el pipeline en GitHub Actions. El **gate de calidad**
 flowchart LR
     P["push a main"] --> L["lint · oxlint"]
     L --> U["unit + integridad · vitest · 404"]
-    U --> E["end-to-end · Playwright · 23"]
+    U --> E["end-to-end · Playwright · 24"]
     E --> B["build · tsc + Vite"]
     B --> D["deploy · GitHub Pages"]
     L -. falla .-> X["❌ no se publica"]

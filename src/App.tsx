@@ -10,6 +10,9 @@ import { Avatar } from './components/Avatar'
 import { CarreraSelect } from './components/CarreraSelect'
 import { Dashboard } from './components/Dashboard'
 import { NotasPanel } from './components/NotasPanel'
+import { Lateral, NotasIco, AmigosIco } from './components/Lateral'
+import { useMedia } from './hooks/useMedia'
+import { useAmigos } from './state/amigos'
 import { normalizarCodigo, type Invitacion } from './lib/grupos'
 import { authHabilitado } from './lib/supabase'
 import { OptionsMenu } from './components/OptionsMenu'
@@ -61,6 +64,32 @@ const flag = (k: string) => {
   }
 }
 const tourVisto = () => flag(TOUR_KEY)
+
+// Los laterales (ver Lateral): desde este ancho son columnas fijas a los costados del
+// plan; por debajo, pestañas en los bordes. Con los dos abiertos el plan queda en ~620px,
+// lo justo para leer las materias (pasan a una columna, ver `.cuatris`).
+const MQ_LATERALES = '(min-width: 1180px)'
+// Si los achicaste, se recuerda (solo en la compu: en el teléfono arrancan cerrados).
+const LATERALES_KEY = 'cmf-laterales'
+interface Laterales {
+  notas: boolean
+  amigos: boolean
+}
+function leerLaterales(): Laterales {
+  try {
+    const o = JSON.parse(localStorage.getItem(LATERALES_KEY) ?? '{}') as Partial<Laterales>
+    return { notas: o.notas !== false, amigos: o.amigos !== false }
+  } catch {
+    return { notas: true, amigos: true }
+  }
+}
+function guardarLateral(cual: keyof Laterales, abierto: boolean): void {
+  try {
+    localStorage.setItem(LATERALES_KEY, JSON.stringify({ ...leerLaterales(), [cual]: abierto }))
+  } catch {
+    /* sin storage: vale para esta visita */
+  }
+}
 
 // La invitación llega como `#grupo=ABCD2345` (a un grupo) o `#amigo=ABCD2345` (para
 // agregar a alguien). Se guarda en sessionStorage y se saca de la barra: tiene que
@@ -144,8 +173,20 @@ export function App() {
     const t = setTimeout(() => void import('./components/Tree/TreeView'), 2500)
     return () => clearTimeout(t)
   }, [])
-  const [notas, setNotas] = useState(false)
-  const [grupos, setGrupos] = useState(false)
+  // `ancho`: los laterales son columnas fijas. Si no, `notas`/`grupos` son paneles que
+  // tapan el plan (y cuentan como "algo abierto" para el tutorial y los avisos).
+  const ancho = useMedia(MQ_LATERALES)
+  const [notas, setNotas] = useState(() => ancho && leerLaterales().notas)
+  const [grupos, setGrupos] = useState(() => ancho && authHabilitado && leerLaterales().amigos)
+  useEffect(() => {
+    // al cruzar el ancho: en columnas vuelve lo que habías elegido; en pestañas, cerrado
+    const l = leerLaterales()
+    setNotas(ancho && l.notas)
+    setGrupos(ancho && authHabilitado && l.amigos)
+  }, [ancho])
+  const notasTapa = notas && !ancho
+  const gruposTapa = grupos && !ancho
+  const solicitudes = (useAmigos().amigos ?? []).filter((a) => a.estado === 'recibida').length
   // Grupo o amigo al que se vuelve al cerrar el árbol, si se abrió desde una materia en común.
   const [vuelta, setVuelta] = useState<Vuelta | null>(null)
   const [invitacion, setInvitacion] = useState<Invitacion | null>(() =>
@@ -169,7 +210,8 @@ export function App() {
     !tourSeen &&
     syncEstado !== 'consentimiento' &&
     syncEstado !== 'conflicto' &&
-    !grupos &&
+    !gruposTapa &&
+    !notasTapa &&
     !invitacion
   const closeTour = () => {
     try {
@@ -208,10 +250,10 @@ export function App() {
   // la invitación llega DESPUÉS de marcarla — que además es mejor momento.
   useEffect(() => {
     if (!instalarPendiente) return
-    if (pop || notas || grupos || tree || modal !== 'closed') return
+    if (pop || notasTapa || gruposTapa || tree || modal !== 'closed') return
     setInstalarPendiente(false)
     setInstalarSheet(true)
-  }, [instalarPendiente, pop, notas, grupos, tree, modal])
+  }, [instalarPendiente, pop, notasTapa, gruposTapa, tree, modal])
 
   // Un link de invitación pegado con la app ya abierta (misma pestaña) también vale.
   useEffect(() => {
@@ -222,6 +264,14 @@ export function App() {
     window.addEventListener('hashchange', alCambiar)
     return () => window.removeEventListener('hashchange', alCambiar)
   }, [])
+
+  // Una invitación que llega con la columna de Amigos ya abierta (compu) tiene que
+  // mostrarse: el panel se vuelve a armar desde cero, ya en el formulario de la invitación.
+  const [clavePanel, setClavePanel] = useState(0)
+  const codigoInvitacion = invitacion?.codigo
+  useEffect(() => {
+    if (codigoInvitacion) setClavePanel((k) => k + 1)
+  }, [codigoInvitacion])
 
   // Con una invitación pendiente, el panel se abre solo apenas no quede nada adelante
   // (a quien entra por primera vez le toca antes la bienvenida: elegir su carrera).
@@ -244,22 +294,31 @@ export function App() {
   const openNotas = () => {
     Analytics.evento('notas_abierto')
     setNotas(true)
+    if (ancho) guardarLateral('notas', true)
+  }
+  const cerrarNotas = () => {
+    setNotas(false)
+    if (ancho) guardarLateral('notas', false)
   }
   const openGrupos = () => {
     Analytics.evento('grupos_abierto')
     setGrupos(true)
+    if (ancho) guardarLateral('amigos', true)
   }
   const usarInvitacion = () => {
     soltarInvitacion()
     setInvitacion(null)
   }
   // Desde el grupo al árbol: el árbol va DEBAJO del drawer (z-index), así que el panel
-  // se cierra y, al cerrar el árbol, se reabre en el mismo grupo.
+  // se cierra y, al cerrar el árbol, se reabre en el mismo grupo. La columna fija de la
+  // compu queda donde está: el árbol la tapa y al cerrarlo sigue en el mismo lugar.
   const verEnArbolDesdeGrupo = (cod: string, desde: Vuelta) => {
     Analytics.evento(desde.tipo === 'amigo' ? 'amigo_arbol' : 'grupo_arbol')
     usarInvitacion()
-    setGrupos(false)
-    setVuelta(desde)
+    if (!ancho) {
+      setGrupos(false)
+      setVuelta(desde)
+    }
     setTree({ focus: cod })
   }
   const cerrarArbol = () => {
@@ -282,6 +341,18 @@ export function App() {
 
   return (
     <>
+      <div className={'cols' + (ancho ? ' con-laterales' : '')}>
+      <Lateral
+        lado="izq"
+        titulo="Notas"
+        icono={<NotasIco />}
+        abierto={notas}
+        fijo={ancho}
+        onAbrir={openNotas}
+      >
+        <NotasPanel fijo={ancho} onClose={cerrarNotas} />
+      </Lateral>
+
       <div className="wrap">
         <header className="head">
           <div className="who">
@@ -311,12 +382,7 @@ export function App() {
         {modal === 'closed' && <PrivacidadAviso />}
 
 
-        <Dashboard
-          db={db}
-          onOpenTree={() => openTree(null)}
-          onOpenNotas={openNotas}
-          onOpenGrupos={authHabilitado ? openGrupos : undefined}
-        />
+        <Dashboard db={db} onOpenTree={() => openTree(null)} />
         <PlanView
           db={db}
           openCod={pop?.cod ?? null}
@@ -348,25 +414,6 @@ export function App() {
 
         {showTour && <Tour pasos={pasosTour} onClose={closeTour} onMark={marcarPrimera} />}
 
-        {notas && <NotasPanel onClose={() => setNotas(false)} />}
-
-        {grupos && (
-          <Suspense fallback={null}>
-            <GruposPanel
-              invitacion={invitacion}
-              onInvitacionUsada={usarInvitacion}
-              vueltaInicial={vuelta}
-              onVerArbol={verEnArbolDesdeGrupo}
-              onClose={() => {
-                setGrupos(false)
-                setVuelta(null)
-                // cerrar sin sumarse también la descarta: si no, se reabriría sola
-                usarInvitacion()
-              }}
-            />
-          </Suspense>
-        )}
-
         {instalarSheet && <InstalarSheet onClose={cerrarInstalar} />}
 
         {modal === 'welcome' && <Welcome onClose={() => setModal('closed')} />}
@@ -378,6 +425,37 @@ export function App() {
         {modal === 'edit' && (
           <ProfileModal welcome={false} perfil={db.profile} onClose={() => setModal('closed')} />
         )}
+      </div>
+
+      {authHabilitado && (
+        <Lateral
+          lado="der"
+          titulo="Amigos"
+          icono={<AmigosIco />}
+          aviso={solicitudes}
+          abierto={grupos}
+          fijo={ancho}
+          onAbrir={openGrupos}
+        >
+          <Suspense fallback={ancho ? <aside className="drawer gr fijo" aria-busy="true" /> : null}>
+            <GruposPanel
+              key={clavePanel}
+              fijo={ancho}
+              invitacion={invitacion}
+              onInvitacionUsada={usarInvitacion}
+              vueltaInicial={vuelta}
+              onVerArbol={verEnArbolDesdeGrupo}
+              onClose={() => {
+                setGrupos(false)
+                setVuelta(null)
+                if (ancho) guardarLateral('amigos', false)
+                // cerrar sin sumarse también la descarta: si no, se reabriría sola
+                usarInvitacion()
+              }}
+            />
+          </Suspense>
+        </Lateral>
+      )}
       </div>
 
       <PrintSummary />

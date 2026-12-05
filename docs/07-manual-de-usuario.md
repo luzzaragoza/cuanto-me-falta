@@ -34,7 +34,9 @@ Con cada cambio se actualizan solos el porcentaje de avance, el avance por año 
 
 ## Notas y promedio
 
-Abrí **Notas** desde el tablero y cargá la nota de tus materias aprobadas (enteros del 1 al 10). El promedio se calcula solo con las materias que tienen nota — si todavía no cargaste ninguna, no pasa nada.
+> **¿Querés ver solo las materias?** En la compu, la flecha de arriba de cada columna la achica a una barra fina; tocando la barra vuelve. La app se acuerda de cómo las dejaste.
+
+**Notas** está a la izquierda: en la compu es una columna al costado del plan, y en el celu una pestaña en el borde izquierdo que se toca (o se arrastra hacia el centro) para abrirla. Cargá la nota de tus materias aprobadas (enteros del 1 al 10). El promedio se calcula solo con las materias que tienen nota — si todavía no cargaste ninguna, no pasa nada.
 
 ## Optativas
 
@@ -61,8 +63,9 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
 
 ## Amigos y grupos: qué pueden cursar juntos
 
-¿Querés anotarte con tus amigos en la misma materia? Tocá **Amigos y grupos** (debajo del
-árbol y las notas). Hace falta entrar con tu cuenta de Google. Adentro hay tres pestañas:
+¿Querés anotarte con tus amigos en la misma materia? **Amigos y grupos** está a la
+derecha: en la compu, una columna al costado del plan; en el celu, una pestaña en el borde
+derecho (con un número si alguien te mandó una solicitud). Hace falta entrar con tu cuenta de Google. Adentro hay tres pestañas:
 **Amigos**, **Grupos** e **Inscripción**.
 
 ### Amigos
@@ -86,10 +89,11 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
 ### Inscripción: a qué pack se anotan y en qué materias quedaron
 
 El pack es **anual**. Cuando se abre la inscripción, en la pestaña **Inscripción** ves a qué
-pack se anota cada amigo y los números de pack que ya cargó gente de tu carrera, por año (sin
-nombres ni cuántos). Si querés el mismo pack que un amigo, tocá **Anotarme al mismo** en su
-tarjeta y listo. Si no, tocá uno de la lista, o escribí el número que te da la universidad
-(por ejemplo `1478`, no `3T1621B`), y **Guardar**. Arriba elegís el año: el que corre o el que
+pack se anota cada amigo. Si querés el mismo pack que un amigo, tocá **Anotarme al mismo** en su
+tarjeta y listo. Si no, tocá el campo **Pack**: se abre una lista con los números que ya cargó
+gente de tu carrera para ese año (sin nombres ni cuántos; los de tus amigos dicen quién), y se
+va filtrando mientras escribís. Elegí uno o escribí el número que te da la universidad (por
+ejemplo `1478`, no `3T1621B`), y **Guardar**. Arriba elegís el año: el que corre o el que
 viene.
 
 Casi nadie cursa el pack entero, así que después te pregunta **¿En qué materias quedaste?**:

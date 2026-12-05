@@ -199,7 +199,7 @@ Dos piezas sostienen el resto. **La frontera** es `desde()`: todo lo que llega p
 ```
 cuanto-me-falta/
 ├── src/
-│   ├── components/        # Vistas React (Dashboard, PlanView, StatePopover, ...)
+│   ├── components/        # Vistas React (Dashboard, PlanView, Lateral, StatePopover, ...)
 │   │   └── Tree/          # Árbol de correlativas (TreeView: la línea de tiempo, en SVG)
 │   ├── admin/             # Pantalla de administración (#admin), chunk aparte
 │   ├── domain/            # Dominio puro + sus tests unitarios
