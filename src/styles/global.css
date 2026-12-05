@@ -3456,11 +3456,6 @@ mark {
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
-.nt-d {
-  font-size: 14px;
-  color: rgba(var(--blanco-rgb), 0.8);
-  font-variant-numeric: tabular-nums;
-}
 .nt-cta {
   margin-top: 12px;
   display: inline-flex;
@@ -3518,9 +3513,6 @@ mark {
   }
   .nt-t {
     font-size: 19px;
-  }
-  .nt-d {
-    font-size: 13px;
   }
   .nt-mini {
     width: 116px;
@@ -3609,18 +3601,20 @@ mark {
     transform: none;
   }
 }
-/* Los laterales achicados (5-dic, versión "B + C" de Luz):
+/* Los botones de Notas y Amigos (5-dic, versión "B + C" de Luz):
    · compu con la pantalla completa: un BOTÓN flotante en cada esquina de abajo —Notas
      a la izquierda, Amigos a la derecha—, del lado de donde sale su columna;
    · ventana achicada y teléfono: UNA barra abajo al centro con los dos juntos (cada
      botón es una mitad), clara y chica para que no moleste.
-   Las animaciones usan esa distribución: los botones entran desde su esquina, la
-   columna se abre en círculo desde el botón, las mitades de la barra se juntan en el
-   centro, y al bajar por el plan se corren del medio (ver state/dock). */
+   Con el panel abierto el botón se QUEDA en su lugar, con una cruz: el mismo toque
+   cierra ("para dar un vistazo rápido"). Animación, la justa: entran con un fundido y
+   en el teléfono la barra se esconde al bajar por el plan (ver state/dock). */
 .lat:not(.abierto) {
   width: 0;
   overflow: visible;
-  /* arriba del plan: si no, el botón de la izquierda quedaba debajo de las materias */
+}
+/* arriba del plan y de la columna abierta */
+.lat {
   z-index: 40;
 }
 
@@ -3643,30 +3637,22 @@ mark {
   box-shadow:
     0 1px 2px rgba(var(--ink-rgb), 0.08),
     0 12px 28px -8px rgba(var(--ink-rgb), 0.34);
+  animation: lat-aparece 0.25s ease;
   transition:
-    transform 0.22s cubic-bezier(0.2, 0.85, 0.3, 1),
-    box-shadow 0.22s ease,
-    border-color 0.22s ease,
-    padding 0.32s cubic-bezier(0.2, 0.85, 0.3, 1),
-    gap 0.32s cubic-bezier(0.2, 0.85, 0.3, 1);
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
 }
 .lat-izq .lat-barra {
   left: 22px;
-  animation: lat-esquina-izq 0.55s cubic-bezier(0.2, 0.85, 0.3, 1) 0.15s backwards;
 }
 .lat-der .lat-barra {
   right: 22px;
-  animation: lat-esquina-der 0.55s cubic-bezier(0.2, 0.85, 0.3, 1) 0.25s backwards;
 }
 .lat-barra:hover {
-  transform: translateY(-3px);
-  border-color: var(--tinta-bg-2);
+  transform: translateY(-2px);
   box-shadow:
     0 1px 2px rgba(var(--ink-rgb), 0.08),
-    0 18px 34px -10px rgba(var(--tinta-rgb), 0.42);
-}
-.lat-barra:active {
-  transform: translateY(-1px) scale(0.97);
+    0 16px 32px -10px rgba(var(--ink-rgb), 0.4);
 }
 .lat-ico {
   display: grid;
@@ -3679,48 +3665,11 @@ mark {
   border-radius: 50%;
   background: linear-gradient(150deg, var(--tinta) 0%, var(--tinta-fuerte) 100%);
   color: var(--sobre-color);
-  box-shadow: 0 3px 8px -2px rgba(var(--tinta-rgb), 0.5);
-  transition: transform 0.3s cubic-bezier(0.2, 0.85, 0.3, 1);
-}
-.lat-izq .lat-barra:hover .lat-ico {
-  transform: rotate(-8deg);
-}
-.lat-der .lat-barra:hover .lat-ico {
-  transform: rotate(8deg);
 }
 .lat-tx {
   font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
-}
-/* el nombre y el dato se pliegan al bajar por el plan (queda el círculo con el ícono) */
-.lat-barra :is(.lat-tx, .lat-dato) {
-  max-width: 120px;
-  overflow: hidden;
-  transition:
-    max-width 0.32s cubic-bezier(0.2, 0.85, 0.3, 1),
-    opacity 0.2s ease;
-}
-:root[data-bajando] .lat-barra {
-  gap: 0;
-  padding: 0 7px;
-}
-:root[data-bajando] .lat-barra :is(.lat-tx, .lat-dato) {
-  max-width: 0;
-  opacity: 0;
-}
-:root[data-bajando] .lat-barra .lat-aviso {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-}
-.lat-barra:hover :is(.lat-tx, .lat-dato) {
-  max-width: 120px;
-  opacity: 1;
-}
-:root[data-bajando] .lat-barra:hover {
-  gap: 10px;
-  padding: 0 18px 0 8px;
 }
 .lat-dato {
   font-family: var(--mono);
@@ -3730,48 +3679,6 @@ mark {
   border-radius: var(--r-sm);
   background: var(--resalta);
   color: var(--ink);
-}
-@keyframes lat-esquina-izq {
-  from {
-    opacity: 0;
-    transform: translate(-28px, 28px) scale(0.85);
-  }
-}
-@keyframes lat-esquina-der {
-  from {
-    opacity: 0;
-    transform: translate(28px, 28px) scale(0.85);
-  }
-}
-/* La columna se abre EN CÍRCULO desde su botón: el centro del círculo es donde estaba
-   el botón (abajo, en su esquina) y crece hasta cubrir el panel. */
-.lat-izq .drawer.fijo {
-  animation: lat-revela-izq 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-.lat-der .drawer.fijo {
-  animation: lat-revela-der 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-/* Mientras la columna de Amigos crece, se descubre desde su borde DERECHO (el del
-   botón): si no, el círculo nacía en la parte todavía tapada. */
-.lat-der.abierto {
-  display: flex;
-  justify-content: flex-end;
-}
-@keyframes lat-revela-izq {
-  from {
-    clip-path: circle(27px at 49px calc(100% - 49px));
-  }
-  to {
-    clip-path: circle(150% at 49px calc(100% - 49px));
-  }
-}
-@keyframes lat-revela-der {
-  from {
-    clip-path: circle(27px at calc(100% - 49px) calc(100% - 49px));
-  }
-  to {
-    clip-path: circle(150% at calc(100% - 49px) calc(100% - 49px));
-  }
 }
 .lat-aviso {
   min-width: 20px;
@@ -3785,30 +3692,29 @@ mark {
   font-size: 11.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  /* dos latidos al aparecer: hay algo esperando respuesta */
-  animation: lat-aviso-late 1.6s ease-out 0.9s 2;
-}
-@keyframes lat-aviso-late {
-  0% {
-    box-shadow: 0 0 0 0 rgba(var(--tinta-rgb), 0.45);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 9px rgba(var(--tinta-rgb), 0);
-  }
 }
 .lat-achicar svg {
   display: block;
+}
+/* lo último de la columna abierta no queda debajo de su botón */
+.lat.abierto .drawer.fijo .drawer-body {
+  padding-bottom: 92px;
+}
+@keyframes lat-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 /* ── Ventana achicada y teléfono: la barra de abajo ──
    Son dos botones (uno por lateral) que se tocan en el centro de la pantalla: Notas
    termina en la mitad, Amigos empieza ahí. Si no hay Amigos (sin cuentas), Notas
-   queda solo y centrado. */
+   queda solo y centrado. Con un panel abierto la barra queda ARRIBA del panel. */
 .lat-tab {
   position: fixed;
   bottom: calc(14px + env(safe-area-inset-bottom));
-  z-index: 30;
+  z-index: 95;
   height: 48px;
   display: flex;
   align-items: center;
@@ -3823,9 +3729,10 @@ mark {
     0 12px 28px -8px rgba(var(--ink-rgb), 0.34);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  animation: lat-aparece 0.25s ease;
   transition:
-    translate 0.34s cubic-bezier(0.2, 0.85, 0.3, 1),
-    opacity 0.24s ease,
+    translate 0.25s ease,
+    opacity 0.2s ease,
     background-color 0.16s ease;
 }
 .lat-tab-izq {
@@ -3833,14 +3740,12 @@ mark {
   padding: 0 16px 0 7px;
   border-right: 0;
   border-radius: 999px 0 0 999px;
-  animation: lat-junta-izq 0.5s cubic-bezier(0.2, 0.85, 0.3, 1) 0.1s backwards;
 }
 .lat-tab-der {
   left: 50%;
   padding: 0 14px 0 10px;
   border-left: 0;
   border-radius: 0 999px 999px 0;
-  animation: lat-junta-der 0.5s cubic-bezier(0.2, 0.85, 0.3, 1) 0.1s backwards;
 }
 /* la costura del medio */
 .lat-tab-der::before {
@@ -3852,14 +3757,15 @@ mark {
   width: 1px;
   background: var(--line-marca);
 }
-body:not(:has(.lat-tab-der, .drawer-wrap, .treeview, .modal.show)) .lat-tab-izq {
+body:not(:has(.lat-tab-der)) .lat-tab-izq {
   right: auto;
   left: 50%;
   translate: -50% 0;
   border-right: 1px solid var(--line-marca);
   border-radius: 999px;
 }
-.lat-tab:active {
+.lat-tab:active,
+.lat-tab.on {
   background: var(--tinta-bg-3);
 }
 .lat-tab .lat-ico {
@@ -3883,35 +3789,38 @@ body:not(:has(.lat-tab-der, .drawer-wrap, .treeview, .modal.show)) .lat-tab-izq 
   padding: 0 4px;
   font-size: 10.5px;
 }
-@keyframes lat-junta-izq {
-  from {
-    opacity: 0;
-    transform: translate(-40px, 20px);
-  }
-}
-@keyframes lat-junta-der {
-  from {
-    opacity: 0;
-    transform: translate(40px, 20px);
-  }
-}
-/* Al bajar por el plan la barra se va para abajo; al subir, vuelve. Con un panel, el
-   árbol o un aviso abierto también se hunde: una sola cosa por vez. */
-:root[data-bajando] .lat-tab,
-body:has(.drawer-wrap, .treeview, .welcome, .modal.show) .lat-tab {
+/* Al bajar por el plan la barra se va para abajo; al subir, vuelve. Con el árbol, la
+   bienvenida o un aviso abierto también se va: una sola cosa por vez. (Con Notas o
+   Amigos abiertos se queda: es el botón para cerrarlos.) */
+:root[data-bajando] body:not(:has(.drawer-wrap)) .lat-tab,
+body:has(.treeview, .welcome, .modal.show) .lat-tab {
   translate: 0 calc(100% + 30px);
   opacity: 0;
   pointer-events: none;
 }
-:root[data-bajando] body:not(:has(.lat-tab-der, .drawer-wrap, .treeview, .modal.show)) .lat-tab-izq {
+:root[data-bajando] body:not(:has(.lat-tab-der, .drawer-wrap)) .lat-tab-izq,
+body:not(:has(.lat-tab-der)):has(.treeview, .welcome, .modal.show) .lat-tab-izq {
   translate: -50% calc(100% + 30px);
 }
-/* lo último del plan no queda debajo de la barra, y los avisos salen por encima */
+/* lo último del plan (y de un panel abierto) no queda debajo de la barra, y los
+   avisos salen por encima */
 body:has(.lat-tab) .cols {
   padding-bottom: 72px;
 }
+body:has(.lat-tab) .drawer-wrap > .drawer {
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
 body:has(.lat-tab) .toaster {
   bottom: calc(74px + env(safe-area-inset-bottom));
+}
+/* El panel de Notas y el de Amigos con las esquinas de adentro REDONDEADAS (5-dic: "los
+   bordes de arriba se ven super cuadrados"): es una hoja que entra desde su lado. */
+.drawer-wrap > .drawer {
+  border-radius: 22px 0 0 22px;
+  overflow: hidden;
+}
+.drawer-wrap.izq > .drawer {
+  border-radius: 0 22px 22px 0;
 }
 /* En el teléfono el panel deja ver una franja del plan: se entiende de qué lado
    vino y que tocando ahí se vuelve. */
@@ -3952,9 +3861,7 @@ body:has(.lat-tab) .toaster {
   .lat,
   .drawer.fijo,
   .lat-barra,
-  .lat-barra *,
   .lat-tab,
-  .lat-aviso,
   .nt-arbol {
     transition: none;
     animation: none;

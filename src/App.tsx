@@ -302,6 +302,8 @@ export function App() {
   }
   const openNotas = () => {
     Analytics.evento('notas_abierto')
+    // en el teléfono, un panel por vez: tocar Notas con Amigos abierto cambia de panel
+    if (!ancho && grupos) cerrarGrupos()
     setNotas(true)
     if (ancho) guardarLateral('notas', true)
   }
@@ -309,8 +311,17 @@ export function App() {
     setNotas(false)
     if (ancho) guardarLateral('notas', false)
   }
+  const cerrarGrupos = () => {
+    setGrupos(false)
+    setVuelta(null)
+    setMateriasDe(undefined)
+    if (ancho) guardarLateral('amigos', false)
+    // cerrar sin sumarse también la descarta: si no, se reabriría sola
+    usarInvitacion()
+  }
   const openGrupos = () => {
     Analytics.evento('grupos_abierto')
+    if (!ancho && notas) cerrarNotas()
     setGrupos(true)
     if (ancho) guardarLateral('amigos', true)
   }
@@ -367,6 +378,7 @@ export function App() {
         abierto={notas}
         fijo={ancho}
         onAbrir={openNotas}
+        onCerrar={cerrarNotas}
       >
         <NotasPanel fijo={ancho} onClose={cerrarNotas} />
       </Lateral>
@@ -457,6 +469,7 @@ export function App() {
           abierto={grupos}
           fijo={ancho}
           onAbrir={openGrupos}
+          onCerrar={cerrarGrupos}
         >
           <Suspense fallback={ancho ? <aside className="drawer gr fijo" aria-busy="true" /> : null}>
             <GruposPanel
@@ -467,14 +480,7 @@ export function App() {
               vueltaInicial={vuelta}
               materiasDe={materiasDe}
               onVerArbol={verEnArbolDesdeGrupo}
-              onClose={() => {
-                setGrupos(false)
-                setVuelta(null)
-                setMateriasDe(undefined)
-                if (ancho) guardarLateral('amigos', false)
-                // cerrar sin sumarse también la descarta: si no, se reabriría sola
-                usarInvitacion()
-              }}
+              onClose={cerrarGrupos}
             />
           </Suspense>
         </Lateral>

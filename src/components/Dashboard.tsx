@@ -150,11 +150,6 @@ export function Dashboard({ db, onOpenTree }: Props) {
       <button className="nt-arbol" type="button" onClick={onOpenTree}>
         <span className="nt-tx">
           <span className="nt-t">Árbol de correlativas</span>
-          <span className="nt-d">
-            {disponibles > 0
-              ? `${disponibles} ${plural(disponibles, 'materia que podés', 'materias que podés')} cursar`
-              : 'Qué necesitás y qué habilita cada una'}
-          </span>
           <span className="nt-cta">
             Ver el árbol
             <Flecha />

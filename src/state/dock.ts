@@ -1,5 +1,5 @@
-// Los botones de Notas y Amigos (ver components/Lateral) se corren mientras bajás por
-// el plan, para no tapar las materias, y vuelven cuando subís.
+// La barra de Notas y Amigos del teléfono (ver components/Lateral) se esconde mientras
+// bajás por el plan, para no tapar las materias, y vuelve cuando subís.
 
 import { useEffect } from 'react'
 
@@ -8,8 +8,8 @@ const UMBRAL = 8
 
 /**
  * Marca `<html data-bajando>` mientras se baja por la página y lo saca al subir (o cerca
- * de arriba). Con eso el CSS pliega los botones de las esquinas y esconde la barra del
- * teléfono: mientras leés el plan no tapan nada, y al volver para arriba aparecen.
+ * de arriba). Con eso el CSS esconde la barra del teléfono: mientras leés el plan no
+ * tapa nada, y al volver para arriba aparece. (Los botones de la compu no se mueven.)
  * Una sola vez, en App.
  */
 export function useDockAlScrollear(): void {
