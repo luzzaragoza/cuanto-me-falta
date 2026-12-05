@@ -278,7 +278,7 @@
 }
 
 /* ── Las lengüetas de Notas y Amigos (el círculo ya toma la tinta marrón) ── */
-:root[data-tema='original'] .lat-barra .lat-tx {
+:root[data-tema='original'] :is(.lat-barra, .lat-tab) .lat-tx {
   font-family: var(--display);
   font-weight: 800;
 }

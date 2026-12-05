@@ -11,6 +11,7 @@ import { CarreraSelect } from './components/CarreraSelect'
 import { Dashboard } from './components/Dashboard'
 import { NotasPanel } from './components/NotasPanel'
 import { Lateral, NotasIco, AmigosIco } from './components/Lateral'
+import { useDockAlScrollear } from './state/dock'
 import { useMedia } from './hooks/useMedia'
 import { useAmigos } from './state/amigos'
 import { avanceDe } from './domain/Avance'
@@ -180,6 +181,8 @@ export function App() {
   // `ancho`: los laterales son columnas fijas. Si no, `notas`/`grupos` son paneles que
   // tapan el plan (y cuentan como "algo abierto" para el tutorial y los avisos).
   const ancho = useMedia(MQ_LATERALES)
+  // los botones de Notas y Amigos se corren al bajar por el plan (ver Lateral)
+  useDockAlScrollear()
   const [notas, setNotas] = useState(() => ancho && leerLaterales().notas)
   const [grupos, setGrupos] = useState(() => ancho && authHabilitado && leerLaterales().amigos)
   useEffect(() => {
@@ -432,7 +435,9 @@ export function App() {
 
         {instalarSheet && <InstalarSheet onClose={cerrarInstalar} />}
 
-        {modal === 'welcome' && <Welcome onClose={() => setModal('closed')} />}
+        {modal === 'welcome' && (
+          <Welcome onClose={() => setModal('closed')} invitado={invitacion?.tipo === 'amigo'} />
+        )}
 
         {syncEstado === 'consentimiento' && <ConsentModal />}
 
