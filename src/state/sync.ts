@@ -311,6 +311,11 @@ export class Sync {
     iniciarSync()
   }
 
+  /** El estado actual, fuera de React (los grupos no suben nada mientras se decide algo). */
+  static estado(): SyncEstado {
+    return estado
+  }
+
   /** El conflicto pendiente de resolver, o `null`. */
   static conflicto(): Conflicto | null {
     return conflictoActual()
@@ -319,6 +324,18 @@ export class Sync {
   /** El usuario aceptó los términos: recién ahí se sube el primer byte. */
   static aceptarConsentimiento(): void {
     aceptar()
+  }
+
+  /**
+   * Aceptó la versión nueva de la Privacidad desde la franja. A diferencia del primer
+   * consentimiento, acá el sync ya venía andando: solo se registra y se sube.
+   */
+  static actualizarConsentimiento(): void {
+    Consentimiento.aceptar()
+    Consentimiento.marcarAvisada()
+    if (userId && estado !== 'conflicto' && estado !== 'consentimiento' && estado !== 'off') {
+      void push()
+    }
   }
 
   static rechazarConsentimiento(): void {

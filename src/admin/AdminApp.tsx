@@ -12,7 +12,8 @@ import { Auth, useSession } from '../state/auth'
 import { repo, UniversidadAdmin } from '../state/admin'
 import { SesionAdmin, type PlanAdmin } from '../lib/admin'
 import { EditorPlan } from './EditorPlan'
-import { CrearPlan } from './CrearPlan'
+import { AltaPlan, type AbrirEn } from './AltaPlan'
+import { Toaster } from '../components/Toaster'
 import { PanelSuper } from './PanelSuper'
 import { Tour } from '../components/Tour'
 import { PASOS_LISTA, TOUR_LISTA_KEY, marcarTourVisto, tourVisto } from './tourAdmin'
@@ -37,7 +38,9 @@ export function AdminApp() {
 
   const [intento, setIntento] = useState(0)
   /** Plan abierto en el editor, o `null` si estamos en la lista. */
-  const [editando, setEditando] = useState<{ planId: string; uni: string } | null>(null)
+  const [editando, setEditando] = useState<{ planId: string; uni: string; abrirEn?: AbrirEn } | null>(
+    null,
+  )
   /** Universidad desde la que se está creando un plan, o `null`. */
   const [creando, setCreando] = useState<string | null>(null)
   /** El panel del superadmin (permisos y cupos), abierto o cerrado. */
@@ -136,20 +139,12 @@ export function AdminApp() {
         {acceso === 'sin-backend' && (
           <div className="adm-card adm-vacio">
             <h2>Sin backend configurado</h2>
-            <p>
-              Esta copia de la app corre sin credenciales de Supabase, así que no hay nada que
-              administrar. Es lo esperado en desarrollo y en los tests.
-            </p>
           </div>
         )}
 
         {acceso === 'sin-sesion' && (
           <div className="adm-card adm-vacio">
             <h2>Entrá con tu cuenta de administración</h2>
-            <p>
-              Usá la cuenta habilitada para administrar planes — no la que usás para seguir tu
-              propia carrera.
-            </p>
             <button className="btn" onClick={() => void Auth.entrarConGoogle()}>
               Entrar con Google
             </button>
@@ -164,9 +159,7 @@ export function AdminApp() {
           <div className="adm-card adm-vacio">
             <h2>Esta cuenta no administra planes</h2>
             <p>
-              Iniciaste sesión, pero <strong>{session?.user.email}</strong> no tiene permisos de
-              administración. Si te corresponden, pedile a quien administra el sistema que te
-              habilite para tu universidad.
+              <strong>{session?.user.email}</strong> no tiene permisos.
             </p>
             <button className="lnk" onClick={() => void Auth.salir()}>
               Entrar con otra cuenta
@@ -178,6 +171,7 @@ export function AdminApp() {
           <EditorPlan
             planId={editando.planId}
             puedeEditar={sesion.puedeEditar(editando.uni)}
+            abrirEn={editando.abrirEn}
             onVolver={() => {
               setEditando(null)
               setIntento((n) => n + 1) // la lista se recarga: pudo cambiar la versión publicada
@@ -194,21 +188,21 @@ export function AdminApp() {
               setCreando(uni)
             }}
             onCerrar={() => setPanelSuper(false)}
-            onCambioLimite={() => setIntento((n) => n + 1)}
+            onCambio={() => setIntento((n) => n + 1)}
           />
         )}
 
         {acceso === 'ok' && sesion && !editando && !panelSuper && creando !== null && (
-          <CrearPlan
+          <AltaPlan
             sesion={sesion}
             universidades={unis}
             uniInicial={creando}
             idsExistentes={planes.map((p) => p.id)}
             onCancelar={() => setCreando(null)}
-            onCreado={(planId) => {
+            onCreado={(planId, uni, abrirEn) => {
               setCreando(null)
               setIntento((n) => n + 1) // la lista se recarga con el plan nuevo
-              setEditando({ planId, uni: creando })
+              setEditando({ planId, uni, abrirEn })
             }}
           />
         )}
@@ -218,7 +212,6 @@ export function AdminApp() {
             {planes.length === 0 && (
               <div className="adm-card adm-vacio">
                 <h2>Todavía no hay planes</h2>
-                <p>Cuando cargues el primero, va a aparecer acá.</p>
                 {(sesion.esSuper || sesion.universidades.length > 0) && (
                   <button
                     className="btn"
@@ -320,6 +313,7 @@ export function AdminApp() {
           </>
         )}
       </main>
+      <Toaster />
     </div>
   )
 }

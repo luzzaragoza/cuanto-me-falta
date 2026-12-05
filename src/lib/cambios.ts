@@ -74,7 +74,7 @@ function calcularCambios(publicado: PlanDef | null, borrador: PlanDef): Cambio[]
         id: 'sin-publicar',
         tipo: 'sin-publicar',
         titulo: 'Este plan todavía no se publicó',
-        detalle: `Los alumnos no lo ven. Tenés ${borrador.materias.length} materias y ${borrador.correlativas.length} correlativas listas para publicar.`,
+        detalle: `${borrador.materias.length} materias y ${borrador.correlativas.length} correlativas.`,
         cods: [],
         reversible: false,
       },

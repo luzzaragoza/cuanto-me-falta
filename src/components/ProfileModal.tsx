@@ -52,9 +52,6 @@ export function ProfileModal({ welcome, perfil, onClose }: Props) {
     >
       <div className="sheet">
         <h2>{welcome ? '¡Bienvenida! 👋' : 'Editar perfil'}</h2>
-        <p className="m-desc">
-          Sumá tu nombre y, si querés, una foto. Queda guardado solo en este dispositivo.
-        </p>
 
         <div className="ppick">
           <div className="pprev">
@@ -80,7 +77,6 @@ export function ProfileModal({ welcome, perfil, onClose }: Props) {
                 </button>
               )}
             </div>
-            <div className="phint">Opcional · formato cuadrado recomendado</div>
           </div>
         </div>
 

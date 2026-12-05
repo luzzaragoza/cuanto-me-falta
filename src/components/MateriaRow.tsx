@@ -1,5 +1,7 @@
 import type { Estado } from '../types'
 import { Glifo } from './Glifo'
+import { Companeros } from './Companeros'
+import type { Companero } from '../lib/amigos'
 
 const TreeIcon = () => (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -16,6 +18,8 @@ interface Props {
   nom: string
   estado: Estado
   disponible: boolean
+  /** amigos y gente de tus grupos que también la pueden cursar (solo si vos también) */
+  companeros?: readonly Companero[]
   abierto: boolean
   flash: boolean
   corrAbierto: boolean
@@ -29,6 +33,7 @@ export function MateriaRow({
   nom,
   estado,
   disponible,
+  companeros,
   abierto,
   flash,
   corrAbierto,
@@ -64,6 +69,7 @@ export function MateriaRow({
         <span className="cod">{cod.startsWith('CUST') ? '—' : cod}</span>
       </span>
       {disponible && <span className="avail-tag">disponible</span>}
+      {disponible && companeros && <Companeros personas={companeros} />}
       <button
         className={'corr-btn' + (corrAbierto ? ' on' : '')}
         type="button"

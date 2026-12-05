@@ -1,0 +1,246 @@
+-- ┌──────────────────────────────────────────────────────────────────────────┐
+-- │ 017 · Verificación de packs y fotos — los tests de seguridad de la 016   │
+-- └──────────────────────────────────────────────────────────────────────────┘
+--
+-- Cómo correrlo: Supabase → SQL Editor (Role: postgres) → pegar TODO → Run.
+-- Requiere la 012, la 014 y la 016. Devuelve UNA TABLA de 24 filas + un TOTAL
+-- (mirá la última).
+--
+-- NO DEJA NADA, igual que la 003: todo pasa dentro de un savepoint que se deshace
+-- antes de devolver el resultado (también las fotos de prueba). Se puede correr
+-- sobre producción.
+--
+-- Se hace pasar por tres cuentas que YA existen en auth.users:
+--   · ana  — amiga de bea, y en un grupo con ella
+--   · bea  — amiga de ana
+--   · caro — de la misma carrera, pero ni amiga ni del grupo
+-- y por `anon`, que es lo que ve alguien sin sesión.
+
+create or replace function public.verificar_packs_y_fotos()
+returns table (n int, chequeo text, esperado text, obtenido text, estado text)
+language plpgsql
+as $fn$
+declare
+  v_ana   uuid;
+  v_bea   uuid;
+  v_caro  uuid;
+  v_grupo uuid;
+  casos   jsonb;
+  caso    jsonb;
+  actor   text;
+  sent    text;
+  filas   bigint;
+  obt     text;
+  motivo  text;   -- el error de la base, para mostrarlo si no era el esperado
+  res     jsonb := '[]'::jsonb;   -- sobrevive al deshacer: no es dato de la base
+begin
+  select id into v_ana  from auth.users order by created_at, id limit 1;
+  select id into v_bea  from auth.users order by created_at, id offset 1 limit 1;
+  select id into v_caro from auth.users order by created_at, id offset 2 limit 1;
+  if v_caro is null then
+    raise exception 'Hacen falta 3 cuentas en auth.users para verificar (hay %)',
+      (select count(*) from auth.users);
+  end if;
+
+  begin  -- ═══ savepoint: NADA de lo que pasa acá adentro queda ═══
+    -- Un plan y un ciclo que no usa nadie: si las tres ya cargaron packs de verdad,
+    -- no cambian el resultado.
+    delete from public.amistad
+     where (de, para) in ((v_ana, v_bea), (v_bea, v_ana), (v_ana, v_caro), (v_caro, v_ana),
+                          (v_bea, v_caro), (v_caro, v_bea));
+    insert into public.amistad (de, para, estado, aceptada_at)
+    values (v_ana, v_bea, 'aceptada', now());
+    insert into public.grupo (nombre, codigo, creado_por)
+    values ('Grupo de prueba 017', 'PRUEBAPK', v_ana)
+    returning id into v_grupo;
+    insert into public.grupo_miembro (grupo_id, user_id, nombre) values
+      (v_grupo, v_ana, 'Ana'),
+      (v_grupo, v_bea, 'Bea');
+    insert into public.pack_eleccion (user_id, plan_id, ciclo, periodo, anio, pack) values
+      (v_bea, 'prueba-017', 2099, 1, 3, '1477');
+    insert into public.amigo_lista (user_id, nombre) values (v_ana, 'Ana'), (v_caro, 'Caro')
+      on conflict (user_id) do nothing;
+    delete from public.amigo_codigo where user_id = v_ana or codigo = 'PRUEBAZK';
+    insert into public.amigo_codigo (user_id, codigo) values (v_ana, 'PRUEBAZK');
+    update auth.users set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
+           || jsonb_build_object('avatar_url', 'https://lh3.googleusercontent.com/a/prueba-017')
+     where id in (v_ana, v_caro);
+    update auth.users set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
+           || jsonb_build_object('avatar_url', 'javascript:alert(1)')
+     where id = v_bea;
+    -- ana y bea aceptaron la Privacidad 2026-12-03 (la de las fotos); caro, una anterior
+    delete from public.progreso where user_id in (v_ana, v_bea, v_caro);
+    insert into public.progreso (user_id, data) values
+      (v_ana,  '{"consentimiento": {"version": "2026-12-03"}}'),
+      (v_bea,  '{"consentimiento": {"version": "2026-12-03"}}'),
+      (v_caro, '{"consentimiento": {"version": "2026-07-01"}}');
+
+    -- tipo 'cuenta' = cuántas filas ve · tipo 'exec' = qué pasa al ejecutar
+    -- esperado: CUENTA:n · OK:n (filas afectadas) · ERROR (la base lo rechaza)
+    casos := jsonb_build_array(
+      -- ═══ TU PACK ═══
+      jsonb_build_object('n', 1, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'ana carga su pack',
+        'sql', $q$insert into public.pack_eleccion (user_id, plan_id, ciclo, periodo, anio, pack)
+                  values ('{ana}', 'prueba-017', 2099, 1, 3, '1478')$q$),
+      jsonb_build_object('n', 2, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'ana lo cambia como lo hace la app (upsert)',
+        'sql', $q$insert into public.pack_eleccion (user_id, plan_id, ciclo, periodo, anio, pack)
+                  values ('{ana}', 'prueba-017', 2099, 1, 3, '1478')
+                  on conflict (user_id, plan_id, ciclo, periodo)
+                  do update set anio = excluded.anio, pack = excluded.pack$q$),
+      jsonb_build_object('n', 3, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'ERROR',
+        'desc', 'un pack que no es un número no entra',
+        'sql', $q$update public.pack_eleccion set pack = '3T1621B'
+                  where user_id = '{ana}' and plan_id = 'prueba-017'$q$),
+      jsonb_build_object('n', 4, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'caro NO lee la fila de ana desde la tabla',
+        'sql', $q$select 1 from public.pack_eleccion where user_id = '{ana}'$q$),
+      jsonb_build_object('n', 5, 'actor', 'caro', 'tipo', 'exec', 'esperado', 'ERROR',
+        'desc', 'caro NO carga un pack a nombre de ana',
+        'sql', $q$insert into public.pack_eleccion (user_id, plan_id, ciclo, periodo, anio, pack)
+                  values ('{ana}', 'otro-017', 2099, 1, 3, '1')$q$),
+      jsonb_build_object('n', 6, 'actor', 'caro', 'tipo', 'exec', 'esperado', 'OK:0',
+        'desc', 'caro NO cambia el pack de ana',
+        'sql', $q$update public.pack_eleccion set pack = '9999' where user_id = '{ana}'$q$),
+      jsonb_build_object('n', 7, 'actor', 'caro', 'tipo', 'exec', 'esperado', 'OK:0',
+        'desc', 'caro NO borra el pack de ana',
+        'sql', $q$delete from public.pack_eleccion where user_id = '{ana}'$q$),
+
+      -- ═══ LO QUE VE EL RESTO DE LA CARRERA: SOLO NÚMEROS ═══
+      jsonb_build_object('n', 8, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:2',
+        'desc', 'caro ve los dos números cargados (1477 y 1478), sin nombres',
+        'sql', $q$select 1 from public.packs_conocidos('prueba-017', 2099, 1)$q$),
+      jsonb_build_object('n', 9, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:2',
+        'desc', 'y lo que devuelve son solo 2 columnas: año y número',
+        'sql', $q$select 1 from pg_proc p, unnest(p.proargmodes) m
+                  where p.proname = 'packs_conocidos' and m = 't'$q$),
+      jsonb_build_object('n', 10, 'actor', 'bea', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'bea se pasa al mismo pack que ana',
+        'sql', $q$update public.pack_eleccion set pack = '1478'
+                  where user_id = '{bea}' and plan_id = 'prueba-017'$q$),
+      jsonb_build_object('n', 11, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:1',
+        'desc', 'dos personas en el 1478 se ven como UN número (no se cuenta gente)',
+        'sql', $q$select 1 from public.packs_conocidos('prueba-017', 2099, 1)$q$),
+      jsonb_build_object('n', 12, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'otro cuatrimestre: nada',
+        'sql', $q$select 1 from public.packs_conocidos('prueba-017', 2099, 2)$q$),
+      jsonb_build_object('n', 13, 'actor', 'anon', 'tipo', 'cuenta', 'esperado', 'ERROR',
+        'desc', 'sin sesión no se ve ni un número',
+        'sql', $q$select 1 from public.packs_conocidos('prueba-017', 2099, 1)$q$),
+
+      -- ═══ LO QUE VEN LOS AMIGOS ═══
+      jsonb_build_object('n', 14, 'actor', 'bea', 'tipo', 'cuenta', 'esperado', 'CUENTA:1',
+        'desc', 'bea, amiga de ana, ve su pack (con quién es)',
+        'sql', $q$select 1 from public.packs_de_mis_amigos()
+                  where user_id = '{ana}' and pack = '1478'$q$),
+      jsonb_build_object('n', 15, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'caro, que no es amiga, no ve el pack de nadie con nombre',
+        'sql', $q$select 1 from public.packs_de_mis_amigos()$q$),
+      jsonb_build_object('n', 16, 'actor', 'caro', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'caro le manda una solicitud a ana con su código…',
+        'sql', $q$select public.pedir_amistad('PRUEBAZK', 'Caro')$q$),
+      jsonb_build_object('n', 17, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', '…y mientras espera, sigue sin ver el pack de ana',
+        'sql', $q$select 1 from public.packs_de_mis_amigos()$q$),
+      jsonb_build_object('n', 18, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', '…ni su foto',
+        'sql', $q$select 1 from public.mis_amigos() where foto is not null$q$),
+
+      -- ═══ FOTOS ═══
+      jsonb_build_object('n', 19, 'actor', 'bea', 'tipo', 'cuenta', 'esperado', 'CUENTA:1',
+        'desc', 'bea ve la foto de Google de ana en el grupo',
+        'sql', $q$select 1 from public.fotos_de_mis_grupos() where user_id = '{ana}'$q$),
+      jsonb_build_object('n', 20, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'caro, que no está en el grupo, no ve ninguna foto',
+        'sql', $q$select 1 from public.fotos_de_mis_grupos()$q$),
+      jsonb_build_object('n', 21, 'actor', 'ana', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'una "foto" que no es https (javascript:…) no se entrega',
+        'sql', $q$select 1 from public.fotos_de_mis_grupos() where user_id = '{bea}'$q$),
+      jsonb_build_object('n', 22, 'actor', 'caro', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'caro se suma al grupo con el código…',
+        'sql', $q$select public.unirse_grupo('PRUEBAPK', 'Caro')$q$),
+      jsonb_build_object('n', 23, 'actor', 'bea', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', '…pero aceptó una Privacidad anterior a las fotos: la suya no se muestra',
+        'sql', $q$select 1 from public.fotos_de_mis_grupos() where user_id = '{caro}'$q$),
+      jsonb_build_object('n', 24, 'actor', 'bea', 'tipo', 'cuenta', 'esperado', 'CUENTA:1',
+        'desc', 'bea ve la foto de ana como amiga (mis_amigos)',
+        'sql', $q$select 1 from public.mis_amigos() where user_id = '{ana}' and foto like 'https://%'$q$)
+    );
+
+    for caso in select * from jsonb_array_elements(casos) loop
+      actor := caso->>'actor';
+      sent := replace(replace(replace(replace(caso->>'sql',
+                '{grupo}', v_grupo::text),
+                '{ana}',   v_ana::text),
+                '{bea}',   v_bea::text),
+                '{caro}',  v_caro::text);
+
+      -- hacerse pasar por la usuaria: el claim `sub` es lo que lee auth.uid()
+      if actor = 'anon' then
+        perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+        execute 'set local role anon';
+      else
+        perform set_config('request.jwt.claims',
+          json_build_object('sub', case actor when 'ana' then v_ana
+                                              when 'bea' then v_bea
+                                              else v_caro end,
+                            'role', 'authenticated')::text, true);
+        execute 'set local role authenticated';
+      end if;
+      motivo := null;
+      begin
+        if caso->>'tipo' = 'cuenta' then
+          execute 'select count(*) from (' || sent || ') q' into filas;
+          obt := 'CUENTA:' || filas;
+        else
+          execute sent;
+          get diagnostics filas = row_count;
+          obt := 'OK:' || filas;
+        end if;
+      exception when others then
+        obt := 'ERROR';
+        motivo := sqlerrm;
+      end;
+      execute 'set local role postgres';
+
+      res := res || jsonb_build_object(
+        'n', (caso->>'n')::int,
+        'chequeo', caso->>'desc',
+        'esperado', caso->>'esperado',
+        'obtenido', case when obt <> caso->>'esperado' and motivo is not null
+                         then obt || ' — ' || motivo else obt end,
+        'estado', case when obt = caso->>'esperado' then '✓' else '✗  REVISAR' end);
+    end loop;
+
+    raise exception 'deshacer-verificacion';   -- ← fuerza el rollback del savepoint
+  exception when others then
+    execute 'set local role postgres';
+    if sqlerrm <> 'deshacer-verificacion' then
+      res := res || jsonb_build_object('n', 0, 'chequeo', 'ERROR INESPERADO en el armado',
+                                       'esperado', '—', 'obtenido', sqlerrm, 'estado', '✗  REVISAR');
+    end if;
+  end;
+
+  return query
+    select (x->>'n')::int, x->>'chequeo', x->>'esperado', x->>'obtenido', x->>'estado'
+      from jsonb_array_elements(res) x
+    union all
+    select 99,
+           'TOTAL',
+           '24 ✓',
+           (count(*) filter (where x->>'estado' = '✓'))::text || ' de ' || count(*)::text,
+           case when count(*) filter (where x->>'estado' <> '✓') = 0
+                then '✓✓✓  TODO BIEN'
+                else '✗✗✗  HAY FALLAS' end
+      from jsonb_array_elements(res) x
+    order by 1;
+end;
+$fn$;
+
+-- Que NO quede como un endpoint público (ver la 003).
+revoke all on function public.verificar_packs_y_fotos() from public;
+revoke all on function public.verificar_packs_y_fotos() from anon, authenticated;
+
+-- ↓↓↓ EL RESULTADO ↓↓↓  (mirá la última fila: TOTAL)
+select * from public.verificar_packs_y_fotos();

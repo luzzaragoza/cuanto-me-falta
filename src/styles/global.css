@@ -38,6 +38,11 @@
   --resalta: #ffe45c;
   --resalta-fuerte: #f2cc1c;
   --resalta-suave: #fff8d4;
+  /* El logo: azul marino y amarillo, SIEMPRE. Es la personalidad de la app y no
+     cambia con el tema (la interfaz puede ser crema y dorada; el ¿ sigue siendo
+     este). Por eso no usa --tinta ni --resalta. */
+  --logo-fondo: #ffe45c;
+  --logo-trazo: #24388a;
 
   --ap: #1d8a57;
   --ap-bg: #e7f4ed;
@@ -158,6 +163,8 @@
   /* Sombras: dos, y las dos cortas. Lo que flota (menús, hojas) y lo que apenas
      se despega del papel. Nada de halos de 60px. */
   --sombra-1: 0 1px 2px rgba(var(--ink-rgb), 0.06);
+  /* Las tarjetas grandes (el hero, las entradas del tablero): apoyadas, no flotando. */
+  --sombra-2: 0 1px 2px rgba(var(--ink-rgb), 0.05), 0 6px 20px rgba(var(--ink-rgb), 0.06);
   --sombra-pop: 0 2px 6px rgba(var(--ink-rgb), 0.08), 0 14px 34px rgba(var(--ink-rgb), 0.16);
 }
 
@@ -172,6 +179,12 @@ body {
      a los costados igual (rubber band). Sin scroll lateral y sin rebote. */
   overflow-x: hidden;
   overscroll-behavior-x: none;
+}
+/* En el body, `clip` y no `hidden`: con los dos en `hidden` el body pasa a ser su
+   propia caja de scroll (que nunca scrollea) y lo `sticky` —los laterales de la
+   compu— se pega a ella en vez de a la pantalla. `clip` recorta igual sin eso. */
+body {
+  overflow-x: clip;
 }
 body {
   background: var(--paper);
@@ -403,8 +416,10 @@ mark {
 }
 
 /* ── El hero ────────────────────────────────────────────────────────────────
-   Contesta la pregunta que le da nombre a la app, con palabras y resaltada:
-   "Te faltan 33 materias". El porcentaje acompaña a la derecha.
+   Primero lo que ya hiciste: "Llevás 11 de 52 materias", con el número subrayado
+   con el resaltador, y el porcentaje grande a la derecha. Lo que falta va abajo y
+   más chico ("Te faltan 41 para recibirte"): al principio de la carrera, un número
+   grande en contra espanta.
 
    Debajo va el MAPA DE LA CARRERA, que reemplaza a la dona: un casillero por
    materia, agrupados por año, una fila por cuatrimestre. La dona decía "37%" y
@@ -415,12 +430,12 @@ mark {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  padding: 26px 28px 22px;
-  box-shadow: var(--sombra-1);
+  padding: 30px 32px 24px;
+  box-shadow: var(--sombra-2);
 }
 .hero-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
@@ -431,16 +446,23 @@ mark {
   font-family: var(--display);
   font-stretch: var(--display-ancho);
   font-weight: 800;
-  font-size: clamp(27px, 5.2vw, 40px);
-  line-height: 1.08;
+  font-size: clamp(25px, 4.6vw, 36px);
+  line-height: 1.12;
   letter-spacing: -0.025em;
   margin: 0;
   text-wrap: balance;
 }
+/* El número de lo hecho, subrayado con el resaltador: un trazo, no un bloque. */
+.hero-n {
+  padding: 0 0.06em;
+  background: linear-gradient(transparent 60%, var(--resalta) 60% 90%, transparent 90%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 .hero-sub {
-  margin: 10px 0 0;
-  font-size: 14.5px;
-  line-height: 1.5;
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
   color: var(--soft);
   text-wrap: pretty;
 }
@@ -457,8 +479,8 @@ mark {
   font-family: var(--display);
   font-stretch: var(--display-ancho);
   font-weight: 800;
-  font-size: clamp(27px, 5.2vw, 40px);
-  line-height: 1.08;
+  font-size: clamp(46px, 8.4vw, 68px);
+  line-height: 0.95;
   letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -469,18 +491,30 @@ mark {
   margin-left: 1px;
 }
 .bignum .cap {
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--soft);
 }
 
 /* ── El mapa ── */
+.dash {
+  container-type: inline-size;
+}
+/* Con los dos laterales abiertos el tablero es angosto aunque la pantalla no: los
+   años se acomodan como en el teléfono (de a tres, desde la izquierda). */
+@container (max-width: 640px) {
+  .dash .mapa {
+    justify-content: flex-start;
+    gap: 14px 22px;
+  }
+}
 .mapa {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px 20px;
-  margin-top: 22px;
-  padding-top: 20px;
+  margin-top: 24px;
+  padding-top: 22px;
   border-top: 1px solid var(--line);
 }
 .mapa-anio {
@@ -530,14 +564,14 @@ mark {
 .counts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
+  gap: 6px 18px;
   margin-top: 18px;
 }
 .counts .c {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
+  gap: 7px;
+  font-size: 13px;
   color: var(--soft);
 }
 .counts .c b {
@@ -572,10 +606,14 @@ mark {
 
 @media (max-width: 620px) {
   .hero {
-    padding: 20px 18px 18px;
+    padding: 22px 18px 18px;
   }
   .hero-top {
     gap: 14px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    margin-top: 6px;
   }
   /* En el teléfono los años no entran en un renglón: se acomodan de a tres, y ahí
      repartirlos a lo ancho dejaría el último renglón desparejo. */
@@ -604,7 +642,7 @@ mark {
 
 /* ----- plan ----- */
 .year {
-  margin-bottom: 38px;
+  margin-bottom: 44px;
 }
 
 /* ── Encabezado de año ──────────────────────────────────────────────────────
@@ -666,15 +704,15 @@ mark {
    pantalla, y está cinco veces. */
 .ybtn {
   margin-left: auto;
-  height: 32px;
-  padding: 0 11px;
+  height: 34px;
+  padding: 0 12px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   border-radius: var(--r-md);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--soft);
+  border: 1px solid var(--line-fuerte);
+  background: var(--card);
+  color: var(--ink);
   font-family: var(--sans);
   font-weight: 600;
   font-size: 13px;
@@ -688,8 +726,8 @@ mark {
   flex: none;
 }
 .ybtn:hover {
-  background: var(--sunk);
-  color: var(--ink);
+  background: var(--card-hover);
+  border-color: var(--soft);
 }
 @media (max-width: 560px) {
   .ybar {
@@ -760,13 +798,18 @@ mark {
   color: var(--ap-tx);
 }
 
+/* Las dos columnas dependen del ancho del PLAN, no de la pantalla: con los dos
+   laterales abiertos el medio es angosto aunque la ventana sea grande. */
+#plan {
+  container-type: inline-size;
+}
 .cuatris {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 22px;
   margin-top: 16px;
 }
-@media (max-width: 680px) {
+@container (max-width: 640px) {
   .cuatris {
     grid-template-columns: 1fr;
     gap: 20px;
@@ -777,9 +820,9 @@ mark {
 }
 .cuati h3 {
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--soft);
-  margin: 0 0 9px;
+  margin: 0 0 10px;
 }
 
 /* ── Materia ────────────────────────────────────────────────────────────────
@@ -789,30 +832,41 @@ mark {
    estaba pasando ESTE cuatrimestre no se distinguía de lo de hace tres años.
    Ahora lo aprobado queda en blanco con su tilde, lo que todavía no se puede
    cursar se apaga un paso, y lo que salta a la vista es lo de hoy. */
+/* Profundidad (5-dic: "se ve muy plano"): cada fila es una ficha apoyada sobre el
+   papel — un degradé apenas más oscuro hacia abajo y una sombra corta que sube al
+   pasar por encima, el mismo lenguaje que el hero pero en chico. */
 .mat {
+  --mat-sombra: 0 1px 1px rgba(var(--ink-rgb), 0.04), 0 3px 8px -4px rgba(var(--ink-rgb), 0.14);
   position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--card);
+  background: linear-gradient(180deg, var(--card) 40%, color-mix(in srgb, var(--card) 72%, var(--paper)) 100%);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  padding: 8px 8px 8px 12px;
-  min-height: 54px;
-  margin-bottom: 6px;
+  padding: 10px 8px 10px 12px;
+  min-height: 58px;
+  margin-bottom: 8px;
   cursor: pointer;
   user-select: none;
+  box-shadow: var(--mat-sombra);
   transition:
     background 0.13s ease,
     border-color 0.13s ease,
-    box-shadow 0.13s ease;
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 .mat:hover {
+  --mat-sombra: 0 1px 2px rgba(var(--ink-rgb), 0.05), 0 8px 18px -8px rgba(var(--ink-rgb), 0.26);
   border-color: var(--line-fuerte);
+  transform: translateY(-1px);
+}
+.mat:active {
+  transform: none;
 }
 .mat.open {
   border-color: var(--tinta);
-  box-shadow: 0 0 0 1px var(--tinta);
+  box-shadow: 0 0 0 1px var(--tinta), var(--mat-sombra);
 }
 .mat .info {
   min-width: 0;
@@ -832,17 +886,20 @@ mark {
 }
 .mat .cod {
   font-family: var(--mono);
-  font-size: 10.5px;
-  color: var(--pprev-tx);
+  font-size: 11px;
+  color: var(--soft);
 }
 /* Todavía no se puede cursar: un paso más apagada. */
 .mat.pendiente:not(.avail) .nom {
   color: var(--soft);
   font-weight: 500;
 }
+/* Lo que está "vivo" lleva además una franja de su color a la izquierda: se
+   encuentra de un vistazo aunque el fondo suave se pierda en una pantalla con brillo. */
 .mat.final {
-  background: var(--fi-bg);
+  background: linear-gradient(180deg, var(--fi-bg) 40%, color-mix(in srgb, var(--fi-bg) 80%, var(--lk-line)) 100%);
   border-color: var(--lk-line);
+  box-shadow: inset 4px 0 0 var(--fi), var(--mat-sombra);
 }
 .mat.final .nom {
   color: var(--fi-tx);
@@ -851,8 +908,9 @@ mark {
   color: var(--lk-tx);
 }
 .mat.cursando {
-  background: var(--cu-bg);
+  background: linear-gradient(180deg, var(--cu-bg) 40%, color-mix(in srgb, var(--cu-bg) 82%, var(--cu-line)) 100%);
   border-color: var(--cu-line);
+  box-shadow: inset 4px 0 0 var(--cu), var(--mat-sombra);
 }
 .mat.cursando .nom {
   color: var(--cu-tx);
@@ -865,6 +923,14 @@ mark {
 }
 .mat.cursando:hover {
   border-color: var(--cu);
+}
+.mat.final.open {
+  border-color: var(--tinta);
+  box-shadow: inset 4px 0 0 var(--fi), 0 0 0 1px var(--tinta), var(--mat-sombra);
+}
+.mat.cursando.open {
+  border-color: var(--tinta);
+  box-shadow: inset 4px 0 0 var(--cu), 0 0 0 1px var(--tinta), var(--mat-sombra);
 }
 
 /* "disponible": pasada de resaltador. */
@@ -880,11 +946,89 @@ mark {
   white-space: nowrap;
 }
 
-.foot {
-  margin-top: 40px;
-  text-align: center;
-  font-size: 12px;
+/* Quiénes de tus amigos pueden cursarla: iniciales apiladas, nombres al pasar. */
+.comp {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 2px 0 2px 6px;
+  margin-left: -6px;
+  cursor: pointer;
+  font: inherit;
+}
+.comp-i {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 3px;
+  margin-left: -7px;
+  border-radius: 99px;
+  border: 2px solid var(--card);
+  background: var(--tinta-bg-2);
+  color: var(--tinta);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.comp-i:first-child {
+  margin-left: 0;
+}
+.comp-mas {
+  background: var(--line);
   color: var(--soft);
+}
+.comp-mas-m {
+  display: none;
+}
+@media (max-width: 560px) {
+  .comp-i:nth-child(n + 2):not(.comp-mas-m) {
+    display: none;
+  }
+  .comp-mas-m {
+    display: inline-grid;
+  }
+}
+.comp-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+  max-width: 240px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(var(--ink-rgb), 0.18);
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+.comp-tip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.comp:hover .comp-tip,
+.comp:focus-visible .comp-tip,
+.comp.on .comp-tip {
+  opacity: 1;
+  transform: none;
 }
 
 /* ----- popover de estado ----- */
@@ -918,12 +1062,6 @@ mark {
     animation: none;
   }
 }
-.sp-head {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--soft);
-  padding: 8px 10px 6px;
-}
 .sp-opt {
   display: flex;
   align-items: center;
@@ -952,12 +1090,6 @@ mark {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
-}
-.sp-name small {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--soft);
-  margin-top: 2px;
 }
 .sp-chk {
   flex: 0 0 auto;
@@ -2243,6 +2375,31 @@ mark {
   max-width: 36ch;
   text-wrap: pretty;
 }
+/* Llegó por un link de amistad (5-dic): lo primero que lee es que lo invitaron y para
+   qué es la cuenta. Va arriba del logo, en el color de la tinta, como una nota pegada. */
+.w-invitado {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: var(--tinta-bg-3);
+  border: 1px solid var(--tinta-bg-2);
+  border-radius: var(--r-md);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-align: left;
+}
+.w-invitado b {
+  font-size: 15px;
+  color: var(--tinta-tx);
+}
+/* sin la lista de funciones, el aire que la separaba del botón lo pone esto (y el
+   halo del botón fijo en el celu no tapa la bajada) */
+.w-tag + .btn.w-go {
+  margin-top: 30px;
+}
 .w-features {
   display: flex;
   flex-direction: column;
@@ -2497,6 +2654,46 @@ mark {
 }
 .w-hola b {
   color: var(--ink);
+}
+/* Paso 1 con cuenta (5-dic): la cuenta primero, para quien ya usó la app en otro
+   dispositivo; "Empezar sin cuenta" justo abajo, igual de a mano. */
+.btn.w-go.w-cuenta {
+  gap: 10px;
+}
+.btn.w-go.w-sin {
+  margin-top: 18px;
+}
+.w-cuenta + .w-priv {
+  margin-top: 10px;
+}
+.acct-hint.w-legal {
+  margin: 14px 0 0;
+  text-align: center;
+}
+.w-buscando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 0 6px;
+}
+.w-buscando .w-tag {
+  animation: w-latido 1.4s ease-in-out infinite;
+}
+@keyframes w-latido {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-buscando .w-tag {
+    animation: none;
+  }
+}
+/* El aviso de sincronizar y el de conflicto pueden aparecer mientras la bienvenida
+   sigue abierta (se entró con la cuenta desde el paso 1): van por encima de ella. */
+.welcome ~ .modal {
+  z-index: 96;
 }
 
 /* ── El teléfono NO es la pantalla ancha angostada: es otra composición ──────
@@ -2983,6 +3180,85 @@ mark {
   text-wrap: pretty;
 }
 
+/* ── El aviso de sincronizar (ConsentModal) ──
+   Una sola columna centrada: el ícono, qué pasa, el sí bien grande, el no callado y
+   la letra chica. Nada de links sueltos de color de navegador. */
+.sheet.cs {
+  max-width: 400px;
+  padding: 30px 26px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(120% 70% at 50% 0%, var(--tinta-bg) 0%, transparent 70%),
+    var(--card);
+  animation: cs-in 0.26s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.cs-ico {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--tinta);
+  box-shadow:
+    0 0 0 6px var(--tinta-bg-2),
+    var(--sombra-2);
+  margin-bottom: 20px;
+}
+.sheet.cs h2 {
+  font-size: 22px;
+  text-wrap: balance;
+}
+.cs-tx {
+  margin: 10px 0 22px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--soft);
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+.cs-si {
+  width: 100%;
+  height: 48px;
+}
+.cs-no {
+  margin-top: 4px;
+  width: 100%;
+}
+.cs-legal {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.cs-legal a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-fuerte);
+  text-underline-offset: 2px;
+}
+.cs-legal a:hover {
+  text-decoration-color: var(--ink);
+}
+@keyframes cs-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet.cs {
+    animation: none;
+  }
+}
+
 /* ── Perfil: la foto ── */
 .ppick {
   display: flex;
@@ -3007,9 +3283,6 @@ mark {
   min-height: 36px;
   padding: 0 14px;
   font-size: 13.5px;
-}
-.ppick-side .phint {
-  margin: 0;
 }
 .pprev {
   width: 72px;
@@ -3121,102 +3394,478 @@ mark {
   color: var(--ink);
   background: var(--sunk);
 }
-.phint {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--pprev-tx);
-  margin-top: 8px;
-}
 
-/* ----- las dos entradas del tablero: Árbol y Notas ----- */
-/* Dos renglones que se tocan, no dos tarjetas con ilustración. La del árbol tenía
-   un dibujito fijo que no era el plan de nadie; ahora cada una dice qué abre y,
-   la de Notas, muestra lo único que tiene para adelantar: el promedio y cómo se
-   reparten las notas (eso sí es un dato real). */
-.nav-tiles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 12px 0 40px;
-}
-@media (max-width: 620px) {
-  .nav-tiles {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-bottom: 34px;
-  }
-}
-.nav-tile {
+/* ----- la entrada del árbol ----- */
+/* El árbol es la vista más fuerte de la app y la única entrada que queda en el medio
+   (Notas y Amigos viven a los costados, ver "Laterales"). Por eso es la única pieza
+   de color lleno de la pantalla: tinta con un degradé que se aclara hacia la esquina,
+   y el arbolito de la bienvenida en chico — naranja lo de antes, verde lo de después. */
+.nt-arbol {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 13px;
-  min-height: 68px;
-  background: var(--card);
-  border: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  margin: 14px 0 44px;
+  padding: 22px 26px;
+  border: 0;
   border-radius: var(--r-lg);
-  padding: 12px 14px 12px 16px;
-  cursor: pointer;
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(var(--blanco-rgb), 0.16) 0%, transparent 55%),
+    linear-gradient(150deg, var(--tinta) 0%, var(--tinta-fuerte) 100%);
+  color: var(--sobre-color);
   font-family: inherit;
   text-align: left;
-  color: var(--ink);
-  box-shadow: var(--sombra-1);
-  transition: border-color 0.13s ease;
+  cursor: pointer;
+  box-shadow:
+    0 1px 2px rgba(var(--tinta-rgb), 0.22),
+    0 10px 26px -6px rgba(var(--tinta-rgb), 0.34);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.nav-tile:hover {
-  border-color: var(--tinta);
+.nt-arbol:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 2px rgba(var(--tinta-rgb), 0.22),
+    0 16px 34px -8px rgba(var(--tinta-rgb), 0.42);
 }
-.nt-ico {
-  flex: none;
-  display: grid;
-  place-items: center;
-  color: var(--tinta);
+.nt-arbol:active {
+  transform: scale(0.99);
+}
+.nt-arbol:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 3px;
 }
 .nt-tx {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: flex-start;
+  gap: 4px;
 }
 .nt-t {
-  font-size: 15.5px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
-.nt-d {
-  font-size: 13px;
-  color: var(--soft);
-  font-variant-numeric: tabular-nums;
-}
-.nt-fl {
-  flex: none;
-  display: grid;
-  place-items: center;
-  color: var(--pprev-tx);
-  transition:
-    transform 0.13s ease,
-    color 0.13s ease;
-}
-.nav-tile:hover .nt-fl {
+.nt-cta {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 14px;
+  border-radius: 999px;
+  background: var(--card);
   color: var(--tinta);
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(var(--negro-rgb), 0.16);
+}
+.nt-cta svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.16s ease;
+}
+.nt-arbol:hover .nt-cta svg {
   transform: translateX(2px);
 }
-/* El histograma de notas: una barra por nota, del 4 al 10. */
-.nt-barras {
+.nt-mini {
   flex: none;
+  width: 210px;
+  height: auto;
+  overflow: visible;
+}
+.nt-mini .mn-up {
+  stroke: var(--cad-up-line);
+}
+.nt-mini .mn-down {
+  stroke: var(--cad-down-line);
+}
+.nt-mini .mn-n {
+  stroke-width: 1.5;
+}
+.nt-mini .mn-u {
+  fill: rgba(224, 122, 47, 0.2);
+  stroke: var(--cad-up-line);
+}
+.nt-mini .mn-d {
+  fill: rgba(79, 166, 125, 0.22);
+  stroke: var(--cad-down-line);
+}
+.nt-mini .mn-c {
+  fill: var(--card);
+  stroke: var(--card);
+}
+@media (max-width: 620px) {
+  .nt-arbol {
+    padding: 18px 18px;
+    gap: 12px;
+    margin-bottom: 34px;
+  }
+  .nt-t {
+    font-size: 19px;
+  }
+  .nt-mini {
+    width: 116px;
+  }
+}
+
+/* ── Laterales ──────────────────────────────────────────────────────────────
+   Notas a la izquierda, Amigos y grupos a la derecha, el plan en el medio.
+   COMPU (desde 1180px): dos columnas fijas (sticky, alto de pantalla) que se achican
+   a una barra de 52px con el ícono y el nombre; el ancho se anima, y el panel entra
+   desde su borde. TELÉFONO: una pestaña pegada a cada borde, y el panel entra
+   deslizándose desde ese lado (los `.drawer-wrap` de siempre). */
+.cols.con-laterales {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+}
+/* `width` explícito: con márgenes automáticos un ítem de grilla se achica a su
+   contenido, y el tablero (container query) no aporta ancho propio. */
+.con-laterales > .wrap {
+  width: 100%;
+}
+.lat {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 52px;
+  overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.lat-izq.abierto {
+  width: 300px;
+}
+.lat-der.abierto {
+  width: 368px;
+}
+/* El panel tiene el ancho de la columna abierta desde el primer cuadro: mientras la
+   columna crece, se descubre; no se reacomoda. */
+.drawer.fijo {
+  height: 100%;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--card) 45%, var(--paper));
+  animation: lat-in-der 0.32s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.lat-izq .drawer.fijo {
+  width: 300px;
+  border-left: 0;
+  border-right: 1px solid var(--line-marca);
+  animation-name: lat-in-izq;
+}
+.lat-der .drawer.fijo {
+  width: 368px;
+}
+.drawer.fijo .drawer-head {
+  padding: 20px 18px 14px;
+}
+.drawer.fijo .drawer-body {
+  padding: 2px 18px 22px;
+}
+.drawer.fijo .drawer-prom,
+.drawer.fijo .np-chips {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+.drawer.fijo .drawer-head h2 {
+  font-size: 21px;
+}
+@keyframes lat-in-izq {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lat-in-der {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Los botones de Notas y Amigos (5-dic, versión "B + C" de Luz):
+   · compu con la pantalla completa: un BOTÓN flotante en cada esquina de abajo —Notas
+     a la izquierda, Amigos a la derecha—, del lado de donde sale su columna;
+   · ventana achicada y teléfono: UNA barra abajo al centro con los dos juntos (cada
+     botón es una mitad), clara y chica para que no moleste.
+   Con el panel abierto el botón se QUEDA en su lugar, con una cruz: el mismo toque
+   cierra ("para dar un vistazo rápido"). Animación, la justa: entran con un fundido y
+   en el teléfono la barra se esconde al bajar por el plan (ver state/dock). */
+.lat:not(.abierto) {
+  width: 0;
+  overflow: visible;
+}
+/* arriba del plan y de la columna abierta */
+.lat {
+  z-index: 40;
+}
+
+/* ── Compu: los botones de las esquinas ── */
+.lat-barra {
+  position: fixed;
+  bottom: 22px;
+  z-index: 40;
+  height: 54px;
   display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  width: 74px;
-  height: 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 0 8px;
+  border: 1px solid var(--line-marca);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--card) 0%, color-mix(in srgb, var(--card) 65%, var(--paper)) 100%);
+  color: var(--ink);
+  font-family: var(--sans);
+  cursor: pointer;
+  box-shadow:
+    0 1px 2px rgba(var(--ink-rgb), 0.08),
+    0 12px 28px -8px rgba(var(--ink-rgb), 0.34);
+  animation: lat-aparece 0.25s ease;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
 }
-.nt-barras i {
-  flex: 1;
-  border-radius: 2px 2px 0 0;
+.lat-izq .lat-barra {
+  left: 22px;
+}
+.lat-der .lat-barra {
+  right: 22px;
+}
+.lat-barra:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 2px rgba(var(--ink-rgb), 0.08),
+    0 16px 32px -10px rgba(var(--ink-rgb), 0.4);
+}
+.lat-ico {
+  display: grid;
+  place-items: center;
+}
+.lat-barra .lat-ico {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--tinta) 0%, var(--tinta-fuerte) 100%);
+  color: var(--sobre-color);
+}
+.lat-tx {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.lat-dato {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  background: var(--resalta);
+  color: var(--ink);
+}
+.lat-aviso {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
   background: var(--tinta);
+  color: var(--sobre-color);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.nt-barras .b0 {
+.lat-achicar svg {
+  display: block;
+}
+/* lo último de la columna abierta no queda debajo de su botón */
+.lat.abierto .drawer.fijo .drawer-body {
+  padding-bottom: 92px;
+}
+@keyframes lat-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ── Ventana achicada y teléfono: la barra de abajo ──
+   Son dos botones (uno por lateral) que se tocan en el centro de la pantalla: Notas
+   termina en la mitad, Amigos empieza ahí. Si no hay Amigos (sin cuentas), Notas
+   queda solo y centrado. Con un panel abierto la barra queda ARRIBA del panel. */
+.lat-tab {
+  position: fixed;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 95;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line-marca);
+  background: linear-gradient(180deg, var(--card) 0%, color-mix(in srgb, var(--card) 60%, var(--paper)) 100%);
+  color: var(--ink);
+  font-family: var(--sans);
+  cursor: pointer;
+  box-shadow:
+    0 1px 2px rgba(var(--ink-rgb), 0.08),
+    0 12px 28px -8px rgba(var(--ink-rgb), 0.34);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  animation: lat-aparece 0.25s ease;
+  transition:
+    translate 0.25s ease,
+    opacity 0.2s ease,
+    background-color 0.16s ease;
+}
+.lat-tab-izq {
+  right: 50%;
+  padding: 0 16px 0 7px;
+  border-right: 0;
+  border-radius: 999px 0 0 999px;
+}
+.lat-tab-der {
+  left: 50%;
+  padding: 0 14px 0 10px;
+  border-left: 0;
+  border-radius: 0 999px 999px 0;
+}
+/* la costura del medio */
+.lat-tab-der::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 11px;
+  bottom: 11px;
+  width: 1px;
   background: var(--line-marca);
+}
+body:not(:has(.lat-tab-der)) .lat-tab-izq {
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
+  border-right: 1px solid var(--line-marca);
+  border-radius: 999px;
+}
+.lat-tab:active,
+.lat-tab.on {
+  background: var(--tinta-bg-3);
+}
+.lat-tab .lat-ico {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--tinta) 0%, var(--tinta-fuerte) 100%);
+  color: var(--sobre-color);
+}
+.lat-tab .lat-ico svg {
+  width: 16px;
+  height: 16px;
+}
+.lat-tab .lat-tx {
+  font-size: 14.5px;
+}
+.lat-tab .lat-aviso {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10.5px;
+}
+/* Al bajar por el plan la barra se va para abajo; al subir, vuelve. Con el árbol, la
+   bienvenida o un aviso abierto también se va: una sola cosa por vez. (Con Notas o
+   Amigos abiertos se queda: es el botón para cerrarlos.) */
+:root[data-bajando] body:not(:has(.drawer-wrap)) .lat-tab,
+body:has(.treeview, .welcome, .modal.show) .lat-tab {
+  translate: 0 calc(100% + 30px);
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-bajando] body:not(:has(.lat-tab-der, .drawer-wrap)) .lat-tab-izq,
+body:not(:has(.lat-tab-der)):has(.treeview, .welcome, .modal.show) .lat-tab-izq {
+  translate: -50% calc(100% + 30px);
+}
+/* lo último del plan (y de un panel abierto) no queda debajo de la barra, y los
+   avisos salen por encima */
+body:has(.lat-tab) .cols {
+  padding-bottom: 72px;
+}
+body:has(.lat-tab) .drawer-wrap > .drawer {
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+body:has(.lat-tab) .toaster {
+  bottom: calc(74px + env(safe-area-inset-bottom));
+}
+/* El panel de Notas y el de Amigos con las esquinas de adentro REDONDEADAS (5-dic: "los
+   bordes de arriba se ven super cuadrados"): es una hoja que entra desde su lado. */
+.drawer-wrap > .drawer {
+  border-radius: 22px 0 0 22px;
+  overflow: hidden;
+}
+.drawer-wrap.izq > .drawer {
+  border-radius: 0 22px 22px 0;
+}
+/* En el teléfono el panel deja ver una franja del plan: se entiende de qué lado
+   vino y que tocando ahí se vuelve. */
+@media (max-width: 620px) {
+  .drawer-wrap > .drawer {
+    width: calc(100% - 28px);
+  }
+}
+/* El panel de Notas entra desde la izquierda. */
+.drawer-wrap.izq {
+  justify-content: flex-start;
+}
+.drawer-wrap.izq .drawer {
+  border-left: 0;
+  border-right: 1px solid var(--line-marca);
+  animation-name: drawer-in-izq;
+}
+.drawer-wrap.izq.closing .drawer {
+  animation-name: drawer-out-izq;
+}
+@keyframes drawer-in-izq {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes drawer-out-izq {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lat,
+  .drawer.fijo,
+  .lat-barra,
+  .lat-tab,
+  .nt-arbol {
+    transition: none;
+    animation: none;
+  }
 }
 
 /* ----- menú Opciones ----- */
@@ -3298,9 +3947,11 @@ mark {
    LA HOJA DEL EXPORT — una carilla A4, visible solo al imprimir
    ══════════════════════════════════════════════════════════════════════════════════
 
-   Diseño de Luz (4-sep). Es un DOCUMENTO, no una pantalla: 794×1123 px = 210×297 mm a
-   96 dpi. Por eso `@page` va con `margin: 0` y los márgenes los pone la hoja — si el
-   margen lo pusiera el navegador, el fondo no llegaría al borde del papel.
+   Diseño de Luz (4-sep). Es un DOCUMENTO, no una pantalla: un A4 (en Chrome, 794×1123 px
+   = 210×297 mm a 96 dpi). Por eso `@page` va con `margin: 0` y los márgenes los pone la
+   hoja — si el margen lo pusiera el navegador, el fondo no llegaría al borde del papel.
+   Safari de iPhone ignora ese `margin: 0` y pone los suyos: por eso la hoja NO mide un
+   A4 fijo, sino el área que queda (ver abajo).
 
    Se imprime con `window.print()` sobre este HTML: nada de jspdf/html2canvas. El texto
    sale seleccionable y los códigos de materia (mono) no se rasterizan.
@@ -3314,12 +3965,32 @@ mark {
     size: A4;
     margin: 0;
   }
+  /* La hoja mide lo que mide la página que da el navegador, no un A4 supuesto. Chrome
+     respeta `margin: 0` y la página es el A4 entero; Safari de iPhone pone sus propios
+     márgenes (con la dirección y la fecha) y la página es más chica. Con 794×1123 fijos,
+     en el celu la hoja se cortaba a la derecha y el pie se iba a una segunda carilla.
+     En papel, el 100% de html es el área imprimible: se encadena hasta la hoja. */
   html,
-  body {
+  body,
+  #root {
     background: #fff;
+    height: 100%;
+    margin: 0;
+    padding: 0;
   }
-  .wrap {
+  .wrap,
+  .lat,
+  .lat-tab,
+  .drawer-wrap {
     display: none !important;
+  }
+  .cols.con-laterales {
+    display: block;
+  }
+  /* En papel no hay laterales pegados: el body vuelve al `hidden` de siempre (con
+     `clip` la hoja de Safari, con sus márgenes, se pasaba a una segunda carilla). */
+  body {
+    overflow-x: hidden;
   }
   #print-summary {
     display: flex !important;
@@ -3332,9 +4003,9 @@ mark {
 }
 
 /* ⚠️ TODAS las reglas de la hoja van scopeadas bajo `#print-summary`, y no es prolijidad:
-   `ps-` está usado por DOS cosas distintas en este archivo — acá es "print summary" y en
-   el panel del superadmin es "panel super". `.ps-lista` existía en los dos lados, y como
-   la del panel viene después en el archivo, ganaba: las tarjetas de la hoja renderizaban
+   `ps-` llegó a usarse para DOS cosas distintas en este archivo ("print summary" y el viejo
+   "panel super"). `.ps-lista` existía en los dos lados, y como la del panel venía después,
+   ganaba: las tarjetas de la hoja renderizaban
    con `padding: 0` y el texto quedaba pegado al borde. No lo agarró ningún test (un
    selector que no matchea no falla) ni mirar la composición: lo agarró Luz, y después
    MEDIR el padding computado. Con el id adelante, nada de la app puede volver a pisarla. */
@@ -3357,8 +4028,10 @@ mark {
 
   display: none;
   box-sizing: border-box;
-  width: 794px;
-  min-height: 1123px;
+  /* el área imprimible: en Chrome, 794×1123 (A4 a 96 dpi); en Safari, lo que dejan sus
+     márgenes. El contenido es fluido (grillas en fracciones) y el pie va al fondo. */
+  width: 100%;
+  min-height: 100%;
   padding: 40px 46px 30px;
   background: var(--px-papel);
   color: var(--ink);
@@ -3448,9 +4121,12 @@ mark {
 }
 
 #print-summary .ps-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 17px 9px;
   border-radius: var(--r-sm);
-  background: var(--tinta);
+  background: var(--logo-trazo);
   color: var(--px-papel);
   font-family: var(--display);
   font-stretch: var(--display-ancho);
@@ -3818,6 +4494,10 @@ mark {
 
 #print-summary .ps-anio-l {
   font-size: 12px;
+  font-weight: 600;
+}
+
+#print-summary .ps-anio-l b {
   font-weight: 600;
 }
 
@@ -4562,6 +5242,1589 @@ mark {
   }
 }
 
+/* ===== Cursar en grupo (drawer) =====
+   Mismo drawer que Notas. Lo único que se resalta en amarillo es lo que podés
+   cursar VOS con alguien más: es la respuesta a la pregunta del panel, igual que
+   "disponible" en el plan (decisión 1 de la paleta). Lo demás va en tinta. */
+.gr-volver {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  margin-top: -2px;
+}
+.gr-volver:hover {
+  background: var(--sunk);
+}
+.gr .drawer-head h2 {
+  overflow-wrap: anywhere;
+}
+.gr-vacio {
+  border: 1px dashed var(--line-fuerte);
+  border-radius: var(--r-md);
+  padding: 16px;
+  margin: 4px 0 16px;
+  background: var(--card);
+}
+.gr-vacio p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.gr-vacio p:last-child {
+  margin-bottom: 0;
+}
+.gr-cargando {
+  font-size: 14px;
+  color: var(--soft);
+}
+.gr-error {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--fi-bg);
+  color: var(--fi-tx);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.gr-lista {
+  list-style: none;
+  margin: 4px 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gr-acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gr-acciones .btn {
+  flex: 1 1 160px;
+}
+.gr-form {
+  display: flex;
+  flex-direction: column;
+}
+.gr-form .flabel {
+  margin-top: 14px;
+}
+.gr-form .flabel:first-child {
+  margin-top: 4px;
+}
+.gr-input {
+  width: 100%;
+  height: 46px;
+  font-family: var(--sans);
+  font-size: 15px;
+  padding: 0 14px;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-md);
+  background: var(--card);
+  color: var(--ink);
+}
+.gr-input:focus {
+  outline: 2px solid var(--tinta);
+  outline-offset: 1px;
+  border-color: var(--tinta);
+}
+.gr-input.gr-codigo {
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gr-aviso {
+  margin: 16px 0 4px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--tinta-bg);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.gr-aviso a {
+  color: var(--tinta-tx);
+  text-underline-offset: 2px;
+}
+.gr-submit {
+  margin-top: 14px;
+  height: 46px;
+}
+.gr-invita {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  margin: 4px 0 18px;
+}
+.gr-invita-tx {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gr-invita-tx small {
+  font-size: 12px;
+  color: var(--soft);
+}
+.gr-invita-tx span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.gr-invita .btn {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+/* ── Grupos entre amigos (5-dic): invitar y que el otro acepte ──────────── */
+.gr-nota {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.gr-vacio-chico {
+  margin: 4px 0 8px;
+  font-size: 13.5px;
+  color: var(--soft);
+}
+/* Una invitación que te llegó: como una solicitud de amistad, va arriba y se resuelve ahí. */
+.gr-invitacion {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--tinta-bg-2);
+  border-radius: var(--r-md);
+  background: var(--tinta-bg);
+}
+.gr-invitacion-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.gr-invitacion-tx b {
+  font-size: 15.5px;
+}
+.gr-invitacion-tx small {
+  font-size: 12.5px;
+  color: var(--soft);
+}
+.gr-invitacion > .gr-input,
+.gr-invitacion-nota,
+.gr-invitacion .gr-error,
+.gr-invitacion .gr-acciones {
+  grid-column: 1 / -1;
+}
+.gr-invitacion-nota {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.gr-invitacion .gr-acciones .btn {
+  flex: 1 1 120px;
+  height: 42px;
+}
+/* A quién invitás: tus amigos, para tildar */
+.gr-elegir {
+  list-style: none;
+  margin: 4px 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gr-elegir-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.gr-elegir-fila:hover {
+  border-color: var(--line-fuerte);
+}
+.gr-elegir-fila.on {
+  border-color: var(--tinta);
+  background: var(--tinta-bg-3);
+}
+.gr-elegir-fila.fijo {
+  cursor: default;
+  background: var(--sunk);
+}
+.gr-elegir-fila input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--tinta);
+}
+.gr-elegir-fila .gr-persona-tx {
+  flex: 1;
+}
+.gr-elegir-fila .gr-persona-tx small {
+  font-size: 12px;
+  color: var(--soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gr-elegir-estado {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--soft);
+}
+.gr-elegir-estado .lnk {
+  font-size: 12px;
+}
+.gr-sec {
+  margin: 0 0 18px;
+}
+.gr-sec h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin: 0 0 8px;
+}
+.gr-sec-n {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--sunk);
+  border-radius: var(--r-xs);
+  padding: 1px 6px;
+}
+.gr-mats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  overflow: hidden;
+}
+.gr-mat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+.gr-mat:first-child {
+  border-top: 0;
+}
+.gr-mat-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gr-mat-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+/* El mismo botón de árbol que tiene cada materia en el plan: cuadrado, de borde. */
+.gr-arbol {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.gr-arbol:hover {
+  background: var(--tinta-bg);
+  border-color: var(--tinta);
+}
+.gr-mat-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.gr-mat-ubic {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tinta-tx);
+}
+.gr-mat-nom {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.gr-mat-cod {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--soft);
+}
+.gr-bloque + .gr-bloque {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.gr-ini {
+  letter-spacing: -0.02em;
+}
+small.gr-mail {
+  color: var(--tinta);
+}
+/* Una solicitud que te llegó: va arriba de todo y se resuelve ahí mismo. */
+.am-solicitud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--tinta-bg-2);
+  background: var(--tinta-bg);
+  border-radius: var(--r-md);
+}
+.am-solicitud .gr-persona-tx {
+  flex: 1 1 150px;
+}
+.am-solicitud .gr-persona-tx small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-sol-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.am-sol-btns .btn {
+  width: auto;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.am-enviadas {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.am-enviadas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.am-enviadas b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.am-meta {
+  font-size: 13px;
+  color: var(--soft);
+  margin: -4px 0 14px;
+}
+/* La foto de Google en el círculo de una persona (si no carga, quedan las iniciales). */
+.gr-ini.con-foto,
+.comp-i.con-foto {
+  padding: 0;
+  overflow: hidden;
+  background: var(--line);
+}
+.gr-ini.con-foto img,
+.comp-i.con-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.comp-i.con-foto {
+  width: 24px;
+}
+
+/* ── Inscripción: packs ── */
+.pk-num {
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+/* Tu pack, como una entrada: el número grande y, del otro lado de la línea
+   punteada, cambiarlo o borrarlo. */
+.pk-mio {
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--r-md);
+  background: var(--resalta);
+  color: var(--ink);
+  overflow: hidden;
+}
+.pk-mio-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+}
+.pk-mio-tx .pk-num {
+  font-size: 38px;
+  line-height: 1;
+}
+.pk-mio-tx small {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.pk-mio-btns {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 4px;
+  border-left: 2px dashed rgba(var(--ink-rgb), 0.28);
+}
+.pk-mio-btns .lnk {
+  height: 36px;
+  color: var(--ink);
+}
+.pk-mio-btns .lnk:hover {
+  background: rgba(var(--ink-rgb), 0.08);
+}
+.pk-form .gr-aviso {
+  margin-top: 10px;
+}
+.pk-campos {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.pk-campo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pk-campo .flabel {
+  margin: 0 0 4px;
+}
+.pk-campo:first-child {
+  flex: 0 0 108px;
+}
+.pk-campo-num {
+  flex: 1 1 auto;
+}
+.pk-campo-num .gr-input {
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+}
+.pk-campos .btn {
+  height: 46px;
+  flex: none;
+}
+/* Los packs de tus amigos: una tarjeta por amigo, con el número grande y, si no
+   es el tuyo, el atajo para anotarte al mismo. */
+.pk-amigos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pk-amigo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.pk-amigo.juntos {
+  border-color: var(--resalta-fuerte);
+  background: var(--resalta-suave);
+}
+.pk-amigo-arriba {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pk-amigo-arriba .pk-num {
+  font-size: 24px;
+  line-height: 1;
+}
+.pk-amigo-arriba small {
+  font-size: 12px;
+  color: var(--soft);
+}
+.pk-amigo-quien {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.pk-amigo-quien > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gr-ini.pk-amigo-foto {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+.pk-mismo {
+  margin-top: auto;
+  height: 36px;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--tinta-tx);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.13s ease,
+    border-color 0.13s ease,
+    transform 0.12s ease;
+}
+.pk-mismo:hover:not(:disabled) {
+  background: var(--tinta-bg);
+  border-color: var(--tinta);
+}
+.pk-mismo:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.pk-mismo:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.pk-juntos {
+  margin-top: auto;
+  align-self: flex-start;
+  font-size: 12px;
+  line-height: 1;
+  padding: 5px 8px;
+  border-radius: var(--r-xs);
+  background: var(--resalta);
+  color: var(--ink);
+  font-weight: 700;
+}
+/* ── La lista del campo del pack ──────────────────────────────────────────────
+   Se abre pegada al campo apenas lo tocás: los packs de ese año que ya cargó alguien
+   de tu carrera, filtrados mientras escribís. Mismo lenguaje que el menú de Opciones:
+   una hoja que flota, renglones que se marcan en tinta suave. */
+.pk-campo-num {
+  position: relative;
+}
+.pk-sug {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 200px;
+  z-index: 5;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 236px;
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--line-marca);
+  border-radius: var(--r-md);
+  box-shadow: var(--sombra-pop);
+  animation: pk-sug-in 0.16s ease;
+}
+.pk-sug-tit {
+  padding: 4px 8px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.pk-sug-op {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 8px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.pk-sug-op b {
+  font-family: var(--mono);
+  font-size: 14.5px;
+  letter-spacing: 0.06em;
+}
+.pk-sug-op.activa {
+  background: var(--tinta-bg-2);
+}
+.pk-sug-quien,
+.pk-sug-mio {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+.pk-sug-mio {
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--resalta);
+  color: var(--ink);
+  font-weight: 600;
+}
+@keyframes pk-sug-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-sug {
+    animation: none;
+  }
+}
+
+/* ── Tus materias del año (019): todos se bajan de alguna del pack y suman otras ── */
+.pk-vacias {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-fuerte);
+  border-radius: var(--r-md);
+}
+.pk-vacias p {
+  flex: 1;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.pk-vacias b {
+  display: block;
+  color: var(--ink);
+  font-size: 14.5px;
+  margin-bottom: 2px;
+}
+.pk-vacias .btn {
+  flex: none;
+}
+.pk-mias {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.pk-mias-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pk-mias-head .gr-sub {
+  margin: 0;
+}
+.pk-mias-cuatri small,
+.pk-editor-sec {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.pk-mias-cuatri ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pk-mias-cuatri li {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  background: var(--cu-bg);
+  color: var(--cu-tx);
+}
+.pk-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: var(--sombra-2);
+}
+.pk-editor .gr-sub {
+  margin: 0;
+}
+.pk-editor-ayuda {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.pk-editor-sec {
+  margin-top: 6px;
+}
+.pk-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* Cada materia es un casillero (decisión 2 del sistema): tildada = tinta. */
+.pk-check {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.13s ease;
+}
+.pk-check:hover:not(:disabled) {
+  background: var(--sunk);
+}
+.pk-check:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pk-casilla {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-xs);
+  border: 1.5px solid var(--line-fuerte);
+  background: var(--card);
+  color: var(--sobre-color);
+  transition:
+    background-color 0.13s ease,
+    border-color 0.13s ease;
+}
+.pk-check.on .pk-casilla {
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+.pk-check-tx {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pk-check-tx > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pk-check:not(.on) .pk-check-tx > span {
+  color: var(--soft);
+}
+.pk-check-tx small {
+  font-size: 12px;
+  color: var(--soft);
+}
+.pk-agregar {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+.pk-agregar .flabel {
+  margin: 0 0 4px;
+}
+.pk-check.pk-marcar {
+  margin-top: 8px;
+  border-color: var(--line);
+  background: var(--cu-bg);
+}
+.pk-check.pk-marcar:hover {
+  background: var(--cu-bg);
+  border-color: var(--cu);
+}
+.pk-check.pk-marcar.on .pk-casilla {
+  background: var(--cu);
+  border-color: var(--cu);
+}
+.pk-check.pk-marcar .pk-check-tx > span {
+  color: var(--cu-tx);
+}
+.pk-editor .gr-aviso {
+  margin: 4px 0 0;
+}
+.pk-editor-btns {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pk-amigo-mats {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.pk-amigo-mats b {
+  color: var(--cu-tx);
+}
+.gr-personas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gr-personas li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Iniciales en círculo: lo único redondo es lo que es una persona (decisión 2). */
+.gr-ini {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tinta);
+  color: var(--sobre-color);
+  font-weight: 700;
+  font-size: 14px;
+}
+.gr-persona-tx {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.gr-persona-tx b {
+  font-size: 14px;
+}
+.gr-persona-tx small {
+  font-size: 12px;
+  color: var(--soft);
+  line-height: 1.4;
+}
+.gr-salir {
+  margin: 4px 0 0 -14px;
+  color: var(--fi-tx);
+}
+
+/* ── Amigos y grupos: pestañas, tarjetas y caras ──
+   Lo que es una persona es redondo y va con su foto; todo lo demás, tarjetas rectas.
+   El amarillo marca solo lo que podés cursar con alguien ("en común"). */
+.gr-tabs {
+  position: relative;
+  display: flex;
+  padding: 3px;
+  margin: 0 0 18px;
+  background: var(--sunk);
+  border-radius: var(--r-md);
+}
+/* La pestaña elegida es una tarjeta que se DESLIZA hasta la nueva (--i = su índice). */
+.gr-tabs::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  box-shadow: var(--sombra-1), 0 0 0 1px var(--line);
+  transform: translateX(calc(var(--i, 0) * 100%));
+  transition: transform 0.32s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.gr-tab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.gr-tab:hover,
+.gr-tab.on {
+  color: var(--ink);
+}
+.gr-tab-n {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-xs);
+  background: var(--line);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.gr-tab-n.aviso {
+  background: var(--tinta);
+  color: var(--sobre-color);
+}
+.gr-sub {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin: 20px 0 8px;
+}
+.gr-bloque > .gr-sub:first-child,
+.gr-bloque > .gr-error + .gr-sub {
+  margin-top: 0;
+}
+.gr-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--r-xs);
+  background: var(--resalta);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.gr-pill b {
+  font-size: 14px;
+}
+.gr-pill.cero {
+  background: var(--sunk);
+  color: var(--soft);
+}
+
+/* Caras superpuestas, con un aro del color de la tarjeta para separarlas. */
+.gr-caras {
+  display: flex;
+  padding-left: 8px;
+}
+.gr-ini.gr-cara {
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  font-size: 14px;
+  box-shadow: 0 0 0 2px var(--card);
+}
+.gr-ini.gr-cara-mas {
+  background: var(--sunk);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.gr-gcard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-family: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.gr-gcard:hover {
+  border-color: var(--line-fuerte);
+  box-shadow: var(--sombra-1);
+}
+.gr-gcard-arriba {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.gr-gcard-nom {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.gr-gcard-quienes {
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* La invitación a sumar gente: ícono, una frase y los dos caminos. */
+.gr-llamado {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px dashed var(--line-fuerte);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.gr-llamado-ico {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: var(--tinta-bg-2);
+  color: var(--tinta);
+}
+.gr-llamado-tx b {
+  display: block;
+  font-size: 15.5px;
+  margin-top: 2px;
+}
+.gr-llamado-tx p {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.gr-llamado .gr-acciones {
+  grid-column: 1 / -1;
+}
+.gr-llamado .gr-acciones .btn {
+  flex: 1 1 140px;
+  height: 44px;
+  min-height: 44px;
+}
+
+/* Tus amigos: una grilla de tarjetas con la foto grande. */
+.am-grid {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.am-tile {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 18px 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-family: inherit;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+}
+.am-tile:hover {
+  border-color: var(--line-fuerte);
+  box-shadow: var(--sombra-1);
+}
+.gr-ini.am-tile-foto {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.am-tile-nom {
+  max-width: 100%;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-tile-carrera {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--soft);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.am-tile-pie {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.am-tile-pack {
+  padding: 4px 7px;
+  border-radius: var(--r-xs);
+  background: var(--tinta-bg-2);
+  color: var(--tinta-tx);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.gr-ini.am-sol-foto {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+.am-enviadas li {
+  justify-content: flex-start;
+  padding: 6px 4px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.gr-ini.am-env-foto {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.am-env-nom {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-enviadas .lnk {
+  height: 34px;
+  font-size: 13px;
+}
+
+/* El detalle de un amigo: la foto grande y tres números. */
+.am-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  text-align: center;
+}
+.gr-ini.am-hero-foto {
+  width: 88px;
+  height: 88px;
+  font-size: 30px;
+}
+.am-hero .am-meta {
+  margin: 0;
+}
+.am-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+  margin: 0 0 22px;
+}
+.am-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.am-stat b {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.am-stat span {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--soft);
+}
+.am-stat.resalta {
+  background: var(--resalta);
+  border-color: transparent;
+}
+.am-stat.resalta span {
+  color: var(--ink);
+}
+.am-stat.pack b {
+  font-family: var(--mono);
+  font-size: 24px;
+  letter-spacing: 0.02em;
+}
+
+/* El detalle de un grupo: una portada con las caras, cuánto podés cursar con
+   ellos y el código para sumar gente. */
+.gr-portada {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 16px 16px;
+  margin: 0 0 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sombra-1);
+  text-align: center;
+}
+.gr-caras.grande {
+  padding-left: 12px;
+}
+.gr-caras.grande .gr-ini.gr-cara {
+  width: 54px;
+  height: 54px;
+  margin-left: -12px;
+  font-size: 19px;
+  box-shadow: 0 0 0 3px var(--card);
+}
+.gr-portada-n {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--soft);
+  text-wrap: balance;
+}
+.gr-portada-n b {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+}
+.gr-portada .gr-invita {
+  width: 100%;
+  margin: 4px 0 0;
+  background: var(--paper);
+  border-color: transparent;
+  text-align: left;
+}
+
+/* La gente de cada materia: sus caras chiquitas y quiénes son. */
+.gr-caras.chica {
+  padding-left: 6px;
+}
+.gr-caras.chica .gr-ini.gr-cara {
+  width: 22px;
+  height: 22px;
+  margin-left: -6px;
+  font-size: 10px;
+  box-shadow: 0 0 0 2px var(--card);
+}
+.gr-quienes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.gr-quienes-tx {
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cada sección de materias en común lleva su marca: lleno = todo el grupo,
+   resaltado = vos con alguien, gris = entre otras personas. Las filas que podés
+   cursar vos llevan una franja del resaltador; el fondo queda blanco. */
+.gr-sec-marca {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--line-fuerte);
+}
+.gr-sec.todos .gr-sec-marca {
+  background: var(--resalta-fuerte);
+}
+.gr-sec.conmigo .gr-sec-marca {
+  background: var(--resalta);
+  box-shadow: inset 0 0 0 1.5px var(--resalta-fuerte);
+}
+.gr-mat.conmigo {
+  background: var(--card);
+  box-shadow: inset 3px 0 0 var(--resalta-fuerte);
+}
+
+/* Quiénes están: tarjetas con la foto más grande. */
+.gr-gente {
+  gap: 8px;
+}
+.gr-gente li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.gr-ini.gr-gente-foto {
+  width: 40px;
+  height: 40px;
+  font-size: 15px;
+}
+.gr-vos {
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  background: var(--resalta);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+
+/* ── Inscripción ── */
+.pk-seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.pk-seg-op {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-md);
+  background: var(--card);
+  font-family: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.pk-seg-op b {
+  font-size: 14.5px;
+}
+.pk-seg-op small {
+  font-size: 12.5px;
+  color: var(--soft);
+}
+.pk-seg-op:hover:not(.on) {
+  background: var(--card-hover);
+  border-color: var(--soft);
+}
+.pk-seg-op.on {
+  border-color: var(--tinta);
+  background: var(--tinta-bg);
+  box-shadow: inset 0 0 0 1px var(--tinta);
+  cursor: default;
+}
+.pk-seg-op.on small {
+  color: var(--tinta-tx);
+}
+.pk-carrera {
+  margin: 8px 0 16px;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+
+/* ── Movimiento ──
+   Ir hacia adentro (un amigo, un grupo, un formulario) entra desde la derecha; volver,
+   desde la izquierda; cambiar de pestaña, hacia el lado de la pestaña. Las tarjetas
+   llegan una detrás de otra, y todo lo que se toca se hunde un poco. */
+@keyframes gr-desde-der {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gr-desde-izq {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gr-sube {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pk-sello {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+  100% {
+    transform: none;
+  }
+}
+.gr-vista.adelante,
+.gr-panel.der {
+  animation: gr-desde-der 0.28s cubic-bezier(0.2, 0.85, 0.3, 1) backwards;
+}
+.gr-vista.atras,
+.gr-panel.izq {
+  animation: gr-desde-izq 0.28s cubic-bezier(0.2, 0.85, 0.3, 1) backwards;
+}
+.gr-entra {
+  animation: gr-sube 0.32s cubic-bezier(0.2, 0.85, 0.3, 1) backwards;
+  animation-delay: calc(min(var(--n, 0), 8) * 40ms);
+}
+.pk-mio.recien {
+  animation: pk-sello 0.42s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.gr-gcard,
+.am-tile,
+.pk-seg-op,
+.gr-arbol {
+  transition:
+    border-color 0.13s ease,
+    background-color 0.13s ease,
+    box-shadow 0.13s ease,
+    transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.gr-gcard:active,
+.am-tile:active,
+.pk-seg-op:active:not(.on),
+.gr-arbol:active {
+  transform: scale(0.97);
+}
+/* el contenido entra corrido 18px: que eso no asome una barra de scroll de costado */
+.gr .drawer-body {
+  overflow-x: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gr-vista.adelante,
+  .gr-vista.atras,
+  .gr-panel.der,
+  .gr-panel.izq,
+  .gr-entra,
+  .pk-mio.recien {
+    animation: none;
+  }
+  .gr-tabs::before,
+  .gr-gcard,
+  .am-tile,
+  .pk-seg-op,
+  .pk-mismo,
+  .gr-arbol,
+  .mat {
+    transition: none;
+  }
+  .gr-gcard:active,
+  .am-tile:active,
+  .pk-seg-op:active,
+  .pk-mismo:active,
+  .gr-arbol:active,
+  .mat:hover {
+    transform: none;
+  }
+}
+
 /* ----- cuenta (login/logout con Google) ----- */
 .m-sep {
   height: 1px;
@@ -4718,6 +6981,17 @@ mark {
 }
 .sync-err {
   color: var(--peligro-fuerte);
+}
+/* la de privacidad va más callada: es un aviso, no una invitación */
+.priv-aviso {
+  background: transparent;
+  border-color: var(--line);
+}
+.priv-aviso .sa-tx {
+  color: var(--soft);
+}
+.priv-aviso .sa-tx a {
+  color: var(--ink);
 }
 
 /* ----- hoja de instalar (cierre del tutorial) ----- */
@@ -5949,68 +8223,6 @@ mark {
   border-color: var(--line);
   cursor: not-allowed;
 }
-/* ── Panel del superadmin ─────────────────────────────────────────────────
-   Permisos y cupos vivían colgados de la lista de planes: un botón en el encabezado de
-   cada universidad y un enlace al pie, los dos invisibles para un admin de universidad.
-   O sea, espacio muerto en el 90% de las sesiones. Acá son la pantalla entera. */
-.ps-unis {
-  margin-top: 18px;
-}
-.ps-lista {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-}
-.ps-uni {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding: 11px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--card);
-  margin-bottom: 6px;
-}
-.ps-uni-id {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1 1 200px;
-  min-width: 0;
-}
-/* Los dos números que se miran de un vistazo: cuánto se usó del cupo y cuánta gente
-   entra. Ancho fijo para que formen columna y no bailen fila a fila. */
-.ps-cupo {
-  flex: none;
-  min-width: 108px;
-}
-.ps-admins {
-  flex: none;
-  min-width: 74px;
-}
-.ps-acciones {
-  margin-top: 22px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.ps-acciones .cp-ayuda {
-  margin-top: 8px;
-}
-
-.cp {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  max-width: 620px;
-}
-.cp-head h2 {
-  font-family: var(--display);
-  font-stretch: var(--display-ancho);
-  font-weight: 800;
-  font-size: 22px;
-  margin: 0 0 4px;
-}
 .cp-campos {
   display: flex;
   flex-direction: column;
@@ -6066,13 +8278,6 @@ mark {
 .cp-uni-nueva .cp-in {
   width: 100%;
 }
-.cp-limite {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: 100%;
-  max-width: 260px;
-}
 
 /* El id es lo único irreversible de la pantalla: va aparte, con su advertencia. */
 .cp-id {
@@ -6098,25 +8303,717 @@ mark {
   padding-left: 14px;
   border-left: 2px solid var(--line);
 }
-.cp-bajada {
-  font-size: 14px;
-  color: var(--soft);
-  margin: 0;
-}
-.cp-faltan {
-  margin: 0;
-  padding-left: 20px;
+
+/* ── Alta de un plan: tres pasos, el formulario a la izquierda y lo que se
+   entendió a la derecha ─────────────────────────────────────────────────── */
+.alta {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 22px;
+}
+.alta-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.alta-head h2 {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-weight: 800;
+  font-size: 22px;
+  margin: 0;
+}
+.alta-pasos {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.alta-pasos button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 13px var(--sans);
+  color: var(--soft);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 5px 12px 5px 5px;
+}
+.alta-pasos button:not(:disabled) {
+  cursor: pointer;
+}
+.alta-pasos button:not(:disabled):hover {
+  background: var(--pprev-bg);
+}
+.alta-n {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--sunk);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.alta-pasos .on button {
+  color: var(--ink);
+  border-color: var(--line-fuerte);
+}
+.alta-pasos .on .alta-n {
+  background: var(--tinta);
+  color: var(--sobre-color);
+}
+.alta-pasos .hecho button {
+  color: var(--ink);
+}
+.alta-pasos .hecho .alta-n {
+  background: var(--ap-bg);
+  color: var(--ap-tx);
+}
+
+.alta-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 24px;
+  align-items: start;
+}
+.alta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.alta-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-height: 560px;
+  overflow: auto;
+}
+.alta-panel-tit {
+  font-weight: 700;
+  font-size: 15px;
+}
+.alta-num {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-weight: 800;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* control segmentado (duración, pegar / a mano) */
+.alta-seg {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  background: var(--sunk);
+  border-radius: var(--r-md);
+}
+.alta-seg button {
+  font: 600 13.5px var(--sans);
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 7px 13px;
+  cursor: pointer;
+}
+.alta-seg button.on {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(var(--ink-rgb), 0.14);
+}
+
+.alta-texto {
+  min-height: 340px;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.alta-texto::placeholder {
+  color: var(--pprev-tx);
+  opacity: 0.75;
+}
+
+/* la grilla del plan */
+.alta-grilla {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.alta-anio-tit {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--soft);
+  margin-bottom: 4px;
+}
+.alta-cuatris {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.alta-cuatri {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.alta-cuatri-tit {
+  font-size: 11px;
+  color: var(--pprev-tx);
+}
+.alta-cuatri i {
+  display: block;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--sunk);
+}
+.alta-cuatri i:nth-child(3) {
+  width: 80%;
+}
+.alta-cuatri i:nth-child(4) {
+  width: 60%;
+}
+.alta-mat {
+  font-size: 12.5px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alta-avisos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.alta-avisos li {
+  font-size: 13px;
+  color: var(--aviso-tx);
+  background: var(--aviso-bg);
+  border-radius: var(--r-sm);
+  padding: 6px 10px;
+}
+.alta-ignoradas {
+  font-size: 13px;
+  color: var(--soft);
+}
+.alta-ignoradas summary {
+  cursor: pointer;
+}
+.alta-ignoradas ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* a mano */
+.alta-mano {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.alta-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.alta-flecha {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+.alta-flecha:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.alta-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 40px;
+}
+.alta-lista li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
   font-size: 14px;
+}
+.alta-lista li span {
+  flex: 1;
+  min-width: 0;
+}
+.alta-lista code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--soft);
+}
+.alta-x {
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.alta-agregar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px auto;
+  gap: 8px;
+}
+
+/* correlativas */
+.alta-rutas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.alta-ruta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  font-family: var(--sans);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.alta-ruta b {
+  display: block;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.alta-ruta small {
+  font-size: 12.5px;
+  color: var(--soft);
+}
+.alta-ruta.on {
+  border-color: var(--tinta);
+  background: var(--tinta-bg);
+}
+.alta-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--line-fuerte);
+}
+.alta-ruta.on .alta-dot {
+  border: 5px solid var(--tinta);
+}
+.alta-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.alta-grupo.mal .cp-lbl {
   color: var(--aviso-tx);
 }
-.cp-acciones {
+.alta-chips {
   display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.alta-chips span {
+  font-size: 12.5px;
+  background: var(--aviso-bg);
+  color: var(--aviso-tx);
+  border-radius: var(--r-xs);
+  padding: 3px 7px;
+}
+.alta-pares {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+.alta-pares span {
+  color: var(--soft);
+  padding: 0 4px;
+}
+
+.alta-pie {
+  display: flex;
+  align-items: center;
   gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.alta-pie .btn {
+  margin-left: auto;
+}
+.alta-falta {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+@media (max-width: 860px) {
+  .alta-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alta-panel {
+    max-height: none;
+  }
+}
+@media (max-width: 560px) {
+  .adm-card.alta {
+    padding: 18px 16px;
+  }
+  .alta-pasos button {
+    padding-right: 8px;
+    font-size: 0;
+    gap: 0;
+  }
+  .alta-pasos .on button {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .alta-rutas,
+  .alta-agregar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alta-falta {
+    display: none;
+  }
+}
+
+/* ── Permisos y cupos (solo superadmin) ──────────────────────────────────
+   Una tarjeta por institución: a la izquierda quién la administra, a la derecha el
+   cupo, que es lo que se negocia con la facultad y lo que más se mira. */
+.pc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin-bottom: 4px;
+}
+.pc-head .lnk {
+  flex-basis: 100%;
+  height: auto;
+  padding: 0;
+  text-align: left;
+}
+.pc-head h2 {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-weight: 800;
+  font-size: 24px;
+  margin: 0;
+}
+.pc-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--soft);
+}
+.pc-resumen b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pc-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+}
+.pc-sigla {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 8px;
+  border-radius: var(--r-md);
+  background: var(--tinta-bg);
+  color: var(--tinta);
+  font: 800 13px var(--mono);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+/* Alta: un botón punteado que no compite con las tarjetas hasta que lo usás. */
+.pc-alta-btn {
+  font: 600 14px var(--sans);
+  color: var(--soft);
+  background: none;
+  border: 1.5px dashed var(--line-fuerte);
+  border-radius: var(--r-lg);
+  padding: 14px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.pc-alta-btn:hover {
+  color: var(--tinta);
+  border-color: var(--tinta);
+}
+.pc-alta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 120px;
+  align-items: end;
+  gap: 12px 14px;
+}
+.pc-alta-acc {
+  grid-column: 1 / -1;
+  display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 16px;
+}
+.pc-alta .pc-error {
+  grid-column: 1 / -1;
+}
+
+.pc-uni {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 20px;
+}
+.pc-uni-izq {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.pc-uni-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pc-uni-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pc-uni-tx h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.pc-meta {
+  font-size: 12.5px;
+  color: var(--soft);
+}
+.pc-admins {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.pc-admins li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pc-cara {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sunk);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.pc-admin-tx {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.pc-admin-tx b {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pc-admin-tx small {
+  font-size: 12px;
+  color: var(--soft);
+}
+/* Quitar es destructivo pero secundario: no pesa más que el mail. */
+.pc-quitar {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.pc-quitar:hover {
+  color: var(--aviso-tx);
+}
+.pc-agregar {
+  display: flex;
+  gap: 8px;
+}
+.pc-agregar .cp-in {
+  flex: 1;
+  min-width: 0;
+}
+.pc-agregar .btn {
+  white-space: nowrap;
+}
+.pc-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--aviso-tx);
+}
+
+.pc-cupo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.pc-cupo-num {
+  font-size: 13px;
+  color: var(--soft);
+}
+.pc-cupo-num b {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-weight: 800;
+  font-size: 30px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-right: 2px;
+}
+.pc-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pc-slots i {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-xs);
+  border: 1.5px dashed var(--line-fuerte);
+}
+.pc-slots i.lleno {
+  background: var(--tinta);
+  border: 1.5px solid var(--tinta);
+}
+.pc-stepper {
+  display: inline-flex;
+  border: 1px solid var(--line-fuerte);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.pc-stepper button {
+  width: 36px;
+  height: 30px;
+  font: 600 16px var(--sans);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.pc-stepper button + button {
+  border-left: 1px solid var(--line-fuerte);
+}
+.pc-stepper button:hover:not(:disabled) {
+  background: var(--pprev-bg);
+}
+.pc-stepper button:disabled {
+  color: var(--line-fuerte);
+  cursor: not-allowed;
+}
+.pc-plan {
+  margin-top: auto;
+  height: auto;
+  padding: 0;
+  font-size: 13px;
+  text-align: left;
+}
+.pc-plan:disabled {
+  color: var(--soft);
+  text-decoration: none;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .pc-card {
+    padding: 16px;
+  }
+  .pc-resumen {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .pc-uni {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .pc-cupo {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .pc-cupo .cp-lbl,
+  .pc-slots,
+  .pc-plan {
+    grid-column: 1 / -1;
+  }
+  .pc-stepper {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .pc-alta {
+    grid-template-columns: minmax(0, 1fr) 96px;
+  }
+  .pc-alta > .pc-sigla {
+    display: none;
+  }
+  .pc-agregar {
+    flex-direction: column;
+  }
 }
 
 /* ── Panel de cambios: agrupado, y con el antes/después enfrentado ───────── */
@@ -6331,131 +9228,6 @@ mark {
 .ed-deshacer:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-/* ── Permisos de una universidad (solo superadmin) ───────────────────────── */
-.adm-permisos {
-  font-family: var(--sans);
-  font-size: 13px;
-  color: var(--soft);
-  background: none;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 5px 12px;
-  cursor: pointer;
-}
-.adm-permisos:hover {
-  color: var(--ink);
-  border-color: var(--line-fuerte);
-}
-
-.hb {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  max-width: 620px;
-}
-.hb-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-/* Sin esto el bloque de título toma su ancho natural (la bajada es larga) y empuja el
-   "volver" a un renglón propio, donde parece parte del contenido y no la salida. */
-.hb-head > div:first-child {
-  flex: 1 1 320px;
-  min-width: 0;
-}
-.hb-head > .lnk {
-  flex: none;
-}
-.hb-head h2 {
-  font-family: var(--display);
-  font-stretch: var(--display-ancho);
-  font-weight: 800;
-  font-size: 22px;
-  margin: 0 0 4px;
-}
-.hb-limite,
-.hb-lista,
-.hb-alta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.hb-limite-in {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  max-width: 260px;
-}
-.hb-admins {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-/* La fila envuelve: en pantallas angostas, el chip de permisos (que es `nowrap`)
-   apretaba el mail hasta recortarlo — y ahí no se puede leer a quién le vas a sacar
-   el acceso, que es justo lo que hay que confirmar antes de tocar "quitar". */
-.hb-admin {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 9px 12px;
-}
-.hb-mail {
-  flex: 1 1 180px;
-  min-width: 0;
-  font-size: 14px;
-  word-break: break-all;
-}
-.hb-permisos {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--soft);
-  white-space: nowrap;
-}
-/* Destructivo pero secundario: no puede pesar más que el mail al que se lo vas a
-   sacar. Se despierta al pasar por encima. */
-.hb-quitar {
-  flex: none;
-  font-weight: 400;
-  color: var(--soft);
-  text-decoration: none;
-}
-.hb-quitar:hover {
-  color: var(--aviso-tx);
-  text-decoration: underline;
-}
-.hb-alta-fila {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.hb-alta-fila .cp-in {
-  flex: 1;
-  min-width: 0;
-}
-.hb-checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  font-size: 13.5px;
-}
-.hb-checks label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
 }
 
 /* ── Confirmaciones propias (reemplazan confirm/alert del navegador) ─────── */
@@ -6693,4 +9465,91 @@ mark {
   .ed-cx-est {
     grid-column: 2;
   }
+}
+
+/* ── "¿En qué materias te inscribiste?" por cuatrimestre (5-dic) ──
+   El título dice de cuál se pregunta; en julio vuelve a preguntar por el 2°: dentro de
+   Inscripción (.pk-segundo) y como franja en el inicio (.c2-aviso, ver SegundoCuatriAviso). */
+.pk-cuatri {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  vertical-align: 2px;
+  background: var(--tinta-bg);
+  color: var(--tinta);
+}
+.pk-segundo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--tinta-bg);
+  border: 1px solid var(--tinta-bg-2);
+}
+.pk-segundo p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--soft);
+}
+.pk-segundo b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* ── El nombre de la optativa, de la lista de UADE (5-dic) ──
+   Un buscador dentro del menú de la materia: la lista se abre debajo del campo, con
+   scroll propio, en orden alfabético. Ver OptativaPicker. */
+.sp-opt-lista {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: min(260px, 42vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.sp-opt-lista li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 8px;
+  padding: 7px 8px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.sp-opt-lista li.activa {
+  background: var(--tinta-bg);
+}
+.sp-opt-lista li.elegida .sp-opt-nom {
+  font-weight: 700;
+  color: var(--tinta);
+}
+.sp-opt-cod {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--soft);
+}
+.sp-opt-lista li small {
+  grid-column: 1 / -1;
+  font-size: 11.5px;
+  color: var(--soft);
+}
+.sp-opt-lista li.sp-opt-nada {
+  display: block;
+  cursor: default;
+  font-size: 12.5px;
+  color: var(--soft);
 }

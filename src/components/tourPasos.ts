@@ -18,6 +18,8 @@ export interface Step {
    * así que si el spotlight invita a tocar algo, tocarlo tiene que funcionar.
    */
   ctaSel?: string
+  /** Solo si se puede entrar con cuenta (sin Supabase el botón no existe). */
+  conCuenta?: boolean
 }
 
 /** Los pasos del alumno. Viven acá porque son parte de la app, no del componente. */
@@ -25,32 +27,40 @@ export const PASOS_ALUMNO: Step[] = [
   {
     sel: '#plan .mat',
     titulo: 'Marcá tus materias',
-    texto: 'Tocá una materia para poner su estado: pendiente, cursando, pend. de final o aprobada.',
+    texto: 'Tocá una materia para marcar cómo la llevás.',
   },
   {
     sel: '#plan .corr-btn',
     titulo: 'Correlativas',
-    texto: 'Este botón te muestra qué necesitás antes de una materia y qué habilita después.',
+    texto: 'Qué necesitás antes y qué habilita después.',
   },
   {
-    sel: '.nav-tiles .nav-tile:first-child',
+    sel: '.nt-arbol',
     titulo: 'Árbol de correlativas',
-    texto: 'Tocá una materia y vas a ver toda su cadena: lo que necesitás y lo que habilita.',
+    texto: 'Tocá una materia para ver su cadena.',
   },
   {
-    sel: '.nav-tiles .nav-tile:last-child',
+    // en la compu, la cabecera de la columna de la izquierda (o su botón de la esquina
+    // si está achicada); en el teléfono, su mitad de la barra de abajo
+    sel: '.lat-izq .drawer-head, .lat-izq .lat-ico, .lat-tab-izq',
     titulo: 'Notas',
-    texto: 'Cargá la nota de las materias aprobadas y mirá tu promedio.',
+    texto: 'Cargá tus notas y mirá tu promedio.',
+  },
+  {
+    sel: '.lat-der .drawer-head, .lat-der .lat-ico, .lat-tab-der',
+    titulo: 'Amigos y grupos',
+    texto: 'Sumá amigos, armá un grupo y mirá qué materias pueden cursar juntos.',
+    conCuenta: true,
   },
   {
     sel: '.head .actions',
     titulo: 'Opciones',
-    texto: 'Exportá un PDF o un backup, cambiá de carrera y más.',
+    texto: 'PDF, backup y más.',
   },
   {
     sel: '#plan .mat',
     titulo: '¡Ahora probá vos!',
-    texto: 'Empezá por esta: tocala y marcá cómo la llevás. Tu avance se calcula solo.',
+    texto: 'Tocala y marcá cómo la llevás.',
     cta: true,
     ctaTexto: 'Marcar una materia',
     ctaSel: '.mat',

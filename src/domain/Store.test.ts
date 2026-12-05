@@ -84,6 +84,11 @@ describe('Store · estados y notas', () => {
     expect(s.optName('OPT1')).toBe('Machine Learning')
     s.setOptName('OPT1', '   ')
     expect(s.optName('OPT1')).toBeUndefined()
+    // entra el nombre más largo de la lista de UADE (67); más de 80, se recorta
+    s.setOptName('OPT1', 'Herramientas Informáticas para la Gestión Hospitalaria y Sanatorial')
+    expect(s.optName('OPT1')).toHaveLength(67)
+    s.setOptName('OPT1', 'x'.repeat(100))
+    expect(s.optName('OPT1')).toHaveLength(80)
   })
 })
 

@@ -192,6 +192,9 @@ export class Espejo {
   }
 }
 
+/** Hasta cuántos caracteres puede tener el nombre de una optativa (RN-10). */
+export const MAX_NOMBRE_OPTATIVA = 80
+
 /**
  * Todo el estado del usuario que persiste en el navegador, para UN plan.
  *
@@ -310,12 +313,15 @@ export class DB {
     return this.copia({ notas })
   }
 
-  /** Nombre de una optativa. Vacío la borra; se recorta a 48 caracteres. */
+  /**
+   * Nombre de una optativa. Vacío la borra; se recorta a `MAX_NOMBRE_OPTATIVA`
+   * caracteres (eran 48 hasta que entró la lista de UADE, que tiene nombres de hasta 67).
+   */
   conOptName(cod: string, nombre: string): DB {
     const optNames = { ...this.optNames }
     const v = nombre.trim()
     if (v === '') delete optNames[cod]
-    else optNames[cod] = v.slice(0, 48)
+    else optNames[cod] = v.slice(0, MAX_NOMBRE_OPTATIVA)
     return this.copia({ optNames })
   }
 

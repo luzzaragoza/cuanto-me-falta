@@ -3,6 +3,7 @@ import type { MateriaUbicada } from '../domain/Plan'
 import { store, useDB } from '../state/store'
 import { avanceDe } from '../domain/Avance'
 import { useExitAnimation } from '../hooks/useExitAnimation'
+import { AchicarIco } from './Lateral'
 
 /** Agrupa las aprobadas por año, ordenadas por año ascendente. */
 function porAnio(mats: MateriaUbicada[]): [number, MateriaUbicada[]][] {
@@ -17,8 +18,12 @@ function porAnio(mats: MateriaUbicada[]): [number, MateriaUbicada[]][] {
 
 const NOTAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
-/** Drawer lateral para cargar/editar/borrar la nota de cierre de las materias aprobadas. */
-export function NotasPanel({ onClose }: { onClose: () => void }) {
+/**
+ * Cargar, editar y borrar la nota de cierre de las materias aprobadas. Vive a la
+ * IZQUIERDA (ver Lateral): `fijo` es la columna de la compu (se achica, no se cierra);
+ * si no, un panel que entra deslizándose desde ese borde.
+ */
+export function NotasPanel({ onClose, fijo = false }: { onClose: () => void; fijo?: boolean }) {
   const db = useDB()
   const av = avanceDe(db)
   const aprobadas = av.materiasEn('aprobada')
@@ -41,35 +46,34 @@ export function NotasPanel({ onClose }: { onClose: () => void }) {
       // Escape cierra primero el teclado abierto, después el panel: si no, editar
       // una nota y querer salir de ese paso te sacaba de todo.
       if (pad) setPad(null)
-      else requestClose()
+      else if (!fijo) requestClose()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [requestClose, pad])
+  }, [requestClose, pad, fijo])
 
   const ponerNota = (cod: string, n: number | null) => {
     store.setNota(cod, n)
     if (n != null) setPad(null)
   }
 
-  return (
-    <div
-      className={`drawer-wrap${closing ? ' closing' : ''}`}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) requestClose()
-      }}
-    >
-      <aside className="drawer" onAnimationEnd={onExitEnd}>
+  const panel = (
+      <aside
+        className={'drawer izq' + (fijo ? ' fijo' : '')}
+        onAnimationEnd={onExitEnd}
+        aria-label="Notas"
+      >
         <div className="drawer-head">
-          <div>
-            <h2>Notas</h2>
-            <p className="m-desc">
-              Nota de cierre de cada materia aprobada. El promedio es <b>sin aplazos</b>.
-            </p>
-          </div>
-          <button className="tv-close" type="button" onClick={requestClose} aria-label="Cerrar">
-            ×
-          </button>
+          <h2>Notas</h2>
+          {fijo ? (
+            <button className="tv-close lat-achicar" type="button" onClick={onClose} aria-label="Achicar Notas" title="Achicar">
+              <AchicarIco lado="izq" />
+            </button>
+          ) : (
+            <button className="tv-close" type="button" onClick={requestClose} aria-label="Cerrar">
+              ×
+            </button>
+          )}
         </div>
 
         {/* La tarjeta del promedio: el número en un disco, y al lado cuántas materias
@@ -82,11 +86,11 @@ export function NotasPanel({ onClose }: { onClose: () => void }) {
             </span>
           </span>
           <span className="np-tx">
-            <span className="np-cap">promedio</span>
+            <span className="np-cap">promedio sin aplazos</span>
             <span className="np-sub">
               {prom.conNota
-                ? `${prom.conNota} de ${aprobadas.length} ${aprobadas.length === 1 ? 'aprobada con nota' : 'aprobadas con nota'}`
-                : 'todavía no cargaste ninguna nota'}
+                ? `${prom.conNota} de ${aprobadas.length} con nota`
+                : 'sin notas'}
             </span>
             <span className="np-bar" role="img" aria-label={`${promPct}% de las aprobadas con nota`}>
               <i style={{ width: `${promPct}%` }} />
@@ -122,14 +126,7 @@ export function NotasPanel({ onClose }: { onClose: () => void }) {
         <div className="drawer-body">
           {grupos.length === 0 ? (
             <p className="notas-empty">
-              {aprobadas.length === 0 ? (
-                <>
-                  Todavía no marcaste materias como <b>aprobadas</b>. Cuando lo hagas, vas a poder
-                  cargarles la nota acá.
-                </>
-              ) : (
-                'Ya cargaste la nota de todas tus materias aprobadas.'
-              )}
+              {aprobadas.length === 0 ? 'Todavía no tenés materias aprobadas.' : 'Todas tienen nota.'}
             </p>
           ) : (
             grupos.map(([year, mats]) => {
@@ -205,12 +202,25 @@ export function NotasPanel({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        <div className="drawer-foot">
-          <button className="btn" type="button" onClick={requestClose}>
-            Listo
-          </button>
-        </div>
+        {!fijo && (
+          <div className="drawer-foot">
+            <button className="btn" type="button" onClick={requestClose}>
+              Listo
+            </button>
+          </div>
+        )}
       </aside>
+  )
+
+  if (fijo) return panel
+  return (
+    <div
+      className={`drawer-wrap izq${closing ? ' closing' : ''}`}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) requestClose()
+      }}
+    >
+      {panel}
     </div>
   )
 }

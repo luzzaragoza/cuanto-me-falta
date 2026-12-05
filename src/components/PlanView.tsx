@@ -7,6 +7,7 @@ import { toast } from '../lib/toast'
 import { Analytics } from '../lib/analytics'
 import { MateriaRow } from './MateriaRow'
 import { CorrPanel } from './CorrPanel'
+import { useCompaneros } from '../state/companeros'
 
 interface Props {
   db: DB
@@ -56,6 +57,7 @@ function TituloHito({ nombre, obtenido }: { nombre: string; obtenido: boolean })
 }
 
 export function PlanView({ db, openCod, onOpen, onVerArbol }: Props) {
+  const companeros = useCompaneros()
   const [corr, setCorr] = useState<Set<string>>(new Set())
   const [flash, setFlash] = useState<string | null>(null)
 
@@ -77,11 +79,9 @@ export function PlanView({ db, openCod, onOpen, onVerArbol }: Props) {
     const av = avanceDe(store.getSnapshot()).conteos
     Analytics.activacion(av.aprobadas + av.final + av.cursando) // suele ser LA activación
     Analytics.evento('anio_marcado')
-    const opts = plan.materias().filter((m) => m.year === year).length - cods.length
-    const cola = opts > 0 ? ' Las optativas quedan como estaban.' : ''
     toast.show(
       destino === 'aprobada'
-        ? `${year}° año: ${cods.length} materias aprobadas.${cola}`
+        ? `${year}° año: ${cods.length} materias aprobadas.`
         : `${year}° año: ${cods.length} materias sin marcar.`,
       'info',
       { label: 'Deshacer', run: () => store.setEstados(inverso) },
@@ -111,7 +111,9 @@ export function PlanView({ db, openCod, onOpen, onVerArbol }: Props) {
         <section className="year" key={anio.year}>
           <div className="yhead">
             <div className="ytx">
-              <h2 className="ytit">{anio.year}° año</h2>
+              <h2 className="ytit">
+                <span className="ytit-n">{anio.year}°</span> año
+              </h2>
               <span className="yres">{av ? `${av.aprobadas} de ${av.total} aprobadas` : ''}</span>
             </div>
             {/* Los mismos tres tramos que el mapa de arriba y que la barra del PDF:
@@ -151,6 +153,7 @@ export function PlanView({ db, openCod, onOpen, onVerArbol }: Props) {
                       nom={av0.nombreDe(m.cod)}
                       estado={db.states[m.cod] ?? 'pendiente'}
                       disponible={av0.disponible(m.cod)}
+                      companeros={companeros.get(`${plan.def.universidad}:${m.cod}`)}
                       abierto={openCod === m.cod}
                       flash={flash === m.cod}
                       corrAbierto={corr.has(m.cod)}

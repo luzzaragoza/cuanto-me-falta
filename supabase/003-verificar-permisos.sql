@@ -3,7 +3,7 @@
 -- └──────────────────────────────────────────────────────────────────────────┘
 --
 -- Cómo correrlo: Supabase → SQL Editor (Role: postgres) → pegar TODO → Run.
--- Requiere 001 y 002. Devuelve UNA TABLA de 17 filas + un TOTAL: se lee de un vistazo,
+-- Requiere 001 a 011. Devuelve UNA TABLA de 22 filas + un TOTAL: se lee de un vistazo,
 -- sin buscar en ningún log. (La primera versión reportaba por `RAISE NOTICE`, que el
 -- editor de Supabase no muestra: una verificación que no se ve no verifica nada.)
 --
@@ -17,6 +17,11 @@
 -- cuando la app consulta. Más determinista que tres navegadores y sin OAuth. Usa tres
 -- cuentas que YA existen (no inventa usuarios: las tablas de permisos apuntan a
 -- auth.users).
+--
+-- REESCRITA el 4-dic: la primera versión probaba el modelo de la 002 (permisos crear /
+-- editar / eliminar y cupo por admin). La 006 pasó el cupo a la universidad y la 010/011
+-- dejó tres roles sin grises y borró esas columnas: desde entonces esta verificación
+-- frenaba en el armado («column "crear" … does not exist»). Ahora prueba el modelo de hoy.
 
 create or replace function public.verificar_permisos()
 returns table (n int, chequeo text, esperado text, obtenido text, estado text)
@@ -27,12 +32,15 @@ declare
   v_admin  uuid;
   v_alumno uuid;
   v_planes int;
+  v_publicados int;
+  v_cod    text;
   casos    jsonb;
   caso     jsonb;
   actor    uuid;
   sent     text;
   filas    bigint;
   obt      text;
+  motivo   text;   -- el error de la base, para mostrarlo si no era el esperado
   res      jsonb := '[]'::jsonb;   -- sobrevive al deshacer: no es dato de la base
 begin
   -- ── Tres cuentas reales y distintas ──────────────────────────────────────
@@ -45,27 +53,35 @@ begin
   end if;
 
   begin  -- ═══ savepoint: NADA de lo que pasa acá adentro queda ═══
-    insert into public.universidad (id, nombre) values ('test-uni', 'Universidad de Prueba')
+    -- Una universidad de prueba: es "otra facultad", donde el admin de UADE no manda.
+    insert into public.universidad (id, nombre, limite_planes) values ('test-uni', 'Universidad de Prueba', 5)
       on conflict (id) do nothing;
 
     update public.perfil set rol = 'superadmin' where user_id = v_super;
     update public.perfil set rol = 'admin_uni'  where user_id = v_admin;
     update public.perfil set rol = 'estudiante' where user_id = v_alumno;
 
-    -- admin de UADE: crear ✓ · editar ✓ · eliminar ✗ · y lugar para UN plan más
+    -- El admin, habilitado SOLO en UADE. Desde la 010/011 no hay permisos a medias: un
+    -- admin habilitado puede TODO en su universidad (crear, editar, publicar, eliminar)
+    -- hasta el cupo. Y el cupo es de la universidad (006), no del admin: se deja lugar
+    -- para UN plan más.
+    delete from public.admin_uni where user_id in (v_admin, v_alumno);
+    insert into public.admin_uni (user_id, universidad_id, otorgado_por) values (v_admin, 'uade', v_super);
     v_planes := public.planes_de('uade');
-    insert into public.admin_uni (user_id, universidad_id, crear, editar, eliminar, limite_planes)
-    values (v_admin, 'uade', true, true, false, v_planes + 1)
-      on conflict (user_id, universidad_id) do update
-        set crear = true, editar = true, eliminar = false, limite_planes = v_planes + 1;
+    update public.universidad set limite_planes = v_planes + 1 where id = 'uade';
 
-    -- ── Los 17 chequeos, en orden (algunos usan lo que dejó el anterior) ────
+    -- Lo que depende de los datos de hoy, leído y no escrito a mano: cuántos planes hay
+    -- publicados, y una materia cualquiera de UADE para editar.
+    select count(*) into v_publicados from public.plan_publicado;
+    select cod into v_cod from public.materia where plan_id = 'uade-ing-informatica' order by cod limit 1;
+
+    -- ── Los 22 chequeos, en orden (algunos usan lo que dejó el anterior) ────
     -- tipo 'cuenta' = cuántas filas ve · tipo 'exec' = qué pasa al escribir
-    -- esperado: CUENTA:n · OK:n (filas afectadas) · ERROR (la política lo rechaza)
+    -- esperado: CUENTA:n · OK:n (filas afectadas) · ERROR (la base lo rechaza)
     casos := jsonb_build_array(
-      -- ═══ ESTUDIANTE ═══
-      jsonb_build_object('n', 1, 'actor', 'alumno', 'tipo', 'cuenta', 'esperado', 'CUENTA:4',
-        'desc', 'el alumno ve los 4 planes publicados',
+      -- ═══ ESTUDIANTE: la app, y nada más ═══
+      jsonb_build_object('n', 1, 'actor', 'alumno', 'tipo', 'cuenta', 'esperado', 'CUENTA:' || v_publicados,
+        'desc', 'el alumno ve los ' || v_publicados || ' planes publicados',
         'sql', 'select 1 from public.plan_publicado'),
       jsonb_build_object('n', 2, 'actor', 'alumno', 'tipo', 'exec', 'esperado', 'ERROR',
         'desc', 'el alumno NO puede crear un plan',
@@ -84,44 +100,59 @@ begin
       jsonb_build_object('n', 6, 'actor', 'alumno', 'tipo', 'exec', 'esperado', 'OK:0',
         'desc', 'el alumno NO puede ascenderse a superadmin',
         'sql', $q$update public.perfil set rol = 'superadmin' where user_id = '{alumno}'$q$),
-      -- ═══ ADMIN DE UADE (crear ✓ · editar ✓ · eliminar ✗) ═══
-      jsonb_build_object('n', 7, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'OK:1',
+      jsonb_build_object('n', 7, 'actor', 'alumno', 'tipo', 'exec', 'esperado', 'ERROR',
+        'desc', 'el alumno NO puede habilitarse como admin',
+        'sql', $q$insert into public.admin_uni (user_id, universidad_id) values ('{alumno}', 'uade')$q$),
+      -- ═══ ADMIN DE UADE: todo en SU universidad, hasta el cupo ═══
+      jsonb_build_object('n', 8, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'OK:1',
         'desc', 'el admin crea un plan en SU universidad',
         'sql', $q$insert into public.plan (id, universidad_id, codigo, anio, carrera)
                   values ('test-admin-1', 'uade', '9002', 2026, 'Plan de Prueba')$q$),
-      jsonb_build_object('n', 8, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'ERROR',
+      jsonb_build_object('n', 9, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'ERROR',
         'desc', 'el admin NO puede crear en OTRA universidad (pasando el id a mano)',
         'sql', $q$insert into public.plan (id, universidad_id, codigo, anio, carrera)
                   values ('test-admin-2', 'test-uni', '9003', 2026, 'Ajena')$q$),
-      jsonb_build_object('n', 9, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'OK:1',
+      jsonb_build_object('n', 10, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'OK:1',
         'desc', 'el admin edita una materia de su universidad',
         'sql', $q$update public.materia set nom = 'Editada por el admin'
-                   where plan_id = 'uade-ing-informatica' and cod = '3.4.069'$q$),
-      jsonb_build_object('n', 10, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'OK:0',
-        'desc', 'el admin NO puede borrar (no tiene el permiso eliminar)',
-        'sql', $q$delete from public.plan where id = 'test-admin-1'$q$),
+                   where plan_id = 'uade-ing-informatica' and cod = '{cod}'$q$),
       jsonb_build_object('n', 11, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'ERROR',
-        'desc', 'el admin NO puede pasarse del límite de planes',
+        'desc', 'el admin NO puede pasarse del cupo de su universidad',
         'sql', $q$insert into public.plan (id, universidad_id, codigo, anio, carrera)
-                  values ('test-admin-3', 'uade', '9004', 2026, 'Pasada de limite')$q$),
+                  values ('test-admin-3', 'uade', '9004', 2026, 'Pasada de cupo')$q$),
       jsonb_build_object('n', 12, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'ERROR',
         'desc', 'el admin NO puede mudar su plan a otra universidad',
         'sql', $q$update public.plan set universidad_id = 'test-uni' where id = 'test-admin-1'$q$),
       jsonb_build_object('n', 13, 'actor', 'admin', 'tipo', 'cuenta', 'esperado', 'CUENTA:1',
         'desc', 'el admin SÍ ve el borrador que creó',
-        'sql', $q$select 1 from public.plan where estado = 'borrador'$q$),
-      jsonb_build_object('n', 14, 'actor', 'admin', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'sql', $q$select 1 from public.plan where id = 'test-admin-1' and estado = 'borrador'$q$),
+      jsonb_build_object('n', 14, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'OK:0',
+        'desc', 'el admin NO puede agrandarse el cupo',
+        'sql', $q$update public.universidad set limite_planes = 99 where id = 'uade'$q$),
+      jsonb_build_object('n', 15, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'ERROR',
+        'desc', 'el admin NO puede habilitar a otra persona',
+        'sql', $q$insert into public.admin_uni (user_id, universidad_id) values ('{alumno}', 'uade')$q$),
+      jsonb_build_object('n', 16, 'actor', 'admin', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
         'desc', 'el admin NO ve el progreso de un alumno',
         'sql', 'select 1 from public.progreso where user_id = ''{alumno}'''),
-      -- ═══ SUPERADMIN ═══
-      jsonb_build_object('n', 15, 'actor', 'super', 'tipo', 'exec', 'esperado', 'OK:1',
+      jsonb_build_object('n', 17, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'el admin SÍ puede borrar un plan de su universidad',
+        'sql', $q$delete from public.plan where id = 'test-admin-1'$q$),
+      -- ═══ SUPERADMIN: permisos y cupos, en cualquier universidad ═══
+      jsonb_build_object('n', 18, 'actor', 'super', 'tipo', 'exec', 'esperado', 'OK:1',
         'desc', 'el superadmin crea en cualquier universidad',
         'sql', $q$insert into public.plan (id, universidad_id, codigo, anio, carrera)
                   values ('test-super-1', 'test-uni', '9005', 2026, 'De otra uni')$q$),
-      jsonb_build_object('n', 16, 'actor', 'super', 'tipo', 'exec', 'esperado', 'OK:1',
-        'desc', 'el superadmin puede borrar',
+      jsonb_build_object('n', 19, 'actor', 'admin', 'tipo', 'exec', 'esperado', 'OK:0',
+        'desc', '…y el admin de UADE NO puede borrar ese plan de otra universidad',
         'sql', $q$delete from public.plan where id = 'test-super-1'$q$),
-      jsonb_build_object('n', 17, 'actor', 'super', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+      jsonb_build_object('n', 20, 'actor', 'super', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'el superadmin sí puede borrarlo',
+        'sql', $q$delete from public.plan where id = 'test-super-1'$q$),
+      jsonb_build_object('n', 21, 'actor', 'super', 'tipo', 'exec', 'esperado', 'ERROR',
+        'desc', 'ni el superadmin puede bajar el cupo por debajo de lo ya cargado',
+        'sql', $q$update public.universidad set limite_planes = 1 where id = 'uade'$q$),
+      jsonb_build_object('n', 22, 'actor', 'super', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
         'desc', 'NI EL SUPERADMIN ve el progreso de un alumno',
         'sql', 'select 1 from public.progreso where user_id = ''{alumno}''')
     );
@@ -132,12 +163,14 @@ begin
                  when 'admin' then v_admin
                  else v_alumno
                end;
-      sent := replace(replace(caso->>'sql', '{alumno}', v_alumno::text), '{admin}', v_admin::text);
+      sent := replace(replace(replace(caso->>'sql', '{alumno}', v_alumno::text), '{admin}', v_admin::text),
+                      '{cod}', coalesce(v_cod, ''));
 
       -- hacerse pasar por el usuario: el claim `sub` es lo que lee auth.uid()
       perform set_config('request.jwt.claims',
                          json_build_object('sub', actor, 'role', 'authenticated')::text, true);
       execute 'set local role authenticated';
+      motivo := null;
       begin
         if caso->>'tipo' = 'cuenta' then
           execute 'select count(*) from (' || sent || ') q' into filas;
@@ -148,7 +181,8 @@ begin
           obt := 'OK:' || filas;
         end if;
       exception when others then
-        obt := 'ERROR';   -- la política lo rechazó
+        obt := 'ERROR';
+        motivo := sqlerrm;   -- la política lo rechazó
       end;
       execute 'set local role postgres';
 
@@ -156,7 +190,8 @@ begin
         'n', (caso->>'n')::int,
         'chequeo', caso->>'desc',
         'esperado', caso->>'esperado',
-        'obtenido', obt,
+        'obtenido', case when obt <> caso->>'esperado' and motivo is not null
+                         then obt || ' — ' || motivo else obt end,
         'estado', case when obt = caso->>'esperado' then '✓' else '✗  REVISAR' end);
     end loop;
 
@@ -176,7 +211,7 @@ begin
     union all
     select 99,
            'TOTAL',
-           '17 ✓',
+           '22 ✓',
            (count(*) filter (where x->>'estado' = '✓'))::text || ' de ' || count(*)::text,
            case when count(*) filter (where x->>'estado' <> '✓') = 0
                 then '✓✓✓  TODO BIEN'

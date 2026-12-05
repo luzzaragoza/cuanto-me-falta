@@ -14,9 +14,18 @@ import { PlanActivo } from '../state/planActivo'
  * el mundo, que es exactamente lo que hay que hacer si cambian los términos.
  */
 export class Consentimiento {
-  /** Versión vigente de los TyC/Privacidad. Subirla re-pide consentimiento. */
-  static readonly VERSION = '2026-07'
+  /**
+   * Versión vigente de la Privacidad. Subirla se lo vuelve a pedir a quien ya tenía cuenta,
+   * pero sin cortarle nada: aparece una franja (`PrivacidadAviso`) y, hasta que acepte,
+   * su avance sigue sincronizando con los términos que había aceptado.
+   *
+   * 2026-12-03: las estadísticas anónimas para universidades. Solo entran las cuentas que
+   * aceptaron ESTA versión o una posterior — quien no acepta, no cuenta.
+   */
+  static readonly VERSION = '2026-12-03'
   private static readonly KEY = 'cmf-consent'
+  /** Qué versión ya se le avisó en este dispositivo (aceptada o no). */
+  private static readonly KEY_AVISO = 'cmf-privacidad-avisada'
 
   readonly version: string
   readonly fecha: string // ISO
@@ -52,6 +61,40 @@ export class Consentimiento {
   guardar(): void {
     try {
       localStorage.setItem(Consentimiento.KEY, JSON.stringify(this.aJSON()))
+    } catch {
+      /* modo incógnito, etc. */
+    }
+  }
+
+  /** De dos registros, el que se aceptó último (el que vale). */
+  static masNuevo(
+    a: Consentimiento | undefined,
+    b: Consentimiento | undefined,
+  ): Consentimiento | undefined {
+    if (!a) return b
+    if (!b) return a
+    return a.fecha >= b.fecha ? a : b
+  }
+
+  /**
+   * ¿Va la franja de "actualizamos la privacidad"? Solo para quien ya había aceptado una
+   * versión anterior (a quien entra por primera vez se la pide el modal) y todavía no la vio.
+   */
+  static pideActualizar(c: Consentimiento | null, avisada: string | null): boolean {
+    return c !== null && !c.vigente && avisada !== Consentimiento.VERSION
+  }
+
+  static avisada(): string | null {
+    try {
+      return localStorage.getItem(Consentimiento.KEY_AVISO)
+    } catch {
+      return null
+    }
+  }
+
+  static marcarAvisada(): void {
+    try {
+      localStorage.setItem(Consentimiento.KEY_AVISO, Consentimiento.VERSION)
     } catch {
       /* modo incógnito, etc. */
     }
@@ -425,7 +468,8 @@ function fusionarDeATres(base: RemoteData, local: RemoteData, remoto: RemoteData
   return new RemoteData(
     local.planActivo,
     planes,
-    remoto.consentimiento ?? local.consentimiento,
+    // el que se aceptó último: si no, un dispositivo con la versión vieja pisaría la nueva
+    Consentimiento.masNuevo(remoto.consentimiento, local.consentimiento),
   )
 }
 
@@ -444,7 +488,9 @@ function volcarALocal(data: RemoteData): void {
   }
   localStorage.setItem('cmf-plan-activo', data.planActivo)
   // el consentimiento viaja con los datos: aceptado en un dispositivo, vale en todos
-  if (data.consentimiento) {
+  // …salvo que acá ya haya uno más nuevo (aceptaste la versión vigente en este y no en aquel)
+  const actual = Consentimiento.leer() ?? undefined
+  if (data.consentimiento && Consentimiento.masNuevo(data.consentimiento, actual) === data.consentimiento) {
     try {
       localStorage.setItem('cmf-consent', JSON.stringify(data.consentimiento))
     } catch {
