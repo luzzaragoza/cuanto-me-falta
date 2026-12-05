@@ -8,10 +8,31 @@ function tieneStorage(): boolean {
   return typeof localStorage !== 'undefined'
 }
 
+/**
+ * Quien llega desde la página de una carrera (`/uade/…`, las que encuentra Google)
+ * entra con `?carrera=<id>`: si es su primera vez, la app abre en esa carrera y la
+ * bienvenida ya la trae elegida. A quien ya tiene una carrera no se la cambia: puede
+ * haber tocado el link por curiosidad, y cambiar de carrera está a un toque.
+ * El parámetro se saca de la barra para que no quede en el historial ni al recargar.
+ */
+function tomarCarreraDeLaUrl(): void {
+  if (typeof location === 'undefined') return
+  const params = new URLSearchParams(location.search)
+  const id = params.get('carrera')
+  if (id === null) return
+  params.delete('carrera')
+  const resto = params.toString()
+  history.replaceState(history.state, '', location.pathname + (resto ? `?${resto}` : '') + location.hash)
+  if (existePlan(id) && !localStorage.getItem(PLAN_ACTIVO_KEY)) {
+    localStorage.setItem(PLAN_ACTIVO_KEY, id)
+  }
+}
+
 /** Id del plan activo (o el por defecto). Seguro fuera del navegador (tests). */
 function idDelPlanActivo(): string {
   if (!tieneStorage()) return PLAN_POR_DEFECTO
   try {
+    tomarCarreraDeLaUrl()
     const id = localStorage.getItem(PLAN_ACTIVO_KEY)
     return id && existePlan(id) ? id : PLAN_POR_DEFECTO
   } catch {

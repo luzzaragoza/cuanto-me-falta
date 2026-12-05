@@ -68,7 +68,7 @@ flowchart TB
 - **`src/state`** — el puente y el I/O: la instancia única del `Store`, el hook `useDB()`, y los repositorios contra Supabase (`RepositorioPlanes`, `Sync`, `Auth`, `RefrescoDePlanes`, `Grupos`, `Amigos`, `Packs`).
 - **`src/domain`** — el corazón: `Plan` (el plan como grafo, con sus índices derivados), `DB` (el avance del alumno, inmutable, dueña de sus propias transiciones), `Store` (persiste y notifica) y `Avance` (todas las métricas derivadas).
 - **`src/data`** — el modelo académico como objetos (`model.ts`), la forma del JSON que cruza la frontera (`json.ts`) y los planes curados.
-- **`src/lib`** — el resto de la lógica de negocio, también como objetos: `Borrador` y `Diff` (el editor), `Validacion` (las reglas de un plan), `SesionAdmin` y `Cupo` (permisos), `Pasos` e `Historial` (la carga de un plan), `RemoteData` (la sincronización), `Analytics`, `Archivo`, `Foto`, `ToastBus`. Tres módulos son **funciones puras** a propósito, porque transforman datos y no tienen estado que proteger: `arbolPlano.ts` (el plano del árbol), `grupos.ts` (qué lista se comparte, el cruce de listas, el código de invitación), `amigos.ts` (el cruce con un amigo y quién puede cursar cada materia), `packs.ts` (el año de la inscripción, el número de pack y las materias del año) y `altaPlan.ts` (leer la lista de materias y de correlativas pegada del PDF).
+- **`src/lib`** — el resto de la lógica de negocio, también como objetos: `Borrador` y `Diff` (el editor), `Validacion` (las reglas de un plan), `SesionAdmin` y `Cupo` (permisos), `Pasos` e `Historial` (la carga de un plan), `RemoteData` (la sincronización), `Analytics`, `Archivo`, `Foto`, `ToastBus`. Tres módulos son **funciones puras** a propósito, porque transforman datos y no tienen estado que proteger: `arbolPlano.ts` (el plano del árbol), `grupos.ts` (qué lista se comparte, el cruce de listas, el formato de los códigos de amigo), `amigos.ts` (el cruce con un amigo y quién puede cursar cada materia), `packs.ts` (el año de la inscripción, el número de pack y las materias del año) y `altaPlan.ts` (leer la lista de materias y de correlativas pegada del PDF).
 - **`src/admin`** — la administración de planes (`#admin`), en un **chunk aparte** que el estudiante nunca descarga: la lista, el editor, el alta de plan (`AltaPlan`) y *Permisos y cupos* (`PanelSuper`), la pantalla del superadmin. No tiene lógica propia: usa el mismo `Plan`, el mismo árbol (`TreeView`, en modo edición) y el mismo validador que la app del alumno.
 
 **El dominio como objetos.** El mismo corte, visto por clases (ADR-13). El rombo marca composición: la clase es dueña de las que contiene y las arma en su constructor.
@@ -216,9 +216,10 @@ cuanto-me-falta/
 │   ├── lib/               # Borrador · Diff · Validacion · SesionAdmin · arbolPlano · RemoteData · grupos · amigos · packs · altaPlan …
 │   ├── styles/global.css  # Design tokens + estilos
 │   └── types.ts           # DB · Perfil · Espejo · MateriaCustom — el avance del alumno
-├── supabase/              # Migraciones SQL, en orden (001 … 018)
+├── supabase/              # Migraciones SQL, en orden (001 … 023)
 ├── e2e/                   # Tests end-to-end (Playwright)
 ├── public/                # PWA: manifest, service worker, íconos, OG
+├── scripts/               # gen-paginas (páginas para Google, en el build), gen-seed-planes, gen-icons …
 ├── .github/workflows/     # Pipeline CI/CD
 ├── docs/                  # Esta documentación
 └── legacy/                # Versión original (HTML autocontenido), preservada
@@ -459,6 +460,7 @@ sequenceDiagram
 
 ## 4.9 Servicios de soporte
 
+- **Páginas para buscadores:** la app es una sola página que arma todo con JavaScript y muestra el avance de cada uno, así que para Google no hay nada que leer. En el build (`scripts/gen-paginas.mjs`, con la lógica pura en `lib/paginasSeo.ts`) se escribe una página de HTML plano por carrera (`/uade/ingenieria-en-informatica/`: las materias año por año con sus correlativas y lo que habilita cada una), una por universidad y el `sitemap.xml` (avisado en `robots.txt`). Cada una tiene su título, descripción, `canonical` y migas en JSON-LD, dice que no es oficial, y su botón abre la app con `?carrera=<id>`: si es la primera visita, la app arranca en esa carrera (`state/planActivo.ts`). Se arman con los planes del bundle; un plan que solo está en la base no tiene página hasta que entra al repo.
 - **PWA:** `manifest.webmanifest`, service worker (`sw.js`), íconos estándar y *maskable*, metadatos Open Graph y dominio propio (`CNAME`). Instalable y utilizable offline.
 - **Analítica (opcional y anónima):** una capa propia (`lib/analytics.ts`) desacopla la aplicación del proveedor. Hoy usa Umami (sin cookies, sin datos personales, sin banner de consentimiento); cambiar a Plausible u apagarla es tocar variables de entorno, no código de la app. Se desactiva sola en entornos locales para no ensuciar métricas. Registra eventos de producto (activación, backups, exportes), nunca contenido del usuario.
 

@@ -301,3 +301,157 @@
   font-weight: 900;
   letter-spacing: -0.02em;
 }
+
+/* ══ La hoja del export (5-dic: "en el export pdf jugá con el nuevo diseño") ══
+   La misma hoja, en el idioma de la app: papel blanco (es para imprimir: el crema va en
+   las tarjetas, no en toda la hoja), Fraunces en los números, rótulos en versalitas de
+   Archivo en lugar del mono (el mono queda para los códigos, que es lo que es), dorado
+   para lo que se destaca y círculos donde había cuadraditos. La marca es la de siempre:
+   el casillero amarillo con el ¿ azul, y el nombre en tinta.
+   La medida no cambia: el e2e imprime la hoja y cuenta UNA carilla. */
+:root[data-tema='original'] #print-summary {
+  --px-mono: #7a7367;
+  --px-sec: #5c564c;
+  --px-riel: #ebe6db;
+  --px-tenue: #9a9387;
+  --px-pie: #6b655b;
+  --px-pie-linea: var(--ink);
+}
+:root[data-tema='original'] #print-summary :is(.ps-kicker, .ps-stat-l, .ps-plan) {
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+/* cabecera: la regla de tinta debajo, como la de la app */
+:root[data-tema='original'] #print-summary .ps-head {
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--ink);
+}
+:root[data-tema='original'] #print-summary .ps-name {
+  font-size: 34px;
+  font-variation-settings: 'opsz' 96;
+}
+:root[data-tema='original'] #print-summary .ps-sub {
+  margin-top: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+:root[data-tema='original'] #print-summary .ps-av {
+  width: 50px;
+  height: 50px;
+  background: var(--oro);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--line-fuerte);
+}
+:root[data-tema='original'] #print-summary .ps-logo {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+/* las tarjetas, más redondas */
+:root[data-tema='original'] #print-summary :is(.ps-hero, .ps-stat, .ps-titulos, .ps-lista) {
+  border-radius: var(--r-lg);
+}
+
+/* el avance: el número en Fraunces negra, con la pasada de resaltador dorado */
+:root[data-tema='original'] #print-summary .ps-stat-n {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'opsz' 144;
+}
+:root[data-tema='original'] #print-summary .ps-stat-n.verde {
+  align-self: flex-start;
+  padding: 0 4px;
+  margin-left: -4px;
+  color: var(--ink);
+  background: linear-gradient(transparent 58%, var(--resalta) 58% 88%, transparent 88%);
+}
+:root[data-tema='original'] #print-summary .ps-stat-n.vacio {
+  font-family: var(--sans);
+  font-weight: 700;
+  letter-spacing: normal;
+}
+:root[data-tema='original'] #print-summary .ps-stat-s {
+  font-weight: 600;
+  color: var(--px-sec);
+}
+
+/* los títulos del plan son el premio: en dorado */
+:root[data-tema='original'] #print-summary .ps-titulos {
+  background: var(--oro-bg);
+  box-shadow: inset 0 0 0 1px var(--oro-line);
+}
+:root[data-tema='original'] #print-summary .ps-titulos .ps-stat-l {
+  color: var(--oro-tx);
+}
+:root[data-tema='original'] #print-summary .ps-hito-f b {
+  color: var(--oro-tx);
+  font-weight: 900;
+}
+
+/* la leyenda y las listas: círculos, como los puntos del mapa */
+:root[data-tema='original'] #print-summary .ps-legend i {
+  border-radius: 50%;
+}
+:root[data-tema='original'] #print-summary .ps-lista-h {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: normal;
+}
+/* cada materia con la barra de su estado a la izquierda, como las filas del plan */
+:root[data-tema='original'] #print-summary .ps-lista li:not(.ps-mas) {
+  padding-left: 10px;
+  box-shadow: inset 2px 0 0 var(--barra, var(--line-fuerte));
+}
+:root[data-tema='original'] #print-summary .ps-lista:has(.g-cu) {
+  --barra: var(--px-cursando);
+}
+:root[data-tema='original'] #print-summary .ps-lista:has(.g-fi) {
+  --barra: var(--fi);
+}
+
+/* cada año: el número grande en dorado y "AÑO" en versalitas, como en el plan */
+:root[data-tema='original'] #print-summary .ps-anio {
+  grid-template-columns: 62px 1fr 48px;
+}
+:root[data-tema='original'] #print-summary .ps-anio-l {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+:root[data-tema='original'] #print-summary .ps-anio-l b {
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--oro);
+}
+
+/* el pie: la regla de tinta cierra la hoja como la abrió */
+:root[data-tema='original'] #print-summary .ps-foot {
+  border-top-width: 1.5px;
+}
+:root[data-tema='original'] #print-summary .ps-legal {
+  font-weight: 500;
+}
+:root[data-tema='original'] #print-summary .ps-legal strong {
+  font-weight: 700;
+}

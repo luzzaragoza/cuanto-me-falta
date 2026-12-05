@@ -28,7 +28,8 @@ const IconShare = () => (
  * explicar el gesto, así que el botón primario cierra y el texto cuenta los pasos.
  *
  * Tres salidas, y la diferencia entre dos de ellas importa: **"Ahora no" es un
- * después** (vuelve a aparecer la próxima vez que abra la app) y "No mostrar más" es
+ * después** (vuelve a aparecer a los 10 días: antes era en la apertura siguiente, y
+ * molestaba) y "No mostrar más" es
  * un no (no vuelve nunca). Antes había una sola, y cerrarla —por lo que fuera, incluso
  * tocando afuera sin querer— valía como "no" definitivo: la invitación se gastaba en
  * el peor momento posible, que es cuando la persona todavía no la leyó.

@@ -735,3 +735,26 @@ test('un plan bajado del backend (caché) reemplaza al del bundle', async ({ pag
   await expect(page.locator('.hero-tit')).toHaveText('Tu carrera: 52 materias')
   await expect(page.locator('#plan')).toContainText('Fundamentos de Informática')
 })
+
+test('el link de una página de carrera (?carrera=) abre la app en esa carrera, solo la primera vez', async ({
+  page,
+}) => {
+  // primera vez: sin carrera guardada → queda la del link, y el parámetro se va de la barra
+  await page.evaluate(() => localStorage.removeItem('cmf-plan-activo'))
+  await page.goto('/?carrera=uade-tec-desarrollo-software')
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('cmf-plan-activo')))
+    .toBe('uade-tec-desarrollo-software')
+  expect(new URL(page.url()).search).toBe('')
+
+  // ya tiene carrera: el link no se la cambia
+  await page.goto('/?carrera=uade-ing-informatica')
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('cmf-plan-activo')))
+    .toBe('uade-tec-desarrollo-software')
+
+  // un id que no existe no rompe nada
+  await page.evaluate(() => localStorage.removeItem('cmf-plan-activo'))
+  await page.goto('/?carrera=no-existe')
+  expect(await page.evaluate(() => localStorage.getItem('cmf-plan-activo'))).toBeNull()
+})

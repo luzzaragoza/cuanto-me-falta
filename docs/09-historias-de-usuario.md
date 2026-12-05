@@ -382,8 +382,8 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 
 **Criterios de aceptación**
 
-1. **Dado** que tengo la sesión iniciada, **cuando** creo un grupo, **entonces** obtengo un código y un link para mandar por mensaje.
-2. **Dado** un link de invitación, **cuando** lo abro, **entonces** caigo en «Sumarme a un grupo» con el código ya puesto.
+1. **Dado** que tengo amigos, **cuando** creo un grupo, **entonces** elijo a cuáles invito, y desde el grupo puedo invitar a otros amigos más tarde.
+2. **Dado** que un amigo me invitó a un grupo, **cuando** abro la pestaña Grupos, **entonces** veo el grupo, quién me invitó y cuántas son, y entro solo si toco **Aceptar**; hasta entonces el grupo no ve nada mío.
 3. **Dado** que estoy en un grupo, **cuando** lo abro, **entonces** veo las materias que tienen disponibles dos o más personas: primero las de todo el grupo, después las que puedo yo con alguien más (con quiénes), y al final las del resto.
 4. **Dado** una materia en común, **cuando** la miro, **entonces** dice de qué año y cuatrimestre es en **mi** plan, aunque en la carrera de otra persona caiga en otro lado.
 5. **Dado** una materia en común que está en mi plan, **cuando** toco el árbol, **entonces** se abre enfocado en ella, y al volver sigo en el grupo.

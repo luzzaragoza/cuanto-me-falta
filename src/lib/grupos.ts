@@ -261,11 +261,6 @@ export function formatoCodigo(codigo: string): string {
   return codigo.length === 8 ? `${codigo.slice(0, 4)}-${codigo.slice(4)}` : codigo
 }
 
-/** El link que se manda por WhatsApp. Abre la app con el panel del grupo listo para unirse. */
-export function linkDeInvitacion(codigo: string, base: string): string {
-  return `${base.replace(/#.*$/, '')}#grupo=${codigo}`
-}
-
 /** "hace 5 min", "hace 3 días": cuán fresca es la lista de cada una. */
 export function haceCuanto(iso: string, ahora: number = Date.now()): string {
   const t = Date.parse(iso)
