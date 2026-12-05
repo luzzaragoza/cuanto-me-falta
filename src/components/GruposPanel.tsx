@@ -104,7 +104,7 @@ function QueSeComparte({ amigos = false }: { amigos?: boolean }) {
     <p className="gr-aviso">
       {amigos
         ? 'Si te acepta, se ven el nombre, el mail, la foto de Google, la carrera y las materias disponibles. Nada más.'
-        : 'El grupo ve tu nombre, tu foto de Google, tu carrera y tus materias disponibles. Nada más.'}{' '}
+        : 'El grupo ve tu perfil y tus materias disponibles.'}{' '}
       <a href={`${base}privacidad.html`} target="_blank" rel="noreferrer">
         Privacidad
       </a>
@@ -712,7 +712,7 @@ function TarjetaInvitacion({ inv }: { inv: InvitacionGrupo }) {
         />
       )}
       <p className="gr-invitacion-nota">
-        Si aceptás, el grupo ve tu nombre, tu foto de Google, tu carrera y las materias que tenés disponibles.
+        Si aceptás, el grupo ve tu perfil y tus materias disponibles.
       </p>
       {error && <p className="gr-error">{error}</p>}
       <div className="gr-acciones">
@@ -880,7 +880,7 @@ function FormCrear({
         id="gr-nombre"
         className="gr-input"
         type="text"
-        placeholder="Las de Sistemas"
+        placeholder="Nombre"
         maxLength={MAX_NOMBRE}
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}

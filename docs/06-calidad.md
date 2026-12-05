@@ -10,6 +10,7 @@ La aplicación maneja el dato más sensible de un estudiante — su avance real 
 | Integridad de datos | Vitest | Que los planes **reales** del repo pasen el validador sin errores | 10 tests |
 | End-to-end | Playwright (Chromium) | Los flujos reales del usuario en el navegador, en escritorio y en teléfono | 26 escenarios |
 | Estático | TypeScript estricto + oxlint | Tipos y errores de código antes de ejecutar | — |
+| Skills de los agentes | `npm run lint:skills` | Que cada skill de `.claude/skills` tenga cuándo usarla, pasos numerados, tabla "Si algo falla", spec y evals ([11-skills](11-skills.md)) | 3 skills |
 
 En total, **447 tests automatizados** (421 de Vitest y 26 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
 

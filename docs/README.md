@@ -14,6 +14,7 @@ Documentación completa del proyecto: presentación, requerimientos, casos de us
 | B | [Glosario](08-glosario.md) | Términos académicos y técnicos usados en el proyecto |
 | C | [Historias de usuario](09-historias-de-usuario.md) | Épicas, historias y criterios de aceptación (Gherkin) |
 | D | [Matriz de trazabilidad](10-trazabilidad.md) | RF → HU → CU → RN → cómo se verifica cada uno |
+| E | [Skills](11-skills.md) | Cómo se construyen, usan, miden, evalúan y mejoran las skills de los agentes |
 
 **Enlaces rápidos**
 
