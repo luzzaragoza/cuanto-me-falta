@@ -215,6 +215,6 @@ Al crear el plan se abre el editor. El plan queda en borrador: los alumnos no lo
 
 **¿Los datos del plan son oficiales?** No — es un proyecto independiente, sin afiliación con UADE. Las materias y correlativas se cargan a mano —hoy, desde la administración de cada universidad— y pueden tener errores: ante cualquier decisión importante, verificá con la información oficial de la facultad.
 
-**Encontré un error o tengo una idea.** ¡Genial! Opciones → **Enviar feedback**. Si podés, contá también la **versión** que dice al pie del menú de Opciones (algo como `v2026.08.08·85803d8`): con eso sé exactamente qué estás viendo.
+**Encontré un error o tengo una idea.** ¡Genial! Opciones → **Enviar feedback**. Si podés, contá también la **versión** que dice al pie del menú de Opciones (algo como `v2026.08.08·85803d8`): con eso sé exactamente qué estás viendo. También podés escribir a marinaluzzaragoza@gmail.com con el asunto «Contacto ¿Cuánto me falta?» (el mail figura en los Términos, la Privacidad y la página de error 404).
 
 **¿Tengo la última versión?** Al pie de **Opciones** aparece la versión instalada en ese dispositivo: la fecha del último cambio y un código corto. Si la instalaste como app y sospechás que quedó vieja, cerrala del todo y volvé a abrirla.
