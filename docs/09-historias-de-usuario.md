@@ -36,6 +36,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 2. **Dado** que completo la bienvenida, **cuando** ingreso, **entonces** veo el plan completo organizado por año y cuatrimestre, con todas las materias en «Pendiente» y sin haber creado ninguna cuenta.
 3. **Dado** que no cambio la carrera propuesta, **cuando** confirmo, **entonces** se usa el plan por defecto (Ingeniería en Informática).
 4. **Dado** que es mi primera visita, **cuando** entro, **entonces** el tutorial se ejecuta una única vez y no vuelve a aparecer por sí solo en visitas posteriores.
+5. **Dado** que ya usé la aplicación con mi cuenta en otro dispositivo, **cuando** abro la bienvenida y toco «Entrar con Google» (lo primero que ofrece), **entonces** entro directo con mi carrera y mis materias, sin volver a elegir la carrera.
 
 ### HU-02 · Cambiar de carrera
 
@@ -424,11 +425,13 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 
 **Criterios de aceptación**
 
-1. **Dado** que se abre la inscripción, **cuando** abro «Amigos y grupos», **entonces** veo el cuatrimestre que viene y a qué pack se anota cada amiga.
+1. **Dado** que se abre la inscripción, **cuando** abro «Amigos y grupos», **entonces** veo el año que viene y a qué pack se anota cada amiga.
 2. **Dado** que alguien de mi carrera ya cargó su pack, **cuando** miro la lista, **entonces** veo el número en su año, sin su nombre ni cuántas personas lo eligieron.
 3. **Dado** un número de la lista, **cuando** lo toco, **entonces** queda puesto en el formulario, listo para guardar.
 4. **Dado** que guardo el mismo pack que una amiga, **cuando** miro el bloque, **entonces** dice «con vos» al lado de ella.
-5. **Dado** que alguien no es mi amiga, **cuando** mira los packs, **entonces** no puede saber cuál es el mío.
+5. **Dado** que alguien no es mi amiga, **cuando** mira los packs, **entonces** no puede saber cuál es el mío ni en qué materias quedé.
+6. **Dado** que elegí mi pack, **cuando** destildo las materias que dejé y sumo las que agregué a mano, **entonces** mis amigas ven en cuáles quedé y en cuántas coincidimos.
+7. **Dado** que dejo tildado «Marcar como cursando las del 1° cuatrimestre», **cuando** guardo, **entonces** esas materias quedan «cursando» en mi plan (las del 2° no, y lo aprobado no se pisa), y puedo deshacerlo.
 
 ### HU-30 · Reconocer a cada persona por su foto
 

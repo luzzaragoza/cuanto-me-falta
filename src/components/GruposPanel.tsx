@@ -12,8 +12,8 @@ import { useSession, Auth } from '../state/auth'
 import { Grupos, useGrupos, type Grupo } from '../state/grupos'
 import { Amigos, useAmigos } from '../state/amigos'
 import { compararConAmigo, linkDeAmistad, mensajeDeAmistad, type Amigo, type FilaAmigo } from '../lib/amigos'
-import { Packs, usePacks } from '../state/packs'
-import { textoPeriodo } from '../lib/packs'
+import { Packs, nombreDeMateria, usePacks } from '../state/packs'
+import { materiasEnComun, type PackElegido } from '../lib/packs'
 import { FotoPersona } from './FotoPersona'
 import { PackBloque } from './PackBloque'
 import { useDB } from '../state/store'
@@ -1273,6 +1273,35 @@ function FormAgregarAmigo({
   )
 }
 
+/** En qué materias quedó un amigo este año; las que cursan juntos, primero y marcadas. */
+function SusMaterias({ pack, mio }: { pack: PackElegido; mio: PackElegido | null }) {
+  const mismoPlan = mio !== null && mio.planId === pack.planId
+  const juntas = mismoPlan ? materiasEnComun(pack.materias, mio.materias) : []
+  const orden = [...juntas, ...pack.materias.filter((c) => !juntas.includes(c))]
+  return (
+    <section className="gr-sec">
+      <h3>
+        Quedó en estas materias en {pack.ciclo} <span className="gr-sec-n">{pack.materias.length}</span>
+      </h3>
+      <ul className="gr-mats">
+        {orden.map((c) => (
+          <li key={c} className={'gr-mat' + (juntas.includes(c) ? ' conmigo' : '')}>
+            <span className="gr-mat-fila">
+              <span className="gr-mat-tx">
+                <span className="gr-mat-nom">{nombreDeMateria(pack.planId, c)}</span>
+                <span className="gr-mat-meta">
+                  {juntas.includes(c) && <span className="gr-vos">con vos</span>}
+                  <code className="gr-mat-cod">{c}</code>
+                </span>
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function SeccionAmigo({
   titulo,
   filas,
@@ -1357,14 +1386,13 @@ function DetalleAmigo({
           <span>además puede cursar</span>
         </div>
         {suPack && (
-          <div className="am-stat pack" title={textoPeriodo(suPack.periodo)}>
+          <div className="am-stat pack" title={`Su pack de ${suPack.ciclo}`}>
             <b>{suPack.pack}</b>
-            <span>
-              su pack · {suPack.periodo.periodo}° cuatri {suPack.periodo.ciclo}
-            </span>
+            <span>su pack · {suPack.ciclo}</span>
           </div>
         )}
       </div>
+      {suPack && suPack.materias.length > 0 && <SusMaterias pack={suPack} mio={packs.mio} />}
       {amigo.disponibles.length === 0 ? (
         <div className="gr-vacio">
           <p>No tiene materias disponibles por ahora.</p>
