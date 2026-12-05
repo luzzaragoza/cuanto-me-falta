@@ -150,9 +150,9 @@ export function App() {
   const syncEstado = useSyncEstado()
   const conflicto = syncEstado === 'conflicto' ? Sync.conflicto() : null
 
-  // El tema (5-dic): la identidad original —Fraunces, papel cálido, dorado— vuelve de a
-  // poco sobre la estructura de hoy, empezando por el inicio (ver tema-original.css).
-  // Va en <html> para que más adelante se pueda elegir; la administración no lo lleva.
+  // El tema (5-dic): la identidad original —Fraunces, papel cálido, dorado— sobre la
+  // estructura de hoy (ver tema-original.css). Va en <html> para que más adelante se
+  // pueda elegir. La administración todavía no lo lleva.
   useLayoutEffect(() => {
     document.documentElement.dataset.tema = 'original'
     return () => {

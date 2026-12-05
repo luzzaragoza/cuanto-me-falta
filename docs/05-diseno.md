@@ -18,7 +18,8 @@ Una respuesta de la encuesta pidió volver "a la UI anterior: la fuente, los col
 
 - **Vuelve:** la serif **Fraunces** en los títulos y los números (el nombre, el avance, el "1°" dorado de cada año); el papel crema, la tinta marrón casi negra y el **dorado** como color de la marca en lugar del azul marino; lo disponible con borde punteado dorado y etiqueta en píldora; formas redondeadas (puntos en el mapa, glifo circular, leyenda en píldoras) y la barra de color a la izquierda de cada fila; los rótulos en versalitas espaciadas.
 - **Se queda:** la estructura de hoy (el titular "Llevás X de N", el mapa por año, el árbol destacado, las lengüetas, el interruptor del año) y **los colores de estado** (cursando violeta, final naranja), que son los medidos en `paleta.test.ts` y los que la gente ya aprendió. Tampoco vuelve la "pared pastel": las aprobadas llevan un verde apenas visible para que lo que está pasando hoy siga saltando a la vista.
-- **Alcance hoy:** el inicio (cabecera, avance, árbol, plan, el menú de estado y los avisos). Los paneles, el árbol completo, la bienvenida y la administración siguen con Libreta hasta revisarlos.
+- **Alcance hoy:** toda la parte del estudiante —inicio, Notas, Amigos y grupos, el árbol completo, la bienvenida, el tutorial, el perfil, el resumen en PDF y las páginas legales—. Los colores y las fuentes se redefinen sobre `:root`; el resto del archivo son las piezas que cambian de forma. Vos, sin foto, sos un círculo dorado; tus amigos sin foto, uno tostado con la inicial en tinta. La administración sigue con Libreta hasta revisarla.
+- **El logo no cambia:** el casillero amarillo con el ¿ azul marino es la personalidad de la app y queda así en cualquier tema. Tiene sus propios colores (`--logo-fondo`, `--logo-trazo`), que no dependen de la tinta ni del resaltador de la interfaz.
 
 ![Pantalla principal](captura-app.png)
 

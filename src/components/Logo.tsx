@@ -1,5 +1,7 @@
 /**
- * La marca: un casillero pintado con resaltador y el "¿" en tinta.
+ * La marca: un casillero amarillo y el "¿" en azul marino. Es la personalidad de la app
+ * (5-dic: "me gusta que el logo sea azul y amarillo"): sus colores son fijos
+ * (`--logo-fondo`, `--logo-trazo`) y no cambian con el tema de la interfaz.
  *
  * El signo NO es texto: es el contorno del "¿" de Archivo ExtraBold, convertido a
  * trazo. Con `<text>` el logo dependía de que la fuente estuviera cargada —y en el
@@ -13,10 +15,10 @@ export const TRAZO_PREGUNTA =
 export function Logo({ size = 48 }: { size?: number }) {
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
-      <rect x="4" y="4" width="92" height="92" rx="22" fill="var(--resalta)" />
+      <rect x="4" y="4" width="92" height="92" rx="22" fill="var(--logo-fondo)" />
       {/* El trazo viene en unidades de la fuente (1000/em), con la línea de base en 0:
           se escala a 58 de alto y se centra en el casillero. */}
-      <path d={TRAZO_PREGUNTA} transform="translate(21.95 64.73) scale(0.083)" fill="var(--tinta)" />
+      <path d={TRAZO_PREGUNTA} transform="translate(21.95 64.73) scale(0.083)" fill="var(--logo-trazo)" />
     </svg>
   )
 }

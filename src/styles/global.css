@@ -38,6 +38,11 @@
   --resalta: #ffe45c;
   --resalta-fuerte: #f2cc1c;
   --resalta-suave: #fff8d4;
+  /* El logo: azul marino y amarillo, SIEMPRE. Es la personalidad de la app y no
+     cambia con el tema (la interfaz puede ser crema y dorada; el ¿ sigue siendo
+     este). Por eso no usa --tinta ni --resalta. */
+  --logo-fondo: #ffe45c;
+  --logo-trazo: #24388a;
 
   --ap: #1d8a57;
   --ap-bg: #e7f4ed;
@@ -4089,7 +4094,7 @@ body:has(.drawer-wrap, .treeview, .welcome, .modal.show) .lat-tab {
 #print-summary .ps-logo {
   padding: 8px 17px 9px;
   border-radius: var(--r-sm);
-  background: var(--tinta);
+  background: var(--logo-trazo);
   color: var(--px-papel);
   font-family: var(--display);
   font-stretch: var(--display-ancho);
