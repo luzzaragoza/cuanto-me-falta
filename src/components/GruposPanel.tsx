@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useSession, Auth } from '../state/auth'
-import { Grupos, useGrupos, type Grupo } from '../state/grupos'
+import { Grupos, useGrupos, type Grupo, type InvitacionGrupo } from '../state/grupos'
 import { Amigos, useAmigos } from '../state/amigos'
 import { compararConAmigo, linkDeAmistad, mensajeDeAmistad, type Amigo, type FilaAmigo } from '../lib/amigos'
 import { Packs, nombreDeMateria, usePacks } from '../state/packs'
@@ -22,7 +22,6 @@ import {
   enComun,
   formatoCodigo,
   haceCuanto,
-  linkDeInvitacion,
   normalizarCodigo,
   textoUbicacion,
   ubicador,
@@ -47,8 +46,8 @@ const REFRESCO_MS = 30_000
 type Vista =
   | { tipo: 'inicio' }
   | { tipo: 'crear' }
-  | { tipo: 'unirse' }
   | { tipo: 'grupo'; id: string }
+  | { tipo: 'sumarAlGrupo'; id: string }
   | { tipo: 'invitarAmigo' }
   | { tipo: 'agregarAmigo' }
   | { tipo: 'amigo'; id: string }
@@ -124,13 +123,13 @@ export function GruposPanel({
   materiasDe,
 }: Props) {
   const session = useSession()
-  const { grupos, fotos, cargando, error } = useGrupos()
+  const { grupos, fotos, invitaciones, invitados, cargando, error } = useGrupos()
   const amigos = useAmigos()
   const { closing, requestClose, onExitEnd } = useExitAnimation(onClose)
   const { pedir, dialogo } = useConfirmar()
   const [vista, setVista] = useState<Vista>(() =>
-    invitacion
-      ? { tipo: invitacion.tipo === 'amigo' ? 'agregarAmigo' : 'unirse' }
+    invitacion?.tipo === 'amigo'
+      ? { tipo: 'agregarAmigo' }
       : vueltaInicial
         ? { tipo: vueltaInicial.tipo, id: vueltaInicial.id }
         : { tipo: 'inicio' },
@@ -145,6 +144,16 @@ export function GruposPanel({
         : 'amigos',
   )
   const recibidas = (amigos.amigos ?? []).filter((a) => a.estado === 'recibida').length
+  const misAmigos = useMemo(
+    () => (amigos.amigos ?? []).filter((a) => a.estado === 'amigo'),
+    [amigos.amigos],
+  )
+  // Un link viejo de grupo (#grupo=…): desde el 5-dic a un grupo se entra invitado por
+  // un amigo. Se avisa una vez, en la pestaña Grupos, y el link se descarta.
+  const [linkViejo] = useState(() => invitacion?.tipo === 'grupo')
+  useEffect(() => {
+    if (invitacion?.tipo === 'grupo' && session) onInvitacionUsada()
+  }, [invitacion, session, onInvitacionUsada])
 
   // Hacia qué lado entra el contenido al cambiar de pestaña (null = sin animación: al
   // abrir el panel o al volver de un detalle, que ya entra con su propio movimiento).
@@ -186,9 +195,13 @@ export function GruposPanel({
   }, [requestClose, fijo])
 
   // si el grupo abierto deja de existir (saliste), se vuelve al inicio
-  const abierto = vista.tipo === 'grupo' ? grupos?.find((g) => g.id === vista.id) : undefined
+  const abierto =
+    vista.tipo === 'grupo' || vista.tipo === 'sumarAlGrupo'
+      ? grupos?.find((g) => g.id === vista.id)
+      : undefined
   useEffect(() => {
-    if (vista.tipo === 'grupo' && grupos && !abierto) setVista({ tipo: 'inicio' })
+    if ((vista.tipo === 'grupo' || vista.tipo === 'sumarAlGrupo') && grupos && !abierto)
+      setVista({ tipo: 'inicio' })
   }, [vista, grupos, abierto])
   // ídem con un amigo: si lo quitaste (o te quitó), se vuelve al inicio
   const amigo =
@@ -211,9 +224,11 @@ export function GruposPanel({
   )
 
   const volver =
-    vista.tipo !== 'inicio'
+    vista.tipo === 'sumarAlGrupo'
+      ? () => setVista({ tipo: 'grupo', id: vista.id })
+      : vista.tipo !== 'inicio'
       ? () => {
-          const deGrupos = vista.tipo === 'grupo' || vista.tipo === 'crear' || vista.tipo === 'unirse'
+          const deGrupos = vista.tipo === 'grupo' || vista.tipo === 'crear'
           setHaciaTab(null)
           setPestana(deGrupos ? 'grupos' : 'amigos')
           setVista({ tipo: 'inicio' })
@@ -224,8 +239,9 @@ export function GruposPanel({
   let bajada = ''
   if (vista.tipo === 'crear') {
     titulo = 'Crear un grupo'
-  } else if (vista.tipo === 'unirse') {
-    titulo = 'Sumarme a un grupo'
+  } else if (vista.tipo === 'sumarAlGrupo') {
+    titulo = 'Invitar amigos'
+    bajada = abierto?.nombre ?? ''
   } else if (vista.tipo === 'invitarAmigo') {
     titulo = 'Invitar a un amigo'
   } else if (vista.tipo === 'agregarAmigo') {
@@ -304,7 +320,7 @@ export function GruposPanel({
           {!session ? (
             <SinCuenta invitacion={invitacion} />
           ) : vista.tipo === 'crear' ? (
-            <FormCrear onListo={(id) => setVista({ tipo: 'grupo', id })} />
+            <FormCrear amigos={misAmigos} fotos={fotos} onListo={(id) => setVista({ tipo: 'grupo', id })} />
           ) : vista.tipo === 'invitarAmigo' ? (
             <InvitarAmigo codigo={amigos.codigo} pedir={pedir} />
           ) : vista.tipo === 'agregarAmigo' ? (
@@ -333,13 +349,12 @@ export function GruposPanel({
                 })
               }
             />
-          ) : vista.tipo === 'unirse' ? (
-            <FormUnirse
-              invitacion={invitacion?.tipo === 'grupo' ? invitacion.codigo : null}
-              onListo={(id) => {
-                onInvitacionUsada()
-                setVista({ tipo: 'grupo', id })
-              }}
+          ) : vista.tipo === 'sumarAlGrupo' && abierto ? (
+            <SumarAlGrupo
+              grupo={abierto}
+              amigos={misAmigos}
+              invitados={invitados.get(abierto.id)}
+              onAgregarAmigos={() => setVista({ tipo: 'invitarAmigo' })}
             />
           ) : abierto ? (
             <DetalleGrupo
@@ -347,6 +362,8 @@ export function GruposPanel({
               yo={session.user.id}
               mails={mails}
               fotos={fotos}
+              invitados={invitados.get(abierto.id)?.size ?? 0}
+              onInvitar={() => setVista({ tipo: 'sumarAlGrupo', id: abierto.id })}
               onVerArbol={onVerArbol && ((cod) => onVerArbol(cod, { tipo: 'grupo', id: abierto.id }))}
               onSalir={() =>
                 pedir({
@@ -372,8 +389,7 @@ export function GruposPanel({
                 style={{ '--i': PESTANAS.findIndex((o) => o.id === pestana) } as CSSProperties}
               >
                 {PESTANAS.map((p) => {
-                  const n =
-                    p.id === 'amigos' ? recibidas : p.id === 'grupos' ? (grupos?.length ?? 0) : 0
+                  const n = p.id === 'grupos' ? (grupos?.length ?? 0) : 0
                   return (
                     <button
                       key={p.id}
@@ -389,7 +405,16 @@ export function GruposPanel({
                           {recibidas}
                         </span>
                       )}
-                      {p.id === 'grupos' && n > 0 && <span className="gr-tab-n">{n}</span>}
+                      {p.id === 'grupos' && invitaciones.length > 0 ? (
+                        <span
+                          className="gr-tab-n aviso"
+                          aria-label={`${invitaciones.length} ${plural(invitaciones.length, 'invitación', 'invitaciones')}`}
+                        >
+                          {invitaciones.length}
+                        </span>
+                      ) : (
+                        p.id === 'grupos' && n > 0 && <span className="gr-tab-n">{n}</span>
+                      )}
                     </button>
                   )
                 })}
@@ -406,13 +431,16 @@ export function GruposPanel({
               ) : pestana === 'grupos' ? (
                 <Inicio
                   grupos={grupos}
+                  invitaciones={invitaciones}
                   fotos={fotos}
                   cargando={cargando}
                   error={error}
                   yo={session.user.id}
+                  hayAmigos={misAmigos.length > 0}
+                  linkViejo={linkViejo}
                   onAbrir={(id) => setVista({ tipo: 'grupo', id })}
                   onCrear={() => setVista({ tipo: 'crear' })}
-                  onUnirse={() => setVista({ tipo: 'unirse' })}
+                  onAgregarAmigos={() => setVista({ tipo: 'invitarAmigo' })}
                 />
               ) : (
                 <PackBloque amigos={amigos.amigos ?? []} abrirMaterias={materiasAbrir} />
@@ -454,9 +482,7 @@ function SinCuenta({ invitacion }: { invitacion: Invitacion | null }) {
       <p>
         {invitacion?.tipo === 'amigo'
           ? 'Te pasaron un código de amigo. Entrá para agregarlo.'
-          : invitacion
-            ? 'Te invitaron a un grupo. Entrá para sumarte.'
-            : 'Entrá con tu cuenta para sumar amigos y armar grupos.'}
+          : 'Entrá con tu cuenta para sumar amigos y armar grupos.'}
       </p>
       <button
         className="btn gbtn"
@@ -539,7 +565,7 @@ function Llamado({
   titulo: string
   texto: string
   primario: { texto: string; onClick: () => void }
-  secundario: { texto: string; onClick: () => void }
+  secundario?: { texto: string; onClick: () => void }
 }) {
   return (
     <div className="gr-llamado">
@@ -552,9 +578,11 @@ function Llamado({
         <button className="btn" type="button" onClick={primario.onClick}>
           {primario.texto}
         </button>
-        <button className="btn ghost" type="button" onClick={secundario.onClick}>
-          {secundario.texto}
-        </button>
+        {secundario && (
+          <button className="btn ghost" type="button" onClick={secundario.onClick}>
+            {secundario.texto}
+          </button>
+        )}
       </div>
     </div>
   )
@@ -562,19 +590,42 @@ function Llamado({
 
 function Inicio(props: {
   grupos: Grupo[] | null
+  invitaciones: InvitacionGrupo[]
   fotos: ReadonlyMap<string, string>
   cargando: boolean
   error: string | null
   yo: string
+  hayAmigos: boolean
+  /** llegó por un link de grupo de antes: se explica cómo se entra ahora */
+  linkViejo: boolean
   onAbrir: (id: string) => void
   onCrear: () => void
-  onUnirse: () => void
+  onAgregarAmigos: () => void
 }) {
-  const { grupos, fotos, cargando, error, yo } = props
+  const { grupos, invitaciones, fotos, cargando, error, yo } = props
   return (
     <section className="gr-bloque">
+      {props.linkViejo && (
+        <p className="gr-aviso">
+          Los grupos ahora se arman entre amigos: agregá como amigo a alguien del grupo y
+          pedile que te invite.
+        </p>
+      )}
       {error && <p className="gr-error">{error}</p>}
       {grupos === null && cargando && <p className="gr-cargando">Buscando tus grupos…</p>}
+
+      {invitaciones.length > 0 && (
+        <div className="gr-sec">
+          <h3>Te invitaron</h3>
+          <ul className="gr-lista">
+            {invitaciones.map((inv) => (
+              <li key={inv.grupoId}>
+                <TarjetaInvitacion inv={inv} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {grupos && grupos.length > 0 && (
         <ul className="gr-lista">
@@ -598,14 +649,86 @@ function Inicio(props: {
         </ul>
       )}
 
-      <Llamado
-        ico={<IcoGrupo />}
-        titulo={grupos && grupos.length > 0 ? 'Otro grupo' : 'Armá un grupo de cursada'}
-        texto="Con un código, todo el grupo ve qué materias pueden cursar juntos."
-        primario={{ texto: 'Crear un grupo', onClick: props.onCrear }}
-        secundario={{ texto: 'Tengo un código', onClick: props.onUnirse }}
-      />
+      {props.hayAmigos ? (
+        <Llamado
+          ico={<IcoGrupo />}
+          titulo={grupos && grupos.length > 0 ? 'Otro grupo' : 'Armá un grupo de cursada'}
+          texto="Invitá a tus amigos y vean qué materias pueden cursar juntos."
+          primario={{ texto: 'Crear un grupo', onClick: props.onCrear }}
+        />
+      ) : (
+        <Llamado
+          ico={<IcoGrupo />}
+          titulo="Los grupos se arman entre amigos"
+          texto="Primero agregá a tus amigos con tu link; después los invitás a un grupo."
+          primario={{ texto: 'Agregar amigos', onClick: props.onAgregarAmigos }}
+        />
+      )}
     </section>
+  )
+}
+
+/** Una invitación que te llegó: con quién, cuántos son, y aceptar o no. */
+function TarjetaInvitacion({ inv }: { inv: InvitacionGrupo }) {
+  const [miNombre, setMiNombre] = useMiNombre()
+  // si tu perfil no tiene nombre, se pide acá: en el grupo te ven con ese nombre
+  const [pedirNombre] = useState(() => !miNombre)
+  const [enviando, setEnviando] = useState<null | 'si' | 'no'>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const responder = async (acepta: boolean) => {
+    if (acepta && !miNombre.trim()) return setError('Poné tu nombre para el grupo.')
+    setEnviando(acepta ? 'si' : 'no')
+    setError(null)
+    const r = await Grupos.responder(inv.grupoId, acepta, miNombre)
+    setEnviando(null)
+    if (!r.ok) return setError(r.error)
+    Analytics.evento(acepta ? 'grupo_invitacion_aceptada' : 'grupo_invitacion_rechazada')
+    if (acepta) toast.show(`Te sumaste a “${inv.nombre}”.`)
+  }
+
+  return (
+    <div className="gr-invitacion">
+      <span className="gr-llamado-ico">
+        <IcoGrupo />
+      </span>
+      <div className="gr-invitacion-tx">
+        <b>{inv.nombre}</b>
+        <small>
+          {[inv.de && `${inv.de} te invitó`, `${inv.personas} ${plural(inv.personas, 'persona', 'personas')}`]
+            .filter(Boolean)
+            .join(' · ')}
+        </small>
+      </div>
+      {pedirNombre && (
+        <input
+          className="gr-input"
+          type="text"
+          aria-label="Tu nombre en el grupo"
+          placeholder="Tu nombre en el grupo"
+          maxLength={MAX_NOMBRE}
+          value={miNombre}
+          onChange={(e) => setMiNombre(e.target.value)}
+        />
+      )}
+      <p className="gr-invitacion-nota">
+        Si aceptás, el grupo ve tu nombre, tu foto de Google, tu carrera y las materias que tenés disponibles.
+      </p>
+      {error && <p className="gr-error">{error}</p>}
+      <div className="gr-acciones">
+        <button className="btn" type="button" disabled={!!enviando} onClick={() => void responder(true)}>
+          {enviando === 'si' ? 'Sumándote…' : 'Aceptar'}
+        </button>
+        <button
+          className="btn ghost"
+          type="button"
+          disabled={!!enviando}
+          onClick={() => void responder(false)}
+        >
+          Rechazar
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -617,9 +740,112 @@ function useMiNombre(): [string, (v: string) => void] {
   return useState(() => (db.profile?.name ?? '').trim().slice(0, MAX_NOMBRE))
 }
 
-function FormCrear({ onListo }: { onListo: (id: string) => void }) {
+/**
+ * Tus amigos, para tildar a quién invitar. Los que ya están en el grupo no se pueden
+ * tildar; los que ya invitaste dicen "invitado" (y se puede cancelar desde afuera).
+ */
+function ElegirAmigos({
+  amigos,
+  fotos,
+  elegidos,
+  onCambiar,
+  adentro,
+  invitados,
+  onCancelar,
+}: {
+  amigos: readonly Amigo[]
+  fotos: ReadonlyMap<string, string>
+  elegidos: ReadonlySet<string>
+  onCambiar: (id: string) => void
+  adentro?: ReadonlySet<string>
+  invitados?: ReadonlySet<string>
+  onCancelar?: (id: string) => void
+}) {
+  if (amigos.length === 0)
+    return <p className="gr-vacio-chico">Todavía no tenés amigos para invitar.</p>
+  return (
+    <ul className="gr-elegir" aria-label="Tus amigos">
+      {amigos.map((a) => {
+        const esta = adentro?.has(a.userId)
+        const invitado = invitados?.has(a.userId)
+        const on = elegidos.has(a.userId)
+        return (
+          <li key={a.userId}>
+            <label className={'gr-elegir-fila' + (on ? ' on' : '') + (esta || invitado ? ' fijo' : '')}>
+              <input
+                type="checkbox"
+                checked={on || !!esta || !!invitado}
+                disabled={esta || invitado}
+                onChange={() => onCambiar(a.userId)}
+              />
+              <FotoPersona className="gr-ini" nombre={a.nombre} foto={a.foto ?? fotos.get(a.userId)} />
+              <span className="gr-persona-tx">
+                <b>{a.nombre}</b>
+                <small>{a.carreras}</small>
+              </span>
+              {esta ? (
+                <span className="gr-elegir-estado">en el grupo</span>
+              ) : invitado ? (
+                <span className="gr-elegir-estado">
+                  pendiente
+                  {onCancelar && (
+                    <button
+                      type="button"
+                      className="lnk"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        onCancelar(a.userId)
+                      }}
+                    >
+                      Cancelar
+                    </button>
+                  )}
+                </span>
+              ) : null}
+            </label>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Tilda y destilda, sin repetir. */
+function useElegidos(): [ReadonlySet<string>, (id: string) => void, () => void] {
+  const [elegidos, setElegidos] = useState<ReadonlySet<string>>(new Set())
+  const cambiar = (id: string) =>
+    setElegidos((s) => {
+      const n = new Set(s)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
+  return [elegidos, cambiar, () => setElegidos(new Set())]
+}
+
+/** Invita a varios de una; devuelve el primer error, si hubo. */
+async function invitarVarios(grupoId: string, ids: Iterable<string>): Promise<string | null> {
+  let primero: string | null = null
+  for (const id of ids) {
+    const err = await Grupos.invitar(grupoId, id)
+    if (err && !primero) primero = err
+    if (!err) Analytics.evento('grupo_amigo_invitado')
+  }
+  return primero
+}
+
+function FormCrear({
+  amigos,
+  fotos,
+  onListo,
+}: {
+  amigos: readonly Amigo[]
+  fotos: ReadonlyMap<string, string>
+  onListo: (id: string) => void
+}) {
   const [nombre, setNombre] = useState('')
   const [miNombre, setMiNombre] = useMiNombre()
+  const [elegidos, cambiar] = useElegidos()
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const ok = nombre.trim().length > 0 && miNombre.trim().length > 0
@@ -630,9 +856,18 @@ function FormCrear({ onListo }: { onListo: (id: string) => void }) {
     setEnviando(true)
     setError(null)
     const r = await Grupos.crear(nombre, miNombre)
-    setEnviando(false)
-    if (!r.ok) return setError(r.error)
+    if (!r.ok) {
+      setEnviando(false)
+      return setError(r.error)
+    }
     Analytics.evento('grupo_creado')
+    const err = await invitarVarios(r.grupoId, elegidos)
+    setEnviando(false)
+    if (err) toast.show(err, 'warn')
+    else if (elegidos.size)
+      toast.show(
+        elegidos.size === 1 ? 'Le mandaste la invitación.' : `Les mandaste la invitación a ${elegidos.size}.`,
+      )
     onListo(r.grupoId)
   }
 
@@ -663,76 +898,17 @@ function FormCrear({ onListo }: { onListo: (id: string) => void }) {
         value={miNombre}
         onChange={(e) => setMiNombre(e.target.value)}
       />
+      <span className="flabel">A quién invitás</span>
+      <ElegirAmigos amigos={amigos} fotos={fotos} elegidos={elegidos} onCambiar={cambiar} />
+      <p className="gr-nota">Cada uno acepta la invitación desde su pestaña Grupos.</p>
       <QueSeComparte />
       {error && <p className="gr-error">{error}</p>}
       <button className="btn gr-submit" type="submit" disabled={!ok || enviando}>
-        {enviando ? 'Creando…' : 'Crear grupo'}
-      </button>
-    </form>
-  )
-}
-
-function FormUnirse({
-  invitacion,
-  onListo,
-}: {
-  invitacion: string | null
-  onListo: (id: string) => void
-}) {
-  const [codigo, setCodigo] = useState(() => (invitacion ? formatoCodigo(invitacion) : ''))
-  const [miNombre, setMiNombre] = useMiNombre()
-  const [enviando, setEnviando] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const normal = normalizarCodigo(codigo)
-  const ok = normal !== null && miNombre.trim().length > 0
-
-  const enviar = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!normal) return setError('El código tiene 8 letras y números, como ABCD-2345.')
-    if (!ok || enviando) return
-    setEnviando(true)
-    setError(null)
-    const r = await Grupos.unirse(normal, miNombre)
-    setEnviando(false)
-    if (!r.ok) return setError(r.error)
-    Analytics.evento('grupo_unido')
-    onListo(r.grupoId)
-  }
-
-  return (
-    <form className="gr-form" onSubmit={enviar}>
-      <label className="flabel" htmlFor="gr-codigo">
-        Código del grupo
-      </label>
-      <input
-        id="gr-codigo"
-        className="gr-input gr-codigo"
-        type="text"
-        placeholder="ABCD-2345"
-        autoCapitalize="characters"
-        autoComplete="off"
-        spellCheck={false}
-        value={codigo}
-        onChange={(e) => setCodigo(e.target.value)}
-        autoFocus={!invitacion}
-      />
-      <label className="flabel" htmlFor="gr-yo">
-        Tu nombre en el grupo
-      </label>
-      <input
-        id="gr-yo"
-        className="gr-input"
-        type="text"
-        placeholder="Tu nombre"
-        maxLength={MAX_NOMBRE}
-        value={miNombre}
-        onChange={(e) => setMiNombre(e.target.value)}
-        autoFocus={!!invitacion && !miNombre}
-      />
-      <QueSeComparte />
-      {error && <p className="gr-error">{error}</p>}
-      <button className="btn gr-submit" type="submit" disabled={!ok || enviando}>
-        {enviando ? 'Sumándote…' : 'Sumarme'}
+        {enviando
+          ? 'Creando…'
+          : elegidos.size
+            ? `Crear e invitar a ${elegidos.size}`
+            : 'Crear grupo'}
       </button>
     </form>
   )
@@ -827,11 +1003,16 @@ function DetalleGrupo({
   yo,
   mails,
   fotos,
+  invitados,
+  onInvitar,
   onSalir,
   onVerArbol,
 }: {
   grupo: Grupo
   yo: string
+  /** cuántas invitaciones tuyas a este grupo siguen sin respuesta */
+  invitados: number
+  onInvitar: () => void
   /** el mail de quienes además son tus amigos (a los demás no se les ve) */
   mails: ReadonlyMap<string, string>
   /** la foto de Google de cada integrante, si la tiene */
@@ -841,33 +1022,9 @@ function DetalleGrupo({
 }) {
   const filas = useMemo(() => enComun(grupo.miembros, yo, ubicar), [grupo.miembros, yo])
   const n = grupo.miembros.length
-  const link = linkDeInvitacion(grupo.codigo, location.origin + base)
   const todas = n >= 2 ? filas.filter((f) => f.quienes.length === n) : []
   const conmigo = filas.filter((f) => f.conmigo && f.quienes.length < n)
   const otras = filas.filter((f) => !f.conmigo && f.quienes.length < n)
-
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(link)
-      toast.show('Link copiado')
-      Analytics.evento('grupo_link_copiado')
-    } catch {
-      toast.show(`No pude copiarlo. El código es ${formatoCodigo(grupo.codigo)}.`, 'warn')
-    }
-  }
-  const compartir = async () => {
-    try {
-      await navigator.share({
-        title: '¿Cuánto me falta?',
-        text: `Sumate a “${grupo.nombre}” para ver qué materias podemos cursar en común:`,
-        url: link,
-      })
-      Analytics.evento('grupo_link_compartido')
-    } catch {
-      /* canceló el menú de compartir: no es un error */
-    }
-  }
-  const puedeCompartir = typeof navigator !== 'undefined' && 'share' in navigator
 
   return (
     <>
@@ -882,29 +1039,22 @@ function DetalleGrupo({
         )}
         <div className="gr-invita">
           <div className="gr-invita-tx">
-            <small>Código para sumarse</small>
-            <code>{formatoCodigo(grupo.codigo)}</code>
+            <small>Sumá gente</small>
+            <span>
+              {invitados > 0
+                ? `${invitados} ${plural(invitados, 'invitación pendiente', 'invitaciones pendientes')}`
+                : 'Invitá a tus amigos al grupo'}
+            </span>
           </div>
-          <div className="gr-invita-btns">
-            {puedeCompartir && (
-              <button className="btn" type="button" onClick={() => void compartir()}>
-                Invitar
-              </button>
-            )}
-            <button
-              className={'btn' + (puedeCompartir ? ' ghost' : '')}
-              type="button"
-              onClick={() => void copiar()}
-            >
-              Copiar link
-            </button>
-          </div>
+          <button className="btn" type="button" onClick={onInvitar}>
+            Invitar amigos
+          </button>
         </div>
       </div>
 
       {n < 2 ? (
         <div className="gr-vacio">
-          <p>Todavía no se sumó nadie.</p>
+          <p>Todavía no se sumó nadie. Cuando tus amigos acepten la invitación, acá ven qué pueden cursar juntos.</p>
         </div>
       ) : filas.length === 0 ? (
         <div className="gr-vacio">
@@ -973,6 +1123,63 @@ function DetalleGrupo({
         Salir del grupo
       </button>
     </>
+  )
+}
+
+/** Invitar amigos a un grupo en el que ya estás. */
+function SumarAlGrupo({
+  grupo,
+  amigos,
+  invitados,
+  onAgregarAmigos,
+}: {
+  grupo: Grupo
+  amigos: readonly Amigo[]
+  invitados?: ReadonlySet<string>
+  onAgregarAmigos: () => void
+}) {
+  const { fotos } = useGrupos()
+  const [elegidos, cambiar, limpiar] = useElegidos()
+  const [enviando, setEnviando] = useState(false)
+  const adentro = useMemo(() => new Set(grupo.miembros.map((m) => m.userId)), [grupo.miembros])
+
+  const invitar = async () => {
+    if (!elegidos.size || enviando) return
+    setEnviando(true)
+    const n = elegidos.size
+    const err = await invitarVarios(grupo.id, elegidos)
+    setEnviando(false)
+    limpiar()
+    toast.show(err ?? (n === 1 ? 'Le mandaste la invitación.' : `Les mandaste la invitación a ${n}.`), err ? 'warn' : undefined)
+  }
+  const cancelar = (id: string) => {
+    void Grupos.cancelarInvitacion(grupo.id, id).then((err) => {
+      if (err) toast.show(err, 'warn')
+    })
+  }
+
+  return (
+    <div className="gr-form">
+      <p className="gr-nota">
+        Solo podés invitar a tus amigos. Cada uno acepta (o no) desde su pestaña Grupos, y
+        hasta que acepte el grupo no ve nada suyo.
+      </p>
+      <ElegirAmigos
+        amigos={amigos}
+        fotos={fotos}
+        elegidos={elegidos}
+        onCambiar={cambiar}
+        adentro={adentro}
+        invitados={invitados}
+        onCancelar={cancelar}
+      />
+      <button className="btn gr-submit" type="button" disabled={!elegidos.size || enviando} onClick={() => void invitar()}>
+        {enviando ? 'Invitando…' : elegidos.size ? `Invitar a ${elegidos.size}` : 'Elegí a quién invitar'}
+      </button>
+      <button className="lnk" type="button" onClick={onAgregarAmigos}>
+        ¿Falta alguien? Agregalo como amigo
+      </button>
+    </div>
   )
 }
 

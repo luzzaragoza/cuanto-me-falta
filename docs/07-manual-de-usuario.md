@@ -129,10 +129,11 @@ los nombres completos.
 
 ### Grupos
 
-- **Creá un grupo** (pestaña **Grupos**), ponele nombre y tocá **Copiar link** (o **Invitar** en el celu) para
-  mandarlo por WhatsApp. Quien abre el link cae directo en «Sumarme a un grupo», con el
-  código ya puesto. También se puede escribir el código a mano (8 letras y números, como
-  `KQ7M-4RTX`).
+- Los grupos se arman **entre amigos**: el único código que se comparte es el tuyo de amiga.
+  **Creá un grupo** (pestaña **Grupos**), ponele nombre y tildá a qué amigos invitás. Después,
+  desde el grupo, **Invitar amigos** suma a otros (cualquiera de adentro puede invitar a los suyos).
+- A quien invitás le aparece en **Te invitaron**, con el nombre del grupo, quién lo invitó y
+  cuántas personas hay: entra solo si toca **Aceptar**. Hasta entonces, el grupo no ve nada suyo.
 - Adentro del grupo ves las materias que tienen **disponibles para cursar dos o más
   personas**: primero las que puede **todo el grupo**, después las que podés vos con alguien
   más (resaltadas, con quiénes), y al final las que comparten otras personas del grupo.

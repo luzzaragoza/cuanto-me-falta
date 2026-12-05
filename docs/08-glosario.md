@@ -27,7 +27,7 @@
 | **Árbol de correlativas** | El plan completo como línea de tiempo (una columna por cuatrimestre), donde cada materia resalta en el lugar toda su cadena: lo que necesita y lo que habilita. |
 | **Hito** | Cada título del plan mostrado en el tablero, con la cantidad de materias que faltan para alcanzarlo. |
 | **Backup** | Archivo JSON con todo el progreso local, exportable e importable por el usuario. |
-| **Grupo** | Personas con cuenta que se suman con un **código de invitación** (8 letras y números) para ver qué materias pueden cursar juntas. Cada una comparte solo su nombre, su carrera y su lista de disponibles. |
+| **Grupo** | Personas con cuenta que se arman **entre amigos**: quien está adentro invita a sus amigos y cada uno **acepta** (o no), para ver qué materias pueden cursar juntas. Cada una comparte solo su nombre, su carrera y su lista de disponibles. |
 | **En común** | Materia que tienen disponible dos o más integrantes de un grupo: mismo código en la misma universidad. |
 | **Amigo** | Otra cuenta con la que hay una amistad **aceptada** por las dos. Se ven el nombre, el mail, la carrera y la lista de disponibles; nunca las notas ni el resto del avance. |
 | **Solicitud** (de amistad) | Pedido de amistad que espera respuesta. Quien la recibe ve el nombre y el mail de quien la mandó, y la acepta o la rechaza. |
@@ -60,5 +60,5 @@
 | **Test end-to-end (e2e)** | Prueba automatizada que ejercita la aplicación completa en un navegador real, como lo haría un usuario. |
 | **RLS** (*row level security*) | Reglas de la base de datos que deciden, fila por fila, qué puede leer o escribir cada usuario. Es un **límite de permisos, no un filtro**: si se espera una fila, hay que pedirla por su clave igual. |
 | **Migración** | Script que cambia la forma de la base. Las que borran algo van en dos tiempos —**expandir** y **contraer**— para no romper el código que está en producción. |
-| **`security definer`** | Función de la base que corre con los permisos de quien la creó y no de quien la llama. Se usa cuando hace falta una puerta controlada: publicar un plan, habilitar a un administrador o sumarse a un grupo que todavía no se puede leer. |
+| **`security definer`** | Función de la base que corre con los permisos de quien la creó y no de quien la llama. Se usa cuando hace falta una puerta controlada: publicar un plan, habilitar a un administrador o aceptar la invitación a un grupo que todavía no se puede leer. |
 | **Vista** (de base de datos) | Consulta guardada que se usa como si fuera una tabla. `plan_publicado` entrega el plan que ve el estudiante; `plan_editable` responde si un plan tiene cambios sin publicar. |

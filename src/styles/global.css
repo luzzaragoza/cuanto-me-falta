@@ -4092,6 +4092,9 @@ body:has(.drawer-wrap, .treeview, .welcome, .modal.show) .lat-tab {
 }
 
 #print-summary .ps-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 17px 9px;
   border-radius: var(--r-sm);
   background: var(--logo-trazo);
@@ -4462,6 +4465,10 @@ body:has(.drawer-wrap, .treeview, .welcome, .modal.show) .lat-tab {
 
 #print-summary .ps-anio-l {
   font-size: 12px;
+  font-weight: 600;
+}
+
+#print-summary .ps-anio-l b {
   font-weight: 600;
 }
 
@@ -5345,20 +5352,129 @@ body:has(.drawer-wrap, .treeview, .welcome, .modal.show) .lat-tab {
   font-size: 12px;
   color: var(--soft);
 }
-.gr-invita-tx code {
-  font-family: var(--mono);
-  font-size: 19px;
-  letter-spacing: 0.06em;
+.gr-invita-tx span {
+  font-size: 14px;
+  font-weight: 600;
   color: var(--ink);
 }
-.gr-invita-btns {
-  display: flex;
-  gap: 6px;
-}
-.gr-invita-btns .btn {
+.gr-invita .btn {
   min-height: 38px;
   padding: 0 14px;
   font-size: 14px;
+}
+
+/* ── Grupos entre amigos (5-dic): invitar y que el otro acepte ──────────── */
+.gr-nota {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.gr-vacio-chico {
+  margin: 4px 0 8px;
+  font-size: 13.5px;
+  color: var(--soft);
+}
+/* Una invitación que te llegó: como una solicitud de amistad, va arriba y se resuelve ahí. */
+.gr-invitacion {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--tinta-bg-2);
+  border-radius: var(--r-md);
+  background: var(--tinta-bg);
+}
+.gr-invitacion-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.gr-invitacion-tx b {
+  font-size: 15.5px;
+}
+.gr-invitacion-tx small {
+  font-size: 12.5px;
+  color: var(--soft);
+}
+.gr-invitacion > .gr-input,
+.gr-invitacion-nota,
+.gr-invitacion .gr-error,
+.gr-invitacion .gr-acciones {
+  grid-column: 1 / -1;
+}
+.gr-invitacion-nota {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.gr-invitacion .gr-acciones .btn {
+  flex: 1 1 120px;
+  height: 42px;
+}
+/* A quién invitás: tus amigos, para tildar */
+.gr-elegir {
+  list-style: none;
+  margin: 4px 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gr-elegir-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.gr-elegir-fila:hover {
+  border-color: var(--line-fuerte);
+}
+.gr-elegir-fila.on {
+  border-color: var(--tinta);
+  background: var(--tinta-bg-3);
+}
+.gr-elegir-fila.fijo {
+  cursor: default;
+  background: var(--sunk);
+}
+.gr-elegir-fila input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--tinta);
+}
+.gr-elegir-fila .gr-persona-tx {
+  flex: 1;
+}
+.gr-elegir-fila .gr-persona-tx small {
+  font-size: 12px;
+  color: var(--soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gr-elegir-estado {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--soft);
+}
+.gr-elegir-estado .lnk {
+  font-size: 12px;
 }
 .gr-sec {
   margin: 0 0 18px;

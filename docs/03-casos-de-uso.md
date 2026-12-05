@@ -500,19 +500,21 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 |---|---|
 | **Actor** | Estudiante (con cuenta) |
 | **Precondiciones** | La sincronización está configurada en el sitio publicado. |
-| **Disparador** | El estudiante toca **Amigos y grupos** en el tablero, o abre un link de invitación (`#grupo=…`). |
+| **Disparador** | El estudiante toca **Amigos y grupos** en el tablero, o un amigo lo invita a un grupo. |
 
 **Flujo principal**
 
-1. Sin sesión, el panel ofrece **entrar con Google**. Con sesión, en la pestaña **Grupos**, cada grupo es una tarjeta con las caras de sus integrantes, quiénes son y cuántas materias puede cursar el estudiante con alguien de ahí; abajo, ofrece **crear un grupo** o **sumarse** a uno.
-2. **Crear:** el estudiante pone el nombre del grupo y el suyo, ve qué se va a compartir y crea. La aplicación muestra el código y ofrece **copiar el link** (o **invitar** con el menú de compartir del teléfono).
-3. **Sumarse:** con el link, el código ya viene puesto; si no, lo escribe (8 letras y números, por ejemplo `KQ7M-4RTX`). Pone su nombre, ve qué se va a compartir y se suma.
-4. Adentro del grupo, arriba está la portada: las caras de los integrantes, cuántas materias puede cursar con alguien del grupo y el código para sumar gente (la bajada dice cuántas personas son y cuándo se actualizó la última lista). Después, la aplicación muestra las materias que tienen **disponibles dos o más integrantes**, en tres bloques: **todo el grupo**, **vos y alguien más** y **entre otras personas**, cada materia con las caras de quiénes la pueden cursar y sus nombres. Cada materia dice **de qué año y cuatrimestre es en el plan propio**. Al lado de cada nombre se ve cuándo se actualizó su lista y, si además es su amigo (CU-27), su mail.
+1. Sin sesión, el panel ofrece **entrar con Google**. Con sesión, en la pestaña **Grupos**, cada grupo es una tarjeta con las caras de sus integrantes, quiénes son y cuántas materias puede cursar el estudiante con alguien de ahí; arriba de todo, las **invitaciones** que recibió; abajo, ofrece **crear un grupo**. Los grupos se arman entre amigos: sin amigos, en su lugar ofrece **Agregar amigos** (CU-27).
+2. **Crear:** el estudiante pone el nombre del grupo y el suyo, tilda a cuáles de sus amigos invita, ve qué se va a compartir y toca **Crear e invitar a N**. Más tarde, desde el grupo, **Invitar amigos** suma a otros (o cancela una invitación que nadie respondió).
+3. **Aceptar:** el invitado ve en **Te invitaron** el nombre del grupo, quién lo invitó y cuántas personas hay, y lo que el grupo va a ver de él. Toca **Aceptar** (con su nombre, si el perfil no tiene) o **Rechazar**. Hasta que acepta, el resto del grupo no ve nada suyo.
+4. Adentro del grupo, arriba está la portada: las caras de los integrantes, cuántas materias puede cursar con alguien del grupo y el recuadro **Sumá gente**, con las invitaciones pendientes (la bajada dice cuántas personas son y cuándo se actualizó la última lista). Después, la aplicación muestra las materias que tienen **disponibles dos o más integrantes**, en tres bloques: **todo el grupo**, **vos y alguien más** y **entre otras personas**, cada materia con las caras de quiénes la pueden cursar y sus nombres. Cada materia dice **de qué año y cuatrimestre es en el plan propio**. Al lado de cada nombre se ve cuándo se actualizó su lista y, si además es su amigo (CU-27), su mail.
 5. Desde una materia que está en su plan, el estudiante toca **ver en el árbol**: el panel se cierra, el árbol abre enfocado en esa materia y, al volver, el panel se reabre en el mismo grupo.
 
 **Flujos alternativos**
 
-- **3b. Código inválido, grupo lleno o demasiados grupos:** se informa el motivo (límites: 10 grupos por persona, 15 personas por grupo).
+- **2a. Invitar a quien no es amigo:** no se puede; solo aparecen los amigos aceptados.
+- **3b. Grupo lleno o demasiados grupos:** se informa el motivo (límites: 10 grupos por persona, 15 personas por grupo, contando las invitadas).
+- **3c. Link viejo de grupo (`#grupo=…`):** ya no suma; la pestaña explica que los grupos se arman entre amigos.
 - **4a. Materia de otra carrera:** si no está en el plan propio, el año y cuatrimestre se toman de otro plan de la misma universidad, y no ofrece el árbol (el árbol dibuja la carrera propia).
 - **5a. Salir del grupo:** desde el pie del grupo, con confirmación. Su lista se borra del grupo.
 

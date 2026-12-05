@@ -6,7 +6,6 @@ import {
   enComun,
   formatoCodigo,
   haceCuanto,
-  linkDeInvitacion,
   listaParaCompartir,
   mismaLista,
   normalizarCodigo,
@@ -162,11 +161,6 @@ describe('el código de invitación', () => {
   })
   it('se muestra de a cuatro', () => {
     expect(formatoCodigo('ABCD2345')).toBe('ABCD-2345')
-  })
-  it('el link no arrastra el hash de donde estabas', () => {
-    expect(linkDeInvitacion('ABCD2345', 'https://cuantomefalta.app/#admin')).toBe(
-      'https://cuantomefalta.app/#grupo=ABCD2345',
-    )
   })
 })
 

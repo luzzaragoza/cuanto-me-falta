@@ -1,5 +1,7 @@
-// Orquestador de los grupos: lee los grupos de la cuenta, crea / une / saca, y mantiene
-// al día la lista de disponibles que cada una comparte. Mismo patrón observable que
+// Orquestador de los grupos: lee los grupos de la cuenta, crea, invita amigos, responde
+// invitaciones y saca, y mantiene al día la lista de disponibles que cada una comparte.
+// A un grupo se entra solo invitado por un amigo que ya está adentro (021): el único
+// código que circula es el de amigo. Mismo patrón observable que
 // `state/sync.ts` (valor + listeners + useSyncExternalStore).
 //
 // Cuándo se sube tu lista al grupo (y solo si estás en alguno):
@@ -34,8 +36,16 @@ import { Sync } from './sync'
 export interface Grupo {
   id: string
   nombre: string
-  codigo: string
   miembros: Miembro[]
+}
+
+/** Una invitación que te llegó: lo justo para decidir (021). */
+export interface InvitacionGrupo {
+  grupoId: string
+  nombre: string
+  /** el nombre que usa en el grupo quien te invitó */
+  de: string
+  personas: number
 }
 
 export interface EstadoGrupos {
@@ -43,12 +53,25 @@ export interface EstadoGrupos {
   grupos: Grupo[] | null
   /** la foto de Google de quienes están en tus grupos (016); vacío si no hay o falla */
   fotos: ReadonlyMap<string, string>
+  /** las invitaciones que te llegaron y todavía no respondiste */
+  invitaciones: InvitacionGrupo[]
+  /** a quién invitaste vos, por grupo (los que todavía no respondieron) */
+  invitados: ReadonlyMap<string, ReadonlySet<string>>
   cargando: boolean
   error: string | null
 }
 
 const SIN_FOTOS: ReadonlyMap<string, string> = new Map()
-let estado: EstadoGrupos = { grupos: null, fotos: SIN_FOTOS, cargando: false, error: null }
+const NADIE: ReadonlyMap<string, ReadonlySet<string>> = new Map()
+const VACIO: EstadoGrupos = {
+  grupos: null,
+  fotos: SIN_FOTOS,
+  invitaciones: [],
+  invitados: NADIE,
+  cargando: false,
+  error: null,
+}
+let estado: EstadoGrupos = VACIO
 let userId: string | null = null
 /** ¿Está en algún grupo? Se sabe al entrar; decide si vale la pena subir algo. */
 let enAlgunGrupo = false
@@ -152,11 +175,20 @@ async function leerMiembros(): Promise<Map<string, Miembro[]> | { error: string 
 async function cargar(): Promise<void> {
   if (!supabase || !userId) return
   set({ cargando: true, error: null })
-  const [g, porGrupo, f] = await Promise.all([
-    supabase.from('grupo').select('id, nombre, codigo').order('creado_at'),
+  const [g, porGrupo, f, inv, env] = await Promise.all([
+    supabase.from('grupo').select('id, nombre').order('creado_at'),
     leerMiembros(),
     supabase.rpc('fotos_de_mis_grupos'),
+    supabase.rpc('mis_invitaciones_grupo'),
+    supabase.from('grupo_invitacion').select('grupo_id, para').eq('de', userId),
   ])
+  // las invitaciones, igual que las fotos: si fallan (o falta la 021), no hay ninguna
+  const invitaciones = leerInvitaciones(inv.data)
+  const invitados = new Map<string, Set<string>>()
+  for (const x of (env.data ?? []) as { grupo_id?: unknown; para?: unknown }[]) {
+    if (typeof x.grupo_id !== 'string' || typeof x.para !== 'string') continue
+    invitados.set(x.grupo_id, (invitados.get(x.grupo_id) ?? new Set()).add(x.para))
+  }
   // las fotos son un extra: si fallan (o falta la 016), el grupo se ve igual, con iniciales
   const fotos = new Map<string, string>()
   for (const x of (f.data ?? []) as { user_id?: unknown; foto?: unknown }[]) {
@@ -164,13 +196,17 @@ async function cargar(): Promise<void> {
     if (typeof x.user_id === 'string' && foto) fotos.set(x.user_id, foto)
   }
   if (g.error || !(porGrupo instanceof Map)) {
-    set({ cargando: false, error: g.error ? mensaje(g.error) : (porGrupo as { error: string }).error })
+    set({
+      invitaciones,
+      invitados,
+      cargando: false,
+      error: g.error ? mensaje(g.error) : (porGrupo as { error: string }).error,
+    })
     return
   }
   const grupos: Grupo[] = (g.data ?? []).map((x) => ({
     id: String(x.id),
     nombre: String(x.nombre),
-    codigo: String(x.codigo),
     miembros: porGrupo.get(String(x.id)) ?? [],
   }))
   enAlgunGrupo = grupos.length > 0
@@ -180,7 +216,7 @@ async function cargar(): Promise<void> {
   // de partida: si es igual, no hay nada que mandar.
   const mia = grupos.flatMap((x) => x.miembros).find((x) => x.userId === userId)
   if (mia) ultimaSubida = mia.lista
-  set({ grupos, fotos, cargando: false })
+  set({ grupos, fotos, invitaciones, invitados, cargando: false })
   if (!enAlgunGrupo) return
   const antes = ultimaSubida
   await publicar()
@@ -192,7 +228,23 @@ async function cargar(): Promise<void> {
   }
 }
 
-// ---- crear / unirse / salir ----
+function leerInvitaciones(data: unknown): InvitacionGrupo[] {
+  if (!Array.isArray(data)) return []
+  return data.flatMap((x: Record<string, unknown>) =>
+    typeof x?.grupo_id === 'string' && typeof x.nombre === 'string'
+      ? [
+          {
+            grupoId: x.grupo_id,
+            nombre: x.nombre,
+            de: typeof x.de_nombre === 'string' ? x.de_nombre : '',
+            personas: typeof x.personas === 'number' ? x.personas : 0,
+          },
+        ]
+      : [],
+  )
+}
+
+// ---- crear / invitar / responder / salir ----
 
 type Resultado = { ok: true; grupoId: string } | { ok: false; error: string }
 
@@ -209,15 +261,41 @@ async function crear(nombre: string, miNombreElegido: string): Promise<Resultado
   return { ok: true, grupoId: fila.id }
 }
 
-async function unirse(codigo: string, miNombreElegido: string): Promise<Resultado> {
+/**
+ * Invita a un amigo a un grupo en el que estás. Devuelve el error para mostrar, o
+ * `null` si quedó invitado (o ya lo estaba, o ya estaba adentro: no es un error).
+ */
+async function invitar(grupoId: string, amigoId: string): Promise<string | null> {
+  if (!supabase || !userId) return 'Tenés que entrar con tu cuenta.'
+  const { error } = await supabase.rpc('invitar_a_grupo', { p_grupo: grupoId, p_amigo: amigoId })
+  if (error) return mensaje(error)
+  await cargar()
+  return null
+}
+
+async function cancelarInvitacion(grupoId: string, amigoId: string): Promise<string | null> {
+  if (!supabase || !userId) return 'Tenés que entrar con tu cuenta.'
+  const { error } = await supabase.rpc('cancelar_invitacion_grupo', {
+    p_grupo: grupoId,
+    p_amigo: amigoId,
+  })
+  if (error) return mensaje(error)
+  await cargar()
+  return null
+}
+
+/** Aceptar te suma con tu nombre (y sube tu lista); rechazar solo borra la invitación. */
+async function responder(grupoId: string, acepta: boolean, miNombreElegido: string): Promise<Resultado> {
   if (!supabase || !userId) return { ok: false, error: 'Tenés que entrar con tu cuenta.' }
-  const { data, error } = await supabase.rpc('unirse_grupo', {
-    p_codigo: codigo,
+  const { error } = await supabase.rpc('responder_invitacion_grupo', {
+    p_grupo: grupoId,
+    p_acepta: acepta,
     p_mi_nombre: miNombreElegido.trim().slice(0, MAX_NOMBRE),
   })
   if (error) return { ok: false, error: mensaje(error) }
-  await alEntrarAUnGrupo()
-  return { ok: true, grupoId: String(data) }
+  if (acepta) await alEntrarAUnGrupo()
+  else await cargar()
+  return { ok: true, grupoId }
 }
 
 /** Recién creado o recién unida: tu fila está vacía, se llena YA y se relee todo. */
@@ -245,7 +323,7 @@ function iniciar(): void {
     userId = uid
     enAlgunGrupo = false
     ultimaSubida = null
-    estado = { grupos: null, fotos: SIN_FOTOS, cargando: false, error: null }
+    estado = VACIO
     listeners.forEach((l) => l())
     if (uid) void cargar()
   })
@@ -282,8 +360,17 @@ export class Grupos {
     return crear(nombre, miNombre)
   }
 
-  static unirse(codigo: string, miNombre: string): Promise<Resultado> {
-    return unirse(codigo, miNombre)
+  /** Invita a un amigo (solo amigos aceptados, y solo a un grupo en el que estés). */
+  static invitar(grupoId: string, amigoId: string): Promise<string | null> {
+    return invitar(grupoId, amigoId)
+  }
+
+  static cancelarInvitacion(grupoId: string, amigoId: string): Promise<string | null> {
+    return cancelarInvitacion(grupoId, amigoId)
+  }
+
+  static responder(grupoId: string, acepta: boolean, miNombre: string): Promise<Resultado> {
+    return responder(grupoId, acepta, miNombre)
   }
 
   /** Sale del grupo. Devuelve el error para mostrar, o `null` si salió bien. */
