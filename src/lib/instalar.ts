@@ -14,12 +14,20 @@
 
 /**
  * Dónde queda anotado que ya no hay que ofrecer más. Solo se escribe cuando la
- * persona lo dice: "No mostrar más", o cuando ya la instaló. **"Ahora no" no escribe
- * nada** — es un "después", no un "no", y la próxima vez que abra la app vuelve a
- * aparecer. Un aviso que se descarta para siempre al primer toque distraído es un
- * aviso que la mayoría nunca llega a leer.
+ * persona lo dice: "No mostrar más", o cuando ya la instaló.
  */
 const CLAVE = 'cmf-instalar'
+/**
+ * Hasta cuándo no se vuelve a ofrecer después de un **"Ahora no"** (o de cerrarla
+ * tocando afuera). Antes "ahora no" no escribía nada y volvía en la apertura
+ * siguiente; el 5-dic le llegó a Luz que era muy molesto que pidiera instalar a
+ * cada rato, y que "No mostrar más" no se encontraba. Sigue siendo un "después",
+ * no un "no": vuelve, pero a los 10 días.
+ */
+const CLAVE_PAUSA = 'cmf-instalar-hasta'
+/** Cuánto dura un "Ahora no". */
+export const PAUSA_DIAS = 10
+const DIA_MS = 24 * 60 * 60 * 1000
 /**
  * La franja de iOS que esto reemplazó guardaba su descarte acá. Se sigue leyendo:
  * quien ya dijo que no a la misma propuesta no tiene por qué volver a decirlo. No se
@@ -61,11 +69,22 @@ export const Instalar = {
    * se contesta que sí: no se puede recordar la respuesta, así que ofrecer sería
    * preguntar lo mismo en cada carga.
    */
-  rechazado(): boolean {
+  rechazado(ahora: number = Date.now()): boolean {
     try {
-      return localStorage.getItem(CLAVE) === 'nunca' || !!localStorage.getItem(CLAVE_VIEJA)
+      if (localStorage.getItem(CLAVE) === 'nunca' || localStorage.getItem(CLAVE_VIEJA)) return true
+      const hasta = Number(localStorage.getItem(CLAVE_PAUSA))
+      return Number.isFinite(hasta) && hasta > ahora
     } catch {
       return true
+    }
+  },
+
+  /** "Ahora no": no se vuelve a ofrecer por `PAUSA_DIAS` días. */
+  posponer(ahora: number = Date.now()): void {
+    try {
+      localStorage.setItem(CLAVE_PAUSA, String(ahora + PAUSA_DIAS * DIA_MS))
+    } catch {
+      /* incógnito con storage bloqueado: ahí ya no se ofrece (ver `rechazado`) */
     }
   },
 

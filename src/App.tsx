@@ -243,10 +243,11 @@ export function App() {
   }
   const cerrarInstalar = (motivo: 'luego' | 'nunca') => {
     if (motivo === 'nunca') Instalar.noOfrecerMas()
+    else Instalar.posponer()
     setInstalarSheet(false)
   }
 
-  // Quien contestó "ahora no" vuelve a verla al abrir la app. El tutorial tiene su
+  // Quien contestó "ahora no" vuelve a verla al abrir la app, pasados 10 días. El tutorial tiene su
   // propio momento (`closeTour`), así que acá se sale si todavía va a correr: si no,
   // en la primera visita se ofrecería dos veces.
   useEffect(() => {
