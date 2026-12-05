@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useSession, Auth } from '../state/auth'
 import { Grupos, useGrupos, type Grupo } from '../state/grupos'
 import { Amigos, useAmigos } from '../state/amigos'
@@ -62,6 +62,13 @@ interface Props {
 
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios)
 
+type Pestana = 'amigos' | 'grupos' | 'inscripcion'
+const PESTANAS: { id: Pestana; texto: string }[] = [
+  { id: 'amigos', texto: 'Amigos' },
+  { id: 'grupos', texto: 'Grupos' },
+  { id: 'inscripcion', texto: 'Inscripción' },
+]
+
 /** Año y cuatrimestre de cada materia, mirados desde tu plan (ver `ubicador`). */
 const ubicar = ubicador(PLANES, PlanActivo.id())
 
@@ -113,6 +120,12 @@ export function GruposPanel({
         : { tipo: 'inicio' },
   )
 
+  // La pestaña del inicio. Al volver de un grupo se vuelve a Grupos; de un amigo, a Amigos.
+  const [pestana, setPestana] = useState<Pestana>(() =>
+    invitacion?.tipo === 'grupo' || vueltaInicial?.tipo === 'grupo' ? 'grupos' : 'amigos',
+  )
+  const recibidas = (amigos.amigos ?? []).filter((a) => a.estado === 'recibida').length
+
   // al abrir y cada tanto: las listas de las demás cambian cuando ellas marcan algo
   useEffect(() => {
     if (!session) return
@@ -161,7 +174,14 @@ export function GruposPanel({
     [amigos.amigos],
   )
 
-  const volver = vista.tipo !== 'inicio' ? () => setVista({ tipo: 'inicio' }) : null
+  const volver =
+    vista.tipo !== 'inicio'
+      ? () => {
+          const deGrupos = vista.tipo === 'grupo' || vista.tipo === 'crear' || vista.tipo === 'unirse'
+          setPestana(deGrupos ? 'grupos' : 'amigos')
+          setVista({ tipo: 'inicio' })
+        }
+      : null
 
   let titulo = 'Amigos y grupos'
   let bajada = ''
@@ -271,23 +291,52 @@ export function GruposPanel({
             />
           ) : (
             <>
-              <InicioAmigos
-                amigos={amigos.amigos}
-                error={amigos.error}
-                onAbrir={(id) => setVista({ tipo: 'amigo', id })}
-                onInvitar={() => setVista({ tipo: 'invitarAmigo' })}
-                onAgregar={() => setVista({ tipo: 'agregarAmigo' })}
-              />
-              <PackBloque amigos={amigos.amigos ?? []} />
-              <Inicio
-                grupos={grupos}
-                cargando={cargando}
-                error={error}
-                yo={session.user.id}
-                onAbrir={(id) => setVista({ tipo: 'grupo', id })}
-                onCrear={() => setVista({ tipo: 'crear' })}
-                onUnirse={() => setVista({ tipo: 'unirse' })}
-              />
+              <div className="gr-tabs" role="tablist" aria-label="Amigos y grupos">
+                {PESTANAS.map((p) => {
+                  const n =
+                    p.id === 'amigos' ? recibidas : p.id === 'grupos' ? (grupos?.length ?? 0) : 0
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={pestana === p.id}
+                      className={'gr-tab' + (pestana === p.id ? ' on' : '')}
+                      onClick={() => setPestana(p.id)}
+                    >
+                      {p.texto}
+                      {p.id === 'amigos' && recibidas > 0 && (
+                        <span className="gr-tab-n aviso" aria-label={`${recibidas} solicitudes`}>
+                          {recibidas}
+                        </span>
+                      )}
+                      {p.id === 'grupos' && n > 0 && <span className="gr-tab-n">{n}</span>}
+                    </button>
+                  )
+                })}
+              </div>
+              {pestana === 'amigos' ? (
+                <InicioAmigos
+                  amigos={amigos.amigos}
+                  error={amigos.error}
+                  onAbrir={(id) => setVista({ tipo: 'amigo', id })}
+                  onInvitar={() => setVista({ tipo: 'invitarAmigo' })}
+                  onAgregar={() => setVista({ tipo: 'agregarAmigo' })}
+                />
+              ) : pestana === 'grupos' ? (
+                <Inicio
+                  grupos={grupos}
+                  fotos={fotos}
+                  cargando={cargando}
+                  error={error}
+                  yo={session.user.id}
+                  onAbrir={(id) => setVista({ tipo: 'grupo', id })}
+                  onCrear={() => setVista({ tipo: 'crear' })}
+                  onUnirse={() => setVista({ tipo: 'unirse' })}
+                />
+              ) : (
+                <PackBloque amigos={amigos.amigos ?? []} />
+              )}
             </>
           )}
         </div>
@@ -327,8 +376,91 @@ function SinCuenta({ invitacion }: { invitacion: Invitacion | null }) {
 
 // ── Inicio: tus grupos ─────────────────────────────────────────────────────
 
+/** Las caras de un grupo, una encima de la otra (hasta 4, y "+N" si hay más). */
+function Caras({
+  personas,
+  fotos,
+  max = 4,
+}: {
+  personas: readonly { userId: string; nombre: string }[]
+  fotos: ReadonlyMap<string, string>
+  max?: number
+}) {
+  const vistas = personas.slice(0, max)
+  const resto = personas.length - vistas.length
+  return (
+    <span className="gr-caras" aria-hidden="true">
+      {vistas.map((m) => (
+        <FotoPersona key={m.userId} className="gr-ini gr-cara" nombre={m.nombre} foto={fotos.get(m.userId)} una />
+      ))}
+      {resto > 0 && <span className="gr-ini gr-cara gr-cara-mas">+{resto}</span>}
+    </span>
+  )
+}
+
+/** "vos, Anita, Dani y 2 más" */
+function quienesTexto(miembros: readonly { userId: string; nombre: string }[], yo: string): string {
+  const nombres = [
+    ...miembros.filter((m) => m.userId === yo).map(() => 'vos'),
+    ...miembros.filter((m) => m.userId !== yo).map((m) => m.nombre),
+  ]
+  if (nombres.length <= 3) return nombres.join(', ').replace(/, ([^,]*)$/, ' y $1')
+  return `${nombres.slice(0, 3).join(', ')} y ${nombres.length - 3} más`
+}
+
+const IcoGrupo = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="9" cy="8" r="3.2" />
+    <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+    <circle cx="17" cy="9" r="2.6" />
+    <path d="M16 14.2c2.8.3 5 2.7 5 5.8" />
+  </svg>
+)
+
+const IcoSumar = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="10" cy="8" r="3.4" />
+    <path d="M3.5 20c0-3.6 2.9-6.5 6.5-6.5 1.6 0 3 .6 4.1 1.5" />
+    <path d="M18.5 13v7M15 16.5h7" />
+  </svg>
+)
+
+/** La invitación a hacer algo: un ícono, una frase, y los dos caminos. */
+function Llamado({
+  ico,
+  titulo,
+  texto,
+  primario,
+  secundario,
+}: {
+  ico: ReactNode
+  titulo: string
+  texto: string
+  primario: { texto: string; onClick: () => void }
+  secundario: { texto: string; onClick: () => void }
+}) {
+  return (
+    <div className="gr-llamado">
+      <span className="gr-llamado-ico">{ico}</span>
+      <div className="gr-llamado-tx">
+        <b>{titulo}</b>
+        <p>{texto}</p>
+      </div>
+      <div className="gr-acciones">
+        <button className="btn" type="button" onClick={primario.onClick}>
+          {primario.texto}
+        </button>
+        <button className="btn ghost" type="button" onClick={secundario.onClick}>
+          {secundario.texto}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function Inicio(props: {
   grupos: Grupo[] | null
+  fotos: ReadonlyMap<string, string>
   cargando: boolean
   error: string | null
   yo: string
@@ -336,10 +468,9 @@ function Inicio(props: {
   onCrear: () => void
   onUnirse: () => void
 }) {
-  const { grupos, cargando, error, yo } = props
+  const { grupos, fotos, cargando, error, yo } = props
   return (
     <section className="gr-bloque">
-      <h3 className="gr-bloque-t">Grupos</h3>
       {error && <p className="gr-error">{error}</p>}
       {grupos === null && cargando && <p className="gr-cargando">Buscando tus grupos…</p>}
 
@@ -349,17 +480,15 @@ function Inicio(props: {
             const juntas = enComun(g.miembros, yo, ubicar).filter((f) => f.conmigo).length
             return (
               <li key={g.id}>
-                <button type="button" className="gr-card" onClick={() => props.onAbrir(g.id)}>
-                  <span className="gr-card-tx">
-                    <b>{g.nombre}</b>
-                    <small>
-                      {g.miembros.map((m) => (m.userId === yo ? 'vos' : m.nombre)).join(', ')}
-                    </small>
+                <button type="button" className="gr-gcard" onClick={() => props.onAbrir(g.id)}>
+                  <span className="gr-gcard-arriba">
+                    <Caras personas={g.miembros} fotos={fotos} />
+                    <span className={'gr-pill' + (juntas ? '' : ' cero')}>
+                      <b>{juntas}</b> en común
+                    </span>
                   </span>
-                  <span className={'gr-card-n' + (juntas ? '' : ' cero')}>
-                    <b>{juntas}</b>
-                    en común
-                  </span>
+                  <b className="gr-gcard-nom">{g.nombre}</b>
+                  <small className="gr-gcard-quienes">{quienesTexto(g.miembros, yo)}</small>
                 </button>
               </li>
             )
@@ -367,20 +496,13 @@ function Inicio(props: {
         </ul>
       )}
 
-      {grupos && grupos.length === 0 && (
-        <div className="gr-vacio">
-          <p>Todavía no estás en ningún grupo.</p>
-        </div>
-      )}
-
-      <div className="gr-acciones">
-        <button className="btn" type="button" onClick={props.onCrear}>
-          Crear un grupo
-        </button>
-        <button className="btn ghost" type="button" onClick={props.onUnirse}>
-          Tengo un código
-        </button>
-      </div>
+      <Llamado
+        ico={<IcoGrupo />}
+        titulo={grupos && grupos.length > 0 ? 'Otro grupo' : 'Armá un grupo de cursada'}
+        texto="Con un código, todo el grupo ve qué materias pueden cursar juntos."
+        primario={{ texto: 'Crear un grupo', onClick: props.onCrear }}
+        secundario={{ texto: 'Tengo un código', onClick: props.onUnirse }}
+      />
     </section>
   )
 }
@@ -516,11 +638,12 @@ function FormUnirse({
 
 // ── El grupo ───────────────────────────────────────────────────────────────
 
-function Personas({ fila, yo }: { fila: FilaComun; yo: string }) {
+function Personas({ fila, yo, fotos }: { fila: FilaComun; yo: string; fotos: ReadonlyMap<string, string> }) {
   return (
     <span className="gr-quienes">
       {fila.quienes.map((m) => (
         <span key={m.userId} className={'gr-chip' + (m.userId === yo ? ' yo' : '')}>
+          <FotoPersona className="gr-ini gr-chip-foto" nombre={m.nombre} foto={fotos.get(m.userId)} una />
           {m.userId === yo ? 'vos' : m.nombre}
         </span>
       ))}
@@ -532,12 +655,14 @@ function Seccion({
   titulo,
   filas,
   yo,
+  fotos,
   conNombres,
   onVerArbol,
 }: {
   titulo: string
   filas: FilaComun[]
   yo: string
+  fotos: ReadonlyMap<string, string>
   conNombres: boolean
   onVerArbol?: (cod: string) => void
 }) {
@@ -570,7 +695,7 @@ function Seccion({
                 </button>
               )}
             </span>
-            {conNombres && <Personas fila={f} yo={yo} />}
+            {conNombres && <Personas fila={f} yo={yo} fotos={fotos} />}
           </li>
         ))}
       </ul>
@@ -627,6 +752,14 @@ function DetalleGrupo({
 
   return (
     <>
+      <div className="gr-hero">
+        <Caras personas={grupo.miembros} fotos={fotos} max={6} />
+        <span className="gr-hero-n">
+          <b>{filas.filter((f) => f.conmigo).length}</b>
+          {plural(filas.filter((f) => f.conmigo).length, ' materia que podés', ' materias que podés')} cursar con
+          alguien del grupo
+        </span>
+      </div>
       <div className="gr-invita">
         <div className="gr-invita-tx">
           <small>Código</small>
@@ -662,14 +795,23 @@ function DetalleGrupo({
             titulo="Todo el grupo"
             filas={todas}
             yo={yo}
+            fotos={fotos}
             conNombres={false}
             onVerArbol={onVerArbol}
           />
-          <Seccion titulo="Vos y alguien más" filas={conmigo} yo={yo} conNombres onVerArbol={onVerArbol} />
+          <Seccion
+            titulo="Vos y alguien más"
+            filas={conmigo}
+            yo={yo}
+            fotos={fotos}
+            conNombres
+            onVerArbol={onVerArbol}
+          />
           <Seccion
             titulo="Entre otras personas"
             filas={otras}
             yo={yo}
+            fotos={fotos}
             conNombres
             onVerArbol={onVerArbol}
           />
@@ -719,6 +861,7 @@ function InicioAmigos(props: {
   const { amigos, error } = props
   const [ocupado, setOcupado] = useState<string | null>(null)
   const mias = useMiLista()
+  const packs = usePacks()
   const recibidas = (amigos ?? []).filter((a) => a.estado === 'recibida')
   const aceptados = (amigos ?? []).filter((a) => a.estado === 'amigo')
   const enviadas = (amigos ?? []).filter((a) => a.estado === 'enviada')
@@ -741,56 +884,59 @@ function InicioAmigos(props: {
 
   return (
     <section className="gr-bloque">
-      <h3 className="gr-bloque-t">Amigos</h3>
       {error && <p className="gr-error">{error}</p>}
 
       {recibidas.length > 0 && (
-        <ul className="gr-lista">
-          {recibidas.map((a) => (
-            <li key={a.userId} className="am-solicitud">
-              <FotoPersona className="gr-ini" nombre={a.nombre} foto={a.foto} />
-              <span className="gr-persona-tx">
-                <b>{a.nombre}</b>
-                {a.email && <small className="gr-mail">{a.email}</small>}
-              </span>
-              <span className="am-sol-btns">
-                <button
-                  className="btn"
-                  type="button"
-                  disabled={ocupado === a.userId}
-                  onClick={() => responder(a, true)}
-                >
-                  Aceptar
-                </button>
-                <button
-                  className="lnk"
-                  type="button"
-                  disabled={ocupado === a.userId}
-                  onClick={() => responder(a, false)}
-                >
-                  Rechazar
-                </button>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <h3 className="gr-sub">Te quieren agregar</h3>
+          <ul className="gr-lista">
+            {recibidas.map((a) => (
+              <li key={a.userId} className="am-solicitud">
+                <FotoPersona className="gr-ini am-sol-foto" nombre={a.nombre} foto={a.foto} />
+                <span className="gr-persona-tx">
+                  <b>{a.nombre}</b>
+                  {a.email && <small className="gr-mail">{a.email}</small>}
+                </span>
+                <span className="am-sol-btns">
+                  <button
+                    className="btn"
+                    type="button"
+                    disabled={ocupado === a.userId}
+                    onClick={() => responder(a, true)}
+                  >
+                    Aceptar
+                  </button>
+                  <button
+                    className="lnk"
+                    type="button"
+                    disabled={ocupado === a.userId}
+                    onClick={() => responder(a, false)}
+                  >
+                    Rechazar
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {aceptados.length > 0 && (
-        <ul className="gr-lista">
+        <ul className="am-grid">
           {aceptados.map((a) => {
             const juntos = compararConAmigo(mias, a.disponibles).comunes.length
+            const suPack = packs.deAmigos.find((p) => p.userId === a.userId)
             return (
               <li key={a.userId}>
-                <button type="button" className="gr-card" onClick={() => props.onAbrir(a.userId)}>
-                  <FotoPersona className="gr-ini" nombre={a.nombre} foto={a.foto} />
-                  <span className="gr-card-tx">
-                    <b>{a.nombre}</b>
-                    <small>{[a.email, a.carreras].filter(Boolean).join(' · ')}</small>
-                  </span>
-                  <span className={'gr-card-n' + (juntos ? '' : ' cero')}>
-                    <b>{juntos}</b>
-                    en común
+                <button type="button" className="am-tile" onClick={() => props.onAbrir(a.userId)}>
+                  <FotoPersona className="gr-ini am-tile-foto" nombre={a.nombre} foto={a.foto} />
+                  <b className="am-tile-nom">{a.nombre}</b>
+                  <small className="am-tile-carrera">{a.carreras || 'Sin carrera cargada'}</small>
+                  <span className="am-tile-pie">
+                    <span className={'gr-pill' + (juntos ? '' : ' cero')}>
+                      <b>{juntos}</b> en común
+                    </span>
+                    {suPack && <span className="am-tile-pack">Pack {suPack.pack}</span>}
                   </span>
                 </button>
               </li>
@@ -800,39 +946,34 @@ function InicioAmigos(props: {
       )}
 
       {enviadas.length > 0 && (
-        <ul className="am-enviadas">
-          {enviadas.map((a) => (
-            <li key={a.userId}>
-              <span>
-                <b>{a.nombre}</b> · esperando
-              </span>
-              <button
-                className="lnk"
-                type="button"
-                disabled={ocupado === a.userId}
-                onClick={() => cancelar(a)}
-              >
-                Cancelar
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <h3 className="gr-sub">Esperando respuesta</h3>
+          <ul className="am-enviadas">
+            {enviadas.map((a) => (
+              <li key={a.userId}>
+                <FotoPersona className="gr-ini am-env-foto" nombre={a.nombre} foto={a.foto} />
+                <span className="am-env-nom">{a.nombre}</span>
+                <button
+                  className="lnk"
+                  type="button"
+                  disabled={ocupado === a.userId}
+                  onClick={() => cancelar(a)}
+                >
+                  Cancelar
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
-      {amigos && amigos.length === 0 && (
-        <div className="gr-vacio">
-          <p>Todavía no agregaste a nadie.</p>
-        </div>
-      )}
-
-      <div className="gr-acciones">
-        <button className="btn" type="button" onClick={props.onInvitar}>
-          Invitar a un amigo
-        </button>
-        <button className="btn ghost" type="button" onClick={props.onAgregar}>
-          Tengo un código
-        </button>
-      </div>
+      <Llamado
+        ico={<IcoSumar />}
+        titulo={aceptados.length ? 'Sumá más amigos' : 'Sumá a tus amigos'}
+        texto="Pasales tu link. Cuando acepten, ven qué materias pueden cursar juntos."
+        primario={{ texto: 'Invitar a un amigo', onClick: props.onInvitar }}
+        secundario={{ texto: 'Tengo un código', onClick: props.onAgregar }}
+      />
     </section>
   )
 }
@@ -1113,16 +1254,28 @@ function DetalleAmigo({
 
   return (
     <>
-      <div className="am-cabeza">
-        <FotoPersona className="gr-ini am-foto" nombre={amigo.nombre} foto={amigo.foto} />
+      <div className="am-hero">
+        <FotoPersona className="gr-ini am-hero-foto" nombre={amigo.nombre} foto={amigo.foto} />
         {meta.length > 0 && <p className="am-meta">{meta.join(' · ')}</p>}
       </div>
-      {suPack && (
-        <p className="am-pack">
-          Se anota al pack <b className="pk-num">{suPack.pack}</b>
-          <small>{textoPeriodo(suPack.periodo)}</small>
-        </p>
-      )}
+      <div className="am-stats">
+        <div className={'am-stat' + (comunes.length ? ' resalta' : '')}>
+          <b>{comunes.length}</b>
+          <span>pueden cursar juntos</span>
+        </div>
+        <div className="am-stat">
+          <b>{soloSuyas.length}</b>
+          <span>además puede cursar</span>
+        </div>
+        {suPack && (
+          <div className="am-stat pack" title={textoPeriodo(suPack.periodo)}>
+            <b>{suPack.pack}</b>
+            <span>
+              su pack · {suPack.periodo.periodo}° cuatri {suPack.periodo.ciclo}
+            </span>
+          </div>
+        )}
+      </div>
       {amigo.disponibles.length === 0 ? (
         <div className="gr-vacio">
           <p>No tiene materias disponibles por ahora.</p>

@@ -49,37 +49,37 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
 
   return (
     <section className="gr-bloque pk">
-      <h3 className="gr-bloque-t">Inscripción</h3>
-      <div className="pk-cuando">
-        <select
-          className="pk-periodo"
-          aria-label="Cuatrimestre"
-          value={`${periodo.ciclo}-${periodo.periodo}`}
-          onChange={(e) => {
-            const p = opciones.find((o) => `${o.ciclo}-${o.periodo}` === e.target.value)
-            if (p) {
-              setEditando(false)
-              void Packs.cambiarPeriodo(p)
-            }
-          }}
-        >
-          {opciones.map((o) => (
-            <option key={`${o.ciclo}-${o.periodo}`} value={`${o.ciclo}-${o.periodo}`}>
-              {textoPeriodo(o)}
-            </option>
-          ))}
-        </select>
-        {carrera && <small>{carrera}</small>}
+      <div className="pk-seg" role="radiogroup" aria-label="Cuatrimestre">
+        {opciones.map((o) => {
+          const on = o.ciclo === periodo.ciclo && o.periodo === periodo.periodo
+          return (
+            <button
+              key={`${o.ciclo}-${o.periodo}`}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              className={'pk-seg-op' + (on ? ' on' : '')}
+              onClick={() => {
+                if (on) return
+                setEditando(false)
+                void Packs.cambiarPeriodo(o)
+              }}
+            >
+              <b>{o.periodo}° cuatrimestre</b>
+              <small>{o.ciclo}</small>
+            </button>
+          )
+        })}
       </div>
+      {carrera && <p className="pk-carrera">{carrera}</p>}
 
       {error && <p className="gr-error">{error}</p>}
 
       {mio && !editando ? (
         <div className="pk-mio">
           <span className="pk-mio-tx">
-            <small>Tu pack</small>
+            <small>Tu pack · {textoAnio(mio.anio)}</small>
             <b className="pk-num">{mio.pack}</b>
-            <small>{textoAnio(mio.anio)}</small>
           </span>
           <span className="pk-mio-btns">
             <button className="lnk" type="button" onClick={() => setEditando(true)}>
@@ -115,7 +115,7 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
 
       {conAmigos.length > 0 && (
         <>
-          <small className="pk-sub">Tus amigos</small>
+          <h3 className="gr-sub">Tus amigos</h3>
           <ul className="pk-amigos" aria-label="Tus amigos">
             {conAmigos.map((p) => {
               const a = nombres.get(p.userId) as Amigo
@@ -123,7 +123,7 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
               const juntos = !otraCarrera && mio?.pack === p.pack
               return (
                 <li key={`${p.userId}-${p.planId}`} className={juntos ? 'juntos' : ''}>
-                  <FotoPersona className="gr-ini" nombre={a.nombre} foto={a.foto} />
+                  <FotoPersona className="gr-ini pk-amigo-foto" nombre={a.nombre} foto={a.foto} />
                   <span className="pk-amigo-tx">
                     <b>{a.nombre}</b>
                     <small>
@@ -143,7 +143,7 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
 
       {conocidos.length > 0 && (
         <div className="pk-conocidos">
-          <small className="pk-sub">Packs que ya cargaron de tu carrera</small>
+          <h3 className="gr-sub">Packs que ya cargaron de tu carrera</h3>
           {conocidos.map((g) => (
             <div key={g.anio} className="pk-anio">
               <span>{textoAnio(g.anio)}</span>

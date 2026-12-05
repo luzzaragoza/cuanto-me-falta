@@ -4689,60 +4689,6 @@ mark {
   flex-direction: column;
   gap: 8px;
 }
-.gr-card {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  font-family: inherit;
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-}
-.gr-card:hover {
-  border-color: var(--line-fuerte);
-  background: var(--card-hover);
-}
-.gr-card-tx {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.gr-card-tx b {
-  font-size: 15px;
-}
-.gr-card-tx small {
-  font-size: 12.5px;
-  color: var(--soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.gr-card-n {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 11px;
-  color: var(--ink);
-  background: var(--resalta);
-  border-radius: var(--r-sm);
-  padding: 5px 8px;
-  line-height: 1.1;
-}
-.gr-card-n b {
-  font-size: 18px;
-}
-.gr-card-n.cero {
-  background: var(--sunk);
-  color: var(--soft);
-}
 .gr-acciones {
   display: flex;
   gap: 8px;
@@ -4954,19 +4900,8 @@ mark {
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
-.gr-bloque-t {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--soft);
-  margin: 0 0 10px;
-}
 .gr-ini {
   letter-spacing: -0.02em;
-}
-.gr-card .gr-ini {
-  font-size: 13px;
 }
 small.gr-mail {
   color: var(--tinta);
@@ -5046,31 +4981,6 @@ small.gr-mail {
 .comp-i.con-foto {
   width: 24px;
 }
-.am-cabeza {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: -4px 0 14px;
-}
-.am-cabeza .am-meta {
-  margin: 0;
-}
-.gr-ini.am-foto {
-  width: 44px;
-  height: 44px;
-  font-size: 16px;
-}
-.am-pack {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 14px;
-  font-size: 14px;
-}
-.am-pack small {
-  color: var(--soft);
-}
 
 /* ── Inscripción: packs ── */
 .pk-num {
@@ -5078,52 +4988,46 @@ small.gr-mail {
   font-weight: 700;
   letter-spacing: 0.04em;
 }
-.pk-cuando {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin: 0 0 12px;
-}
-.pk-cuando small {
-  color: var(--soft);
-  font-size: 13px;
-}
-.pk-periodo {
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-  padding: 6px 8px;
-  border: 1px solid var(--line-fuerte);
-  border-radius: var(--r-sm, 8px);
-  background: var(--card);
-}
+/* Tu pack, como una entrada: el número grande y, del otro lado de la línea
+   punteada, cambiarlo o borrarlo. */
 .pk-mio {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px;
+  align-items: stretch;
   border-radius: var(--r-md);
   background: var(--resalta);
   color: var(--ink);
+  overflow: hidden;
 }
 .pk-mio-tx {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 8px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
 }
 .pk-mio-tx .pk-num {
-  font-size: 22px;
+  font-size: 38px;
+  line-height: 1;
 }
 .pk-mio-tx small {
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 600;
 }
 .pk-mio-btns {
+  flex: none;
   display: flex;
-  gap: 12px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 4px;
+  border-left: 2px dashed rgba(var(--ink-rgb), 0.28);
+}
+.pk-mio-btns .lnk {
+  height: 36px;
+  color: var(--ink);
+}
+.pk-mio-btns .lnk:hover {
+  background: rgba(var(--ink-rgb), 0.08);
 }
 .pk-form .gr-aviso {
   margin-top: 10px;
@@ -5155,12 +5059,6 @@ small.gr-mail {
   height: 46px;
   flex: none;
 }
-.pk-sub {
-  display: block;
-  margin: 14px 0 8px;
-  color: var(--soft);
-  font-size: 12.5px;
-}
 .pk-amigos {
   list-style: none;
   margin: 0;
@@ -5173,6 +5071,18 @@ small.gr-mail {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.pk-amigos li.juntos {
+  border-color: var(--resalta-fuerte);
+  background: var(--resalta-suave);
+}
+.gr-ini.pk-amigo-foto {
+  width: 36px;
+  height: 36px;
 }
 .pk-amigo-tx {
   flex: 1 1 auto;
@@ -5201,9 +5111,6 @@ small.gr-mail {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-.pk-conocidos .pk-sub {
-  margin-bottom: 0;
 }
 .pk-anio {
   display: flex;
@@ -5284,6 +5191,450 @@ small.gr-mail {
 .gr-salir {
   margin: 4px 0 0 -14px;
   color: var(--fi-tx);
+}
+
+/* ── Amigos y grupos: pestañas, tarjetas y caras ──
+   Lo que es una persona es redondo y va con su foto; todo lo demás, tarjetas rectas.
+   El amarillo marca solo lo que podés cursar con alguien ("en común"). */
+.gr-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  margin: 0 0 18px;
+  background: var(--sunk);
+  border-radius: var(--r-md);
+}
+.gr-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--soft);
+  cursor: pointer;
+}
+.gr-tab:hover {
+  color: var(--ink);
+}
+.gr-tab.on {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--sombra-1), 0 0 0 1px var(--line);
+}
+.gr-tab-n {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-xs);
+  background: var(--line);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.gr-tab-n.aviso {
+  background: var(--tinta);
+  color: var(--sobre-color);
+}
+.gr-sub {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin: 20px 0 8px;
+}
+.gr-bloque > .gr-sub:first-child,
+.gr-bloque > .gr-error + .gr-sub {
+  margin-top: 0;
+}
+.gr-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--r-xs);
+  background: var(--resalta);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.gr-pill b {
+  font-size: 14px;
+}
+.gr-pill.cero {
+  background: var(--sunk);
+  color: var(--soft);
+}
+
+/* Caras superpuestas, con un aro del color de la tarjeta para separarlas. */
+.gr-caras {
+  display: flex;
+  padding-left: 8px;
+}
+.gr-ini.gr-cara {
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  font-size: 14px;
+  box-shadow: 0 0 0 2px var(--card);
+}
+.gr-ini.gr-cara-mas {
+  background: var(--sunk);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.gr-gcard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-family: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.13s ease,
+    box-shadow 0.13s ease;
+}
+.gr-gcard:hover {
+  border-color: var(--line-fuerte);
+  box-shadow: var(--sombra-1);
+}
+.gr-gcard-arriba {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.gr-gcard-nom {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.gr-gcard-quienes {
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* La invitación a sumar gente: ícono, una frase y los dos caminos. */
+.gr-llamado {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px dashed var(--line-fuerte);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.gr-llamado-ico {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: var(--tinta-bg-2);
+  color: var(--tinta);
+}
+.gr-llamado-tx b {
+  display: block;
+  font-size: 15.5px;
+  margin-top: 2px;
+}
+.gr-llamado-tx p {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.gr-llamado .gr-acciones {
+  grid-column: 1 / -1;
+}
+.gr-llamado .gr-acciones .btn {
+  flex: 1 1 140px;
+  height: 44px;
+  min-height: 44px;
+}
+
+/* Tus amigos: una grilla de tarjetas con la foto grande. */
+.am-grid {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.am-tile {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 18px 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-family: inherit;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.13s ease,
+    box-shadow 0.13s ease;
+}
+.am-tile:hover {
+  border-color: var(--line-fuerte);
+  box-shadow: var(--sombra-1);
+}
+.gr-ini.am-tile-foto {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.am-tile-nom {
+  max-width: 100%;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-tile-carrera {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--soft);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.am-tile-pie {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.am-tile-pack {
+  padding: 4px 7px;
+  border-radius: var(--r-xs);
+  background: var(--tinta-bg-2);
+  color: var(--tinta-tx);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.gr-ini.am-sol-foto {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+.am-enviadas li {
+  justify-content: flex-start;
+  padding: 6px 4px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.gr-ini.am-env-foto {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.am-env-nom {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-enviadas .lnk {
+  height: 34px;
+  font-size: 13px;
+}
+
+/* El detalle de un amigo: la foto grande y tres números. */
+.am-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  text-align: center;
+}
+.gr-ini.am-hero-foto {
+  width: 88px;
+  height: 88px;
+  font-size: 30px;
+}
+.am-hero .am-meta {
+  margin: 0;
+}
+.am-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+  margin: 0 0 22px;
+}
+.am-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.am-stat b {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.am-stat span {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--soft);
+}
+.am-stat.resalta {
+  background: var(--resalta);
+  border-color: transparent;
+}
+.am-stat.resalta span {
+  color: var(--ink);
+}
+.am-stat.pack b {
+  font-family: var(--mono);
+  font-size: 24px;
+  letter-spacing: 0.02em;
+}
+
+/* El detalle de un grupo: las caras y cuánto podés cursar con ellos. */
+.gr-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.gr-hero .gr-ini.gr-cara {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.gr-hero-n {
+  flex: 1 1 180px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--soft);
+}
+.gr-hero-n b {
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-right: 2px;
+}
+
+/* La gente de cada materia, con su carita. */
+.gr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 3px;
+}
+.gr-ini.gr-chip-foto {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+/* ── Inscripción ── */
+.pk-seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.pk-seg-op {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-md);
+  background: var(--card);
+  font-family: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.pk-seg-op b {
+  font-size: 14.5px;
+}
+.pk-seg-op small {
+  font-size: 12.5px;
+  color: var(--soft);
+}
+.pk-seg-op:hover:not(.on) {
+  background: var(--card-hover);
+  border-color: var(--soft);
+}
+.pk-seg-op.on {
+  border-color: var(--tinta);
+  background: var(--tinta-bg);
+  box-shadow: inset 0 0 0 1px var(--tinta);
+  cursor: default;
+}
+.pk-seg-op.on small {
+  color: var(--tinta-tx);
+}
+.pk-carrera {
+  margin: 8px 0 16px;
+  font-size: 12.5px;
+  color: var(--soft);
 }
 
 /* ----- cuenta (login/logout con Google) ----- */

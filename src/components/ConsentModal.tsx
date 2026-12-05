@@ -3,8 +3,8 @@ import { Sync } from '../state/sync'
 const base = import.meta.env.BASE_URL
 
 /**
- * Gate de consentimiento (una vez por cuenta, antes del primer sync): explica
- * qué se guarda en el servidor y pide aceptar los Términos y la Privacidad.
+ * Gate de consentimiento (una vez por cuenta, antes del primer sync): links a los
+ * Términos y la Privacidad, y aceptar.
  * "Salir de la cuenta" cierra sesión y la app sigue 100% local — nada se subió.
  */
 export function ConsentModal() {
@@ -13,16 +13,13 @@ export function ConsentModal() {
       <div className="sheet">
         <h2>Antes de sincronizar</h2>
         <p className="m-desc">
-          Guardamos en tu cuenta tus materias, notas y perfil. Solo vos podés verlos. Todo lo que
-          hacemos con tus datos está en los{' '}
           <a href={`${base}terminos.html`} target="_blank" rel="noreferrer">
             Términos
           </a>{' '}
-          y la{' '}
+          ·{' '}
           <a href={`${base}privacidad.html`} target="_blank" rel="noreferrer">
             Política de Privacidad
           </a>
-          .
         </p>
 
         <div className="m-actions">
