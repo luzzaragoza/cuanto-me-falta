@@ -21,7 +21,7 @@ Tocá el estado de cualquier materia y elegí cómo venís:
 
 Con cada cambio se actualizan solos el porcentaje de avance, el avance por año y cuánto te falta para cada título.
 
-**El mapa de la carrera.** Arriba de todo, debajo de "Te faltan N materias", hay un cuadradito por cada materia del plan, agrupados por año y con una fila por cuatrimestre: verde las aprobadas, mitad naranja las que tienen el final pendiente, violeta con un punto las que estás cursando y **amarillo las que ya podés cursar**. Es tu carrera entera de un vistazo.
+**El mapa de la carrera.** Arriba de todo dice cuántas materias llevás y cuántas te faltan, con el porcentaje al lado. Debajo, hay un cuadradito por cada materia del plan, agrupados por año y con una fila por cuatrimestre: verde las aprobadas, mitad naranja las que tienen el final pendiente, violeta con un punto las que estás cursando y **amarillo las que ya podés cursar**. Es tu carrera entera de un vistazo.
 
 **¿Ya tenés años enteros aprobados?** No los marques de a una: al costado de cada año hay un botón **“Aprobar todo el año”** que marca todas sus materias de una sola vez. Si te arrepentís, el aviso que aparece abajo trae **Deshacer** y deja todo exactamente como estaba. Cuando el año ya está entero aprobado, el mismo botón pasa a decir **“Desmarcar el año”** y las deja en blanco. Dos detalles: las **optativas no se tocan** (esas las elegís vos, la app no sabe cuál cursaste) y las **notas nunca se borran**.
 
@@ -60,18 +60,21 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
 ## Amigos y grupos: qué pueden cursar juntos
 
 ¿Querés anotarte con tus amigos en la misma materia? Tocá **Amigos y grupos** (debajo del
-árbol y las notas). Hace falta entrar con tu cuenta de Google.
+árbol y las notas). Hace falta entrar con tu cuenta de Google. Adentro hay tres pestañas:
+**Amigos**, **Grupos** e **Inscripción**.
 
 ### Amigos
 
-- **Invitá:** tocá **Invitar a un amigo**, poné tu nombre y **Ver mi código**. Mandá el link
-  (o el código, 8 letras y números) por WhatsApp. Quien lo abre cae en «Agregar un amigo»
+- **Invitá:** tocá **Invitar a un amigo**, poné tu nombre y **Ver mi código**. Tocá **Invitar**
+  (en el celu) o **Copiar invitación** y mandalo por WhatsApp: el mensaje dice que lo invitás a
+  ser tu amigo en la app y lleva el link. También podés pasarle el código (8 letras y números). Quien lo abre cae en «Agregar un amigo»
   con el código puesto y te manda una **solicitud**.
-- **Aceptá:** las solicitudes aparecen arriba, con el nombre, el mail y la foto de Google de quien te la mandó.
+- **Aceptá:** las solicitudes aparecen arriba de todo (la pestaña Amigos te avisa cuántas hay), con el nombre, el mail y la foto de Google de quien te la mandó.
   Hasta que no aceptes, no ve nada tuyo. Las que mandaste vos dicen «esperando».
 - **Nadie te encuentra sin tu código.** No hay buscador ni lista de gente: la app sigue siendo
   entre ustedes.
-- Tocá a un amigo y ves **qué pueden cursar juntos** y **qué más puede cursar él**, cada
+- Cada amigo es una tarjeta con su foto, su carrera, cuántas materias tienen **en común** y su
+  pack. Tocalo y ves **qué pueden cursar juntos** y **qué más puede cursar él**, cada
   materia en el año y cuatrimestre de **tu** plan, con el botón del árbol.
 - **Qué ve un amigo de vos:** tu nombre, tu mail, tu foto de Google, tu carrera y tus
   materias disponibles. Nada más.
@@ -80,11 +83,12 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
 
 ### Inscripción: a qué pack se anotan
 
-Cuando se abre la inscripción a packs, en el bloque **Inscripción** ves a qué pack se anota
+Cuando se abre la inscripción a packs, en la pestaña **Inscripción** ves a qué pack se anota
 cada amigo y los números de pack que ya cargó gente de tu carrera, por año (sin nombres ni
-cuántos). Tocá uno para elegirlo, o escribí el número que te da la universidad (por ejemplo
-`1478`, no `3T1621B`), y **Guardar**. Si una amiga se anota al mismo, dice «con vos». Arriba
-podés cambiar de cuatrimestre.
+cuántos). Si querés el mismo pack que un amigo, tocá **Anotarme al mismo** en su tarjeta y listo. Si no,
+tocá uno de la lista, o escribí el número que te da la universidad (por ejemplo `1478`, no
+`3T1621B`), y **Guardar**. Si una amiga se anota al mismo, dice «con vos». Arriba
+elegís el cuatrimestre.
 
 Tus amigos ven tu pack con tu nombre; el resto de tu carrera, solo el número.
 
@@ -96,7 +100,7 @@ los nombres completos.
 
 ### Grupos
 
-- **Creá un grupo**, ponele nombre y tocá **Copiar link** (o **Invitar** en el celu) para
+- **Creá un grupo** (pestaña **Grupos**), ponele nombre y tocá **Copiar link** (o **Invitar** en el celu) para
   mandarlo por WhatsApp. Quien abre el link cae directo en «Sumarme a un grupo», con el
   código ya puesto. También se puede escribir el código a mano (8 letras y números, como
   `KQ7M-4RTX`).

@@ -6,16 +6,16 @@ La aplicación maneja el dato más sensible de un estudiante — su avance real 
 
 | Nivel | Herramienta | Qué protege | Cantidad |
 |---|---|---|---|
-| Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 364 tests |
+| Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 390 tests |
 | Integridad de datos | Vitest | Que los planes **reales** del repo pasen el validador sin errores | 10 tests |
 | End-to-end | Playwright (Chromium) | Los flujos reales del usuario en el navegador, en escritorio y en teléfono | 23 escenarios |
 | Estático | TypeScript estricto + oxlint | Tipos y errores de código antes de ejecutar | — |
 
-En total, **422 tests automatizados** (399 de Vitest y 23 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
+En total, **423 tests automatizados** (400 de Vitest y 23 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
 
 > El comando que chequea los tipos es **`tsc -b`**, no `tsc --noEmit`: el `tsconfig.json` raíz es *solution-style* (`"files": []` + referencias), así que `--noEmit` sale en cero **sin mirar una línea**. Es el que corre `npm run build`.
 
-## 6.2 Tests unitarios (389)
+## 6.2 Tests unitarios (390)
 
 Gracias a que el dominio es TypeScript puro y orientado a objetos (ADR-03 y ADR-13), se testea sin navegador y en milisegundos:
 
@@ -33,7 +33,7 @@ Gracias a que el dominio es TypeScript puro y orientado a objetos (ADR-03 y ADR-
 - **`Pasos` (12):** en qué parte de la carga está el plan: los **dos** pasos del editor, cada uno con su pestaña. Lo importante que fijan estos tests es lo que el paso 2 **no** hace: no inventa un porcentaje de avance sobre las correlativas, porque no existe un denominador — las materias de primer año no tienen previas y están bien así. Y que con todo hecho la franja se queda en el último paso: publicar no es un tercero.
 - **`Historial` (8):** la pila de deshacer (Ctrl+Z) de una sesión de carga: LIFO, inmutable, con tope de 30 (cada entrada guarda un borrador entero) y vaciado al publicar.
 - **Grupos (25, `grupos.test.ts`):** qué ve el grupo de cada una (RN-22): la lista que se comparte trae solo materias disponibles —sin optativas, que no son la misma materia de una persona a otra—, con universidad, código y nombre; nunca notas ni estados. Las otras carreras suman solo si marcaste algo ahí (mirarla no la vuelve tuya) y una materia que está en dos carreras va una sola vez. Cubren además el cruce de listas (a igual cantidad de personas, el orden del plan; una materia es la misma solo con el mismo código **en la misma universidad**), el año y cuatrimestre de cada materia en común tomado del plan propio —o de otro de la misma universidad si no está en el tuyo—, el código de invitación (se acepta como lo dicten: minúsculas, con guión o espacios; sin 0/O ni 1/I/L), que el dato de red se desconfía (`Miembro.desde`) y que una lista igual a la última no se vuelve a subir.
-- **Amigos (14, `amigos.test.ts`):** lo que entra de la red (`Amigo.desde` descarta una fila sin forma o con un estado desconocido, y el mail vacío queda en nada), el cruce con un amigo partido en **juntos** y **además puede** en el orden del plan, las iniciales del plan (`companerosPorMateria`: sin vos, cada persona **una sola vez** aunque sea amiga y además esté en tres grupos), las letras de cada círculo y el link `#amigo=`, y las fotos: solo una dirección `https` llega a un `<img>` (`fotoValida` descarta `javascript:`, `data:` y `http:`), y si alguien es amiga sin foto y está en un grupo con foto, se usa esa.
+- **Amigos (15, `amigos.test.ts`):** lo que entra de la red (`Amigo.desde` descarta una fila sin forma o con un estado desconocido, y el mail vacío queda en nada), el cruce con un amigo partido en **juntos** y **además puede** en el orden del plan, las iniciales del plan (`companerosPorMateria`: sin vos, cada persona **una sola vez** aunque sea amiga y además esté en tres grupos), las letras de cada círculo, el link `#amigo=` y el mensaje de la invitación (dice que es para ser amigos en la app, lleva el link adentro, y pegado entero en «Tengo un código» igual da el código), y las fotos: solo una dirección `https` llega a un `<img>` (`fotoValida` descarta `javascript:`, `data:` y `http:`), y si alguien es amiga sin foto y está en un grupo con foto, se usa esa.
 - **Packs (11, `packs.test.ts`):** el cuatrimestre de la inscripción que viene según la fecha (diciembre → 1° del año siguiente; marzo a julio → 2°), el número tal como lo dictan (espacios, ceros adelante) y lo que no es un número (`3T1621B`), el año sugerido (el de la mayoría de tus disponibles; empate, el menor), lo que entra de la red (`PackElegido.desde`) y los números de la carrera agrupados por año, sin repetidos.
 - **Alta de plan (15, `altaPlan.test.ts`):** la lectura del texto pegado (ADR-19) con un listado armado como los PDF reales: los encabezados ordenan lo que viene abajo, el código va adelante o entre paréntesis (también los numéricos sueltos, como en UTN), las optativas se reconocen por el nombre, el ruido de la facultad se descarta, y una materia con "año" en el nombre no se confunde con un encabezado. De las correlativas: por código o por nombre sin importar mayúsculas ni acentos, varias formas de escribirlas, lo que no coincide queda aparte y **las imposibles no se cargan** (RN-23).
 - **Instalar (7):** a quién se le vuelve a ofrecer instalar la app: "Ahora no" no escribe nada y "No mostrar más" es definitivo, sobrevive a recargar, respeta el descarte del aviso viejo de iOS y, con el almacenamiento bloqueado, no se ofrece (no habría cómo recordar la respuesta).
@@ -89,7 +89,7 @@ Cada push a `main` dispara el pipeline en GitHub Actions. El **gate de calidad**
 %% svg:pipeline
 flowchart LR
     P["push a main"] --> L["lint · oxlint"]
-    L --> U["unit + integridad · vitest · 399"]
+    L --> U["unit + integridad · vitest · 400"]
     U --> E["end-to-end · Playwright · 23"]
     E --> B["build · tsc + Vite"]
     B --> D["deploy · GitHub Pages"]

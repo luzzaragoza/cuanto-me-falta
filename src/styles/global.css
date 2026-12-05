@@ -158,6 +158,8 @@
   /* Sombras: dos, y las dos cortas. Lo que flota (menús, hojas) y lo que apenas
      se despega del papel. Nada de halos de 60px. */
   --sombra-1: 0 1px 2px rgba(var(--ink-rgb), 0.06);
+  /* Las tarjetas grandes (el hero, las entradas del tablero): apoyadas, no flotando. */
+  --sombra-2: 0 1px 2px rgba(var(--ink-rgb), 0.05), 0 6px 20px rgba(var(--ink-rgb), 0.06);
   --sombra-pop: 0 2px 6px rgba(var(--ink-rgb), 0.08), 0 14px 34px rgba(var(--ink-rgb), 0.16);
 }
 
@@ -403,8 +405,10 @@ mark {
 }
 
 /* ── El hero ────────────────────────────────────────────────────────────────
-   Contesta la pregunta que le da nombre a la app, con palabras y resaltada:
-   "Te faltan 33 materias". El porcentaje acompaña a la derecha.
+   Primero lo que ya hiciste: "Llevás 11 de 52 materias", con el número subrayado
+   con el resaltador, y el porcentaje grande a la derecha. Lo que falta va abajo y
+   más chico ("Te faltan 41 para recibirte"): al principio de la carrera, un número
+   grande en contra espanta.
 
    Debajo va el MAPA DE LA CARRERA, que reemplaza a la dona: un casillero por
    materia, agrupados por año, una fila por cuatrimestre. La dona decía "37%" y
@@ -415,12 +419,12 @@ mark {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  padding: 26px 28px 22px;
-  box-shadow: var(--sombra-1);
+  padding: 30px 32px 24px;
+  box-shadow: var(--sombra-2);
 }
 .hero-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
@@ -431,11 +435,25 @@ mark {
   font-family: var(--display);
   font-stretch: var(--display-ancho);
   font-weight: 800;
-  font-size: clamp(27px, 5.2vw, 40px);
-  line-height: 1.08;
+  font-size: clamp(25px, 4.6vw, 36px);
+  line-height: 1.12;
   letter-spacing: -0.025em;
   margin: 0;
   text-wrap: balance;
+}
+/* El número de lo hecho, subrayado con el resaltador: un trazo, no un bloque. */
+.hero-n {
+  padding: 0 0.06em;
+  background: linear-gradient(transparent 60%, var(--resalta) 60% 90%, transparent 90%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hero-sub {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--soft);
+  text-wrap: pretty;
 }
 .bignum {
   flex: none;
@@ -450,8 +468,8 @@ mark {
   font-family: var(--display);
   font-stretch: var(--display-ancho);
   font-weight: 800;
-  font-size: clamp(27px, 5.2vw, 40px);
-  line-height: 1.08;
+  font-size: clamp(46px, 8.4vw, 68px);
+  line-height: 0.95;
   letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -462,7 +480,8 @@ mark {
   margin-left: 1px;
 }
 .bignum .cap {
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--soft);
 }
 
@@ -472,8 +491,8 @@ mark {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px 20px;
-  margin-top: 22px;
-  padding-top: 20px;
+  margin-top: 24px;
+  padding-top: 22px;
   border-top: 1px solid var(--line);
 }
 .mapa-anio {
@@ -523,14 +542,14 @@ mark {
 .counts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
+  gap: 6px 18px;
   margin-top: 18px;
 }
 .counts .c {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
+  gap: 7px;
+  font-size: 13px;
   color: var(--soft);
 }
 .counts .c b {
@@ -565,10 +584,14 @@ mark {
 
 @media (max-width: 620px) {
   .hero {
-    padding: 20px 18px 18px;
+    padding: 22px 18px 18px;
   }
   .hero-top {
     gap: 14px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    margin-top: 6px;
   }
   /* En el teléfono los años no entran en un renglón: se acomodan de a tres, y ahí
      repartirlos a lo ancho dejaría el último renglón desparejo. */
@@ -597,7 +620,7 @@ mark {
 
 /* ----- plan ----- */
 .year {
-  margin-bottom: 38px;
+  margin-bottom: 44px;
 }
 
 /* ── Encabezado de año ──────────────────────────────────────────────────────
@@ -659,15 +682,15 @@ mark {
    pantalla, y está cinco veces. */
 .ybtn {
   margin-left: auto;
-  height: 32px;
-  padding: 0 11px;
+  height: 34px;
+  padding: 0 12px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   border-radius: var(--r-md);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--soft);
+  border: 1px solid var(--line-fuerte);
+  background: var(--card);
+  color: var(--ink);
   font-family: var(--sans);
   font-weight: 600;
   font-size: 13px;
@@ -681,8 +704,8 @@ mark {
   flex: none;
 }
 .ybtn:hover {
-  background: var(--sunk);
-  color: var(--ink);
+  background: var(--card-hover);
+  border-color: var(--soft);
 }
 @media (max-width: 560px) {
   .ybar {
@@ -770,9 +793,9 @@ mark {
 }
 .cuati h3 {
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--soft);
-  margin: 0 0 9px;
+  margin: 0 0 10px;
 }
 
 /* ── Materia ────────────────────────────────────────────────────────────────
@@ -790,9 +813,9 @@ mark {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  padding: 8px 8px 8px 12px;
-  min-height: 54px;
-  margin-bottom: 6px;
+  padding: 10px 8px 10px 12px;
+  min-height: 58px;
+  margin-bottom: 8px;
   cursor: pointer;
   user-select: none;
   transition:
@@ -802,6 +825,7 @@ mark {
 }
 .mat:hover {
   border-color: var(--line-fuerte);
+  box-shadow: var(--sombra-1);
 }
 .mat.open {
   border-color: var(--tinta);
@@ -825,17 +849,20 @@ mark {
 }
 .mat .cod {
   font-family: var(--mono);
-  font-size: 10.5px;
-  color: var(--pprev-tx);
+  font-size: 11px;
+  color: var(--soft);
 }
 /* Todavía no se puede cursar: un paso más apagada. */
 .mat.pendiente:not(.avail) .nom {
   color: var(--soft);
   font-weight: 500;
 }
+/* Lo que está "vivo" lleva además una franja de su color a la izquierda: se
+   encuentra de un vistazo aunque el fondo suave se pierda en una pantalla con brillo. */
 .mat.final {
   background: var(--fi-bg);
   border-color: var(--lk-line);
+  box-shadow: inset 4px 0 0 var(--fi);
 }
 .mat.final .nom {
   color: var(--fi-tx);
@@ -846,6 +873,7 @@ mark {
 .mat.cursando {
   background: var(--cu-bg);
   border-color: var(--cu-line);
+  box-shadow: inset 4px 0 0 var(--cu);
 }
 .mat.cursando .nom {
   color: var(--cu-tx);
@@ -855,9 +883,19 @@ mark {
 }
 .mat.final:hover {
   border-color: var(--fi);
+  box-shadow: inset 4px 0 0 var(--fi), var(--sombra-1);
 }
 .mat.cursando:hover {
   border-color: var(--cu);
+  box-shadow: inset 4px 0 0 var(--cu), var(--sombra-1);
+}
+.mat.final.open {
+  border-color: var(--tinta);
+  box-shadow: inset 4px 0 0 var(--fi), 0 0 0 1px var(--tinta);
+}
+.mat.cursando.open {
+  border-color: var(--tinta);
+  box-shadow: inset 4px 0 0 var(--cu), 0 0 0 1px var(--tinta);
 }
 
 /* "disponible": pasada de resaltador. */
@@ -3187,7 +3225,7 @@ mark {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin: 12px 0 40px;
+  margin: 14px 0 44px;
 }
 @media (max-width: 620px) {
   .nav-tiles {
@@ -3195,31 +3233,88 @@ mark {
     gap: 8px;
     margin-bottom: 34px;
   }
+  .nt-caras .gr-ini.gr-cara {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
 }
 .nav-tile {
   display: flex;
   align-items: center;
-  gap: 13px;
-  min-height: 68px;
+  gap: 14px;
+  min-height: 76px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  padding: 12px 14px 12px 16px;
+  padding: 14px 16px;
   cursor: pointer;
   font-family: inherit;
   text-align: left;
   color: var(--ink);
   box-shadow: var(--sombra-1);
-  transition: border-color 0.13s ease;
+  transition:
+    border-color 0.13s ease,
+    box-shadow 0.13s ease,
+    transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .nav-tile:hover {
-  border-color: var(--tinta);
+  border-color: var(--line-fuerte);
+  box-shadow: var(--sombra-2);
 }
+.nav-tile:active {
+  transform: scale(0.985);
+}
+/* El ícono va en un casillero de tinta suave; el del árbol, lleno: es la entrada principal. */
 .nt-ico {
   flex: none;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
+  border-radius: var(--r-md);
+  background: var(--tinta-bg-2);
   color: var(--tinta);
+}
+.nt-arbol {
+  border-color: var(--tinta-bg-2);
+  background: linear-gradient(135deg, var(--card) 40%, var(--tinta-bg) 100%);
+}
+.nt-arbol:hover {
+  border-color: var(--tinta);
+}
+.nt-arbol .nt-ico {
+  width: 48px;
+  height: 48px;
+  background: var(--tinta);
+  color: var(--sobre-color);
+}
+.nt-arbol .nt-ico svg {
+  width: 25px;
+  height: 25px;
+}
+.nt-arbol .nt-t {
+  font-size: 16.5px;
+}
+.nt-caras {
+  flex: none;
+}
+.nt-amigos .nt-t {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.nt-aviso {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: var(--r-xs);
+  background: var(--tinta);
+  color: var(--sobre-color);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .nt-tx {
   flex: 1;
@@ -3242,7 +3337,7 @@ mark {
   flex: none;
   display: grid;
   place-items: center;
-  color: var(--pprev-tx);
+  color: var(--soft);
   transition:
     transform 0.13s ease,
     color 0.13s ease;
@@ -4823,9 +4918,6 @@ mark {
 .gr-mat:first-child {
   border-top: 0;
 }
-.gr-mat.conmigo {
-  background: var(--resalta-suave);
-}
 .gr-mat-fila {
   display: flex;
   align-items: center;
@@ -4876,24 +4968,6 @@ mark {
   font-family: var(--mono);
   font-size: 11.5px;
   color: var(--soft);
-}
-.gr-quienes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.gr-chip {
-  font-size: 12px;
-  line-height: 1;
-  padding: 4px 7px;
-  border-radius: var(--r-xs);
-  background: var(--tinta-bg-2);
-  color: var(--tinta-tx);
-}
-.gr-chip.yo {
-  background: var(--resalta);
-  color: var(--ink);
-  font-weight: 700;
 }
 .gr-bloque + .gr-bloque {
   margin-top: 26px;
@@ -5059,48 +5133,96 @@ small.gr-mail {
   height: 46px;
   flex: none;
 }
+/* Los packs de tus amigos: una tarjeta por amigo, con el número grande y, si no
+   es el tuyo, el atajo para anotarte al mismo. */
 .pk-amigos {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pk-amigo {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-.pk-amigos li {
-  display: flex;
-  align-items: center;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--card);
 }
-.pk-amigos li.juntos {
+.pk-amigo.juntos {
   border-color: var(--resalta-fuerte);
   background: var(--resalta-suave);
 }
-.gr-ini.pk-amigo-foto {
-  width: 36px;
-  height: 36px;
-}
-.pk-amigo-tx {
-  flex: 1 1 auto;
-  min-width: 0;
+.pk-amigo-arriba {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
 }
-.pk-amigo-tx small {
+.pk-amigo-arriba .pk-num {
+  font-size: 24px;
+  line-height: 1;
+}
+.pk-amigo-arriba small {
+  font-size: 12px;
   color: var(--soft);
-  font-size: 12.5px;
 }
-.pk-amigos .pk-num {
-  font-size: 15px;
+.pk-amigo-quien {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.pk-amigo-quien > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gr-ini.pk-amigo-foto {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+.pk-mismo {
+  margin-top: auto;
+  height: 36px;
+  border: 1px solid var(--line-fuerte);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--tinta-tx);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.13s ease,
+    border-color 0.13s ease,
+    transform 0.12s ease;
+}
+.pk-mismo:hover:not(:disabled) {
+  background: var(--tinta-bg);
+  border-color: var(--tinta);
+}
+.pk-mismo:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.pk-mismo:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 .pk-juntos {
+  margin-top: auto;
+  align-self: flex-start;
   font-size: 12px;
   line-height: 1;
-  padding: 4px 7px;
+  padding: 5px 8px;
   border-radius: var(--r-xs);
   background: var(--resalta);
   color: var(--ink);
@@ -5556,46 +5678,125 @@ small.gr-mail {
   letter-spacing: 0.02em;
 }
 
-/* El detalle de un grupo: las caras y cuánto podés cursar con ellos. */
-.gr-hero {
+/* El detalle de un grupo: una portada con las caras, cuánto podés cursar con
+   ellos y el código para sumar gente. */
+.gr-portada {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin: 0 0 10px;
+  gap: 12px;
+  padding: 22px 16px 16px;
+  margin: 0 0 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sombra-1);
+  text-align: center;
 }
-.gr-hero .gr-ini.gr-cara {
-  width: 44px;
-  height: 44px;
-  font-size: 16px;
-  box-shadow: 0 0 0 2px var(--paper);
+.gr-caras.grande {
+  padding-left: 12px;
 }
-.gr-hero-n {
-  flex: 1 1 180px;
-  font-size: 13.5px;
-  line-height: 1.35;
+.gr-caras.grande .gr-ini.gr-cara {
+  width: 54px;
+  height: 54px;
+  margin-left: -12px;
+  font-size: 19px;
+  box-shadow: 0 0 0 3px var(--card);
+}
+.gr-portada-n {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 14px;
+  line-height: 1.4;
   color: var(--soft);
+  text-wrap: balance;
 }
-.gr-hero-n b {
+.gr-portada-n b {
   font-family: var(--display);
   font-stretch: var(--display-ancho);
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 800;
+  line-height: 1;
   color: var(--ink);
-  margin-right: 2px;
+}
+.gr-portada .gr-invita {
+  width: 100%;
+  margin: 4px 0 0;
+  background: var(--paper);
+  border-color: transparent;
+  text-align: left;
 }
 
-/* La gente de cada materia, con su carita. */
-.gr-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px 3px 3px;
+/* La gente de cada materia: sus caras chiquitas y quiénes son. */
+.gr-caras.chica {
+  padding-left: 6px;
 }
-.gr-ini.gr-chip-foto {
-  width: 18px;
-  height: 18px;
+.gr-caras.chica .gr-ini.gr-cara {
+  width: 22px;
+  height: 22px;
+  margin-left: -6px;
   font-size: 10px;
+  box-shadow: 0 0 0 2px var(--card);
+}
+.gr-quienes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.gr-quienes-tx {
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cada sección de materias en común lleva su marca: lleno = todo el grupo,
+   resaltado = vos con alguien, gris = entre otras personas. Las filas que podés
+   cursar vos llevan una franja del resaltador; el fondo queda blanco. */
+.gr-sec-marca {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--line-fuerte);
+}
+.gr-sec.todos .gr-sec-marca {
+  background: var(--resalta-fuerte);
+}
+.gr-sec.conmigo .gr-sec-marca {
+  background: var(--resalta);
+  box-shadow: inset 0 0 0 1.5px var(--resalta-fuerte);
+}
+.gr-mat.conmigo {
+  background: var(--card);
+  box-shadow: inset 3px 0 0 var(--resalta-fuerte);
+}
+
+/* Quiénes están: tarjetas con la foto más grande. */
+.gr-gente {
+  gap: 8px;
+}
+.gr-gente li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.gr-ini.gr-gente-foto {
+  width: 40px;
+  height: 40px;
+  font-size: 15px;
+}
+.gr-vos {
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  background: var(--resalta);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 1px;
 }
 
 /* ── Inscripción ── */
@@ -5743,14 +5944,18 @@ small.gr-mail {
   .am-tile,
   .pk-seg-op,
   .pk-chip,
-  .gr-arbol {
+  .pk-mismo,
+  .gr-arbol,
+  .nav-tile {
     transition: none;
   }
   .gr-gcard:active,
   .am-tile:active,
   .pk-seg-op:active,
   .pk-chip:active,
-  .gr-arbol:active {
+  .pk-mismo:active,
+  .gr-arbol:active,
+  .nav-tile:active {
     transform: none;
   }
 }

@@ -11,7 +11,7 @@ import {
 import { useSession, Auth } from '../state/auth'
 import { Grupos, useGrupos, type Grupo } from '../state/grupos'
 import { Amigos, useAmigos } from '../state/amigos'
-import { compararConAmigo, linkDeAmistad, type Amigo, type FilaAmigo } from '../lib/amigos'
+import { compararConAmigo, linkDeAmistad, mensajeDeAmistad, type Amigo, type FilaAmigo } from '../lib/amigos'
 import { Packs, usePacks } from '../state/packs'
 import { textoPeriodo } from '../lib/packs'
 import { FotoPersona } from './FotoPersona'
@@ -218,7 +218,17 @@ export function GruposPanel({
     bajada = amigo.email ?? ''
   } else if (abierto) {
     titulo = abierto.nombre
-    bajada = `${abierto.miembros.length} ${plural(abierto.miembros.length, 'persona', 'personas')}`
+    const ultima = abierto.miembros
+      .filter((m) => m.userId !== session?.user.id && m.actualizadoAt)
+      .map((m) => m.actualizadoAt)
+      .sort()
+      .pop()
+    bajada = [
+      `${abierto.miembros.length} ${plural(abierto.miembros.length, 'persona', 'personas')}`,
+      ultima && `actualizado ${haceCuanto(ultima)}`,
+    ]
+      .filter(Boolean)
+      .join(' · ')
   }
 
   // Lo que se ve ahora en el cuerpo: cuando cambia, entra de nuevo y arranca desde arriba.
@@ -436,15 +446,18 @@ function Caras({
   personas,
   fotos,
   max = 4,
+  tam = '',
 }: {
   personas: readonly { userId: string; nombre: string }[]
   fotos: ReadonlyMap<string, string>
   max?: number
+  /** 'chica' para las filas de materias; 'grande' para la portada del grupo */
+  tam?: '' | 'chica' | 'grande'
 }) {
   const vistas = personas.slice(0, max)
   const resto = personas.length - vistas.length
   return (
-    <span className="gr-caras" aria-hidden="true">
+    <span className={'gr-caras' + (tam ? ' ' + tam : '')} aria-hidden="true">
       {vistas.map((m) => (
         <FotoPersona key={m.userId} className="gr-ini gr-cara" nombre={m.nombre} foto={fotos.get(m.userId)} una />
       ))}
@@ -693,21 +706,31 @@ function FormUnirse({
 
 // ── El grupo ───────────────────────────────────────────────────────────────
 
-function Personas({ fila, yo, fotos }: { fila: FilaComun; yo: string; fotos: ReadonlyMap<string, string> }) {
+/** Quiénes pueden cursar una materia: sus caras y, si no son todos, sus nombres. */
+function Personas({
+  fila,
+  yo,
+  fotos,
+  conNombres,
+}: {
+  fila: FilaComun
+  yo: string
+  fotos: ReadonlyMap<string, string>
+  conNombres: boolean
+}) {
+  // vos primero: es lo que se busca en la fila
+  const quienes = [...fila.quienes].sort((a, b) => Number(b.userId === yo) - Number(a.userId === yo))
   return (
     <span className="gr-quienes">
-      {fila.quienes.map((m) => (
-        <span key={m.userId} className={'gr-chip' + (m.userId === yo ? ' yo' : '')}>
-          <FotoPersona className="gr-ini gr-chip-foto" nombre={m.nombre} foto={fotos.get(m.userId)} una />
-          {m.userId === yo ? 'vos' : m.nombre}
-        </span>
-      ))}
+      <Caras personas={quienes} fotos={fotos} max={5} tam="chica" />
+      <span className="gr-quienes-tx">{conNombres ? quienesTexto(quienes, yo) : 'todo el grupo'}</span>
     </span>
   )
 }
 
 function Seccion({
   titulo,
+  tipo,
   filas,
   yo,
   fotos,
@@ -715,6 +738,8 @@ function Seccion({
   onVerArbol,
 }: {
   titulo: string
+  /** cómo se marca la sección: 'todos' y 'conmigo' son tuyas; 'otras', no */
+  tipo: 'todos' | 'conmigo' | 'otras'
   filas: FilaComun[]
   yo: string
   fotos: ReadonlyMap<string, string>
@@ -723,13 +748,18 @@ function Seccion({
 }) {
   if (!filas.length) return null
   return (
-    <section className="gr-sec">
+    <section className={'gr-sec ' + tipo}>
       <h3>
+        <span className="gr-sec-marca" aria-hidden="true" />
         {titulo} <span className="gr-sec-n">{filas.length}</span>
       </h3>
       <ul className="gr-mats">
-        {filas.map((f) => (
-          <li key={f.clave} className={'gr-mat' + (f.conmigo ? ' conmigo' : '')}>
+        {filas.map((f, i) => (
+          <li
+            key={f.clave}
+            className={'gr-mat gr-entra' + (f.conmigo ? ' conmigo' : '')}
+            style={{ '--n': i } as CSSProperties}
+          >
             <span className="gr-mat-fila">
               <span className="gr-mat-tx">
                 <span className="gr-mat-nom">{f.nombre}</span>
@@ -750,7 +780,7 @@ function Seccion({
                 </button>
               )}
             </span>
-            {conNombres && <Personas fila={f} yo={yo} fotos={fotos} />}
+            <Personas fila={f} yo={yo} fotos={fotos} conNombres={conNombres} />
           </li>
         ))}
       </ul>
@@ -807,32 +837,34 @@ function DetalleGrupo({
 
   return (
     <>
-      <div className="gr-hero">
-        <Caras personas={grupo.miembros} fotos={fotos} max={6} />
-        <span className="gr-hero-n">
-          <b>{filas.filter((f) => f.conmigo).length}</b>
-          {plural(filas.filter((f) => f.conmigo).length, ' materia que podés', ' materias que podés')} cursar con
-          alguien del grupo
-        </span>
-      </div>
-      <div className="gr-invita">
-        <div className="gr-invita-tx">
-          <small>Código</small>
-          <code>{formatoCodigo(grupo.codigo)}</code>
-        </div>
-        <div className="gr-invita-btns">
-          {puedeCompartir && (
-            <button className="btn" type="button" onClick={() => void compartir()}>
-              Invitar
+      <div className="gr-portada">
+        <Caras personas={grupo.miembros} fotos={fotos} max={6} tam="grande" />
+        {n >= 2 && (
+          <p className="gr-portada-n">
+            <b>{filas.filter((f) => f.conmigo).length}</b>{' '}
+            {plural(filas.filter((f) => f.conmigo).length, 'materia que podés', 'materias que podés')} cursar
+            con alguien del grupo
+          </p>
+        )}
+        <div className="gr-invita">
+          <div className="gr-invita-tx">
+            <small>Código para sumarse</small>
+            <code>{formatoCodigo(grupo.codigo)}</code>
+          </div>
+          <div className="gr-invita-btns">
+            {puedeCompartir && (
+              <button className="btn" type="button" onClick={() => void compartir()}>
+                Invitar
+              </button>
+            )}
+            <button
+              className={'btn' + (puedeCompartir ? ' ghost' : '')}
+              type="button"
+              onClick={() => void copiar()}
+            >
+              Copiar link
             </button>
-          )}
-          <button
-            className={'btn' + (puedeCompartir ? ' ghost' : '')}
-            type="button"
-            onClick={() => void copiar()}
-          >
-            Copiar link
-          </button>
+          </div>
         </div>
       </div>
 
@@ -848,6 +880,7 @@ function DetalleGrupo({
         <>
           <Seccion
             titulo="Todo el grupo"
+            tipo="todos"
             filas={todas}
             yo={yo}
             fotos={fotos}
@@ -856,6 +889,7 @@ function DetalleGrupo({
           />
           <Seccion
             titulo="Vos y alguien más"
+            tipo="conmigo"
             filas={conmigo}
             yo={yo}
             fotos={fotos}
@@ -864,6 +898,7 @@ function DetalleGrupo({
           />
           <Seccion
             titulo="Entre otras personas"
+            tipo="otras"
             filas={otras}
             yo={yo}
             fotos={fotos}
@@ -875,12 +910,15 @@ function DetalleGrupo({
 
       <section className="gr-sec">
         <h3>Quiénes están</h3>
-        <ul className="gr-personas">
+        <ul className="gr-personas gr-gente">
           {grupo.miembros.map((m) => (
             <li key={m.userId}>
-              <FotoPersona className="gr-ini" nombre={m.nombre} foto={fotos.get(m.userId)} una />
+              <FotoPersona className="gr-ini gr-gente-foto" nombre={m.nombre} foto={fotos.get(m.userId)} />
               <span className="gr-persona-tx">
-                <b>{m.userId === yo ? `${m.nombre} (vos)` : m.nombre}</b>
+                <b>
+                  {m.nombre}
+                  {m.userId === yo && <span className="gr-vos">vos</span>}
+                </b>
                 {mails.get(m.userId) && <small className="gr-mail">{mails.get(m.userId)}</small>}
                 <small>
                   {[
@@ -1093,11 +1131,11 @@ function InvitarAmigo({
     )
   }
 
-  const link = linkDeAmistad(codigo, location.origin + base)
+  const mensaje = mensajeDeAmistad(linkDeAmistad(codigo, location.origin + base))
   const copiar = async () => {
     try {
-      await navigator.clipboard.writeText(link)
-      toast.show('Link copiado')
+      await navigator.clipboard.writeText(mensaje)
+      toast.show('Invitación copiada. Pegala en WhatsApp.')
       Analytics.evento('amigo_link_copiado')
     } catch {
       toast.show(`No pude copiarlo. Tu código es ${formatoCodigo(codigo)}.`, 'warn')
@@ -1105,11 +1143,7 @@ function InvitarAmigo({
   }
   const compartir = async () => {
     try {
-      await navigator.share({
-        title: '¿Cuánto me falta?',
-        text: 'Agregame para ver qué materias podemos cursar juntos:',
-        url: link,
-      })
+      await navigator.share({ title: '¿Cuánto me falta?', text: mensaje })
       Analytics.evento('amigo_link_compartido')
     } catch {
       /* canceló el menú de compartir: no es un error */
@@ -1135,7 +1169,7 @@ function InvitarAmigo({
             type="button"
             onClick={() => void copiar()}
           >
-            Copiar link
+            Copiar invitación
           </button>
         </div>
       </div>

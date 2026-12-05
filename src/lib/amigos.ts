@@ -166,3 +166,12 @@ export function compararConAmigo(
 export function linkDeAmistad(codigo: string, base: string): string {
   return `${base.replace(/#.*$/, '')}#amigo=${codigo}`
 }
+
+/**
+ * Lo que se manda por WhatsApp (o se copia): que se entienda que es una invitación a
+ * ser amigos en la app, y el link adentro del texto. Va todo junto y no en `url` aparte
+ * porque hay apps que, si reciben las dos cosas, se quedan con una sola.
+ */
+export function mensajeDeAmistad(link: string): string {
+  return `¡Sumame como amigo en ¿Cuánto me falta? y vemos qué materias podemos cursar juntos! Entrá acá: ${link}`
+}
