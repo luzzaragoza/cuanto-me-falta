@@ -26,7 +26,7 @@ import wave
 import numpy as np
 
 SR = 48000
-PICO_DB = -3.0
+PICO_DB = -5.0  # el AAC le agrega ~2,5 dB al 808 saturado: así el MP4 queda cerca de −3
 
 guion = json.load(open(sys.argv[1], encoding="utf-8"))
 salida = sys.argv[2]
