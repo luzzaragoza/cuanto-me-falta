@@ -1,31 +1,39 @@
 import { useMemo, useState, type CSSProperties, type FormEvent } from 'react'
-import { Packs, usePacks } from '../state/packs'
+import { Packs, nombreDeMateria, usePacks } from '../state/packs'
 import { Amigos } from '../state/amigos'
 import type { Amigo } from '../lib/amigos'
 import {
   MAX_DIGITOS_PACK,
+  MAX_MATERIAS,
   anioSugerido,
+  ciclosParaElegir,
+  materiasDelPack,
+  materiasEnComun,
   normalizarPack,
-  periodoDeInscripcion,
-  siguientePeriodo,
+  paraMarcarCursando,
   textoAnio,
-  textoPeriodo,
-  type Periodo,
+  type PackElegido,
 } from '../lib/packs'
 import { PLANES } from '../data/planes'
 import { PlanActivo } from '../state/planActivo'
 import { plan as miPlan } from '../domain/Plan'
+import { store, useDB } from '../state/store'
 import { FotoPersona } from './FotoPersona'
 import { toast } from '../lib/toast'
 import { Analytics } from '../lib/analytics'
 
+const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios)
+
 /**
- * "Inscripción": a qué pack te anotás, a cuál tus amigos, y los números que ya cargó tu
- * carrera. De los que no son tus amigos se ve SOLO el número: ni quién, ni cuántos.
+ * "Inscripción": a qué pack te anotás este año, en qué materias quedaste (todos se bajan
+ * de alguna y se anotan a mano en otras), lo mismo de tus amigos, y los números que ya
+ * cargó tu carrera. De los que no son tus amigos se ve SOLO el número: ni quién, ni
+ * cuántos, ni materias.
  */
 export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
-  const { periodo, mio, deAmigos, conocidos, cargando, error } = usePacks()
+  const { ciclo, mio, deAmigos, conocidos, cargando, error } = usePacks()
   const [editando, setEditando] = useState(false)
+  const [eligiendoMaterias, setEligiendoMaterias] = useState(false)
   // recién guardado: el ticket entra con un golpe de sello (no al abrir la pestaña)
   const [recien, setRecien] = useState(false)
   const [prellenado, setPrellenado] = useState<{
@@ -33,10 +41,7 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
     pack: string
   } | null>(null)
 
-  const opciones = useMemo(() => {
-    const hoy = periodoDeInscripcion(new Date())
-    return [hoy, siguientePeriodo(hoy)]
-  }, [])
+  const ciclos = useMemo(() => ciclosParaElegir(new Date()), [])
   const nombres = useMemo(
     () => new Map(amigos.filter((a) => a.estado === 'amigo').map((a) => [a.userId, a])),
     [amigos],
@@ -53,33 +58,41 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
     )
   const [anotando, setAnotando] = useState<string | null>(null)
 
+  /** Recién elegido el pack, y todavía sin materias: que diga en cuáles quedó. */
+  const packListo = (sinMaterias: boolean) => {
+    setPrellenado(null)
+    setEditando(false)
+    setRecien(true)
+    if (sinMaterias) setEligiendoMaterias(true)
+  }
+
   /** "Anotarme al mismo": un toque y queda guardado, sin pasar por el formulario. */
   const anotarme = async (anio: number, pack: string) => {
     if (anotando) return
     setAnotando(pack)
-    const err = await Packs.elegir(anio, pack)
+    const materias = mio?.anio === anio ? (mio?.materias ?? []) : []
+    const err = await Packs.guardar(anio, pack, materias)
     setAnotando(null)
     if (err) return toast.show(err, 'warn')
     Analytics.evento('pack_elegido')
     toast.show(`Te anotás al pack ${pack}`)
-    setPrellenado(null)
-    setEditando(false)
-    setRecien(true)
+    packListo(materias.length === 0)
   }
 
   const elegirDeLaLista = (anio: number, pack: string) => {
     setPrellenado({ anio, pack })
+    setEligiendoMaterias(false)
     setEditando(true)
   }
 
   return (
     <section className="gr-bloque pk">
-      <div className="pk-seg" role="radiogroup" aria-label="Cuatrimestre">
-        {opciones.map((o) => {
-          const on = o.ciclo === periodo.ciclo && o.periodo === periodo.periodo
+      <div className="pk-seg" role="radiogroup" aria-label="Año lectivo">
+        {ciclos.map((c, i) => {
+          const on = c === ciclo
           return (
             <button
-              key={`${o.ciclo}-${o.periodo}`}
+              key={c}
               type="button"
               role="radio"
               aria-checked={on}
@@ -87,60 +100,73 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
               onClick={() => {
                 if (on) return
                 setEditando(false)
-                void Packs.cambiarPeriodo(o)
+                setEligiendoMaterias(false)
+                void Packs.cambiarCiclo(c)
               }}
             >
-              <b>{o.periodo}° cuatrimestre</b>
-              <small>{o.ciclo}</small>
+              <b>{c}</b>
+              <small>{i === 0 ? 'este año' : 'el que viene'}</small>
             </button>
           )
         })}
       </div>
-      {carrera && <p className="pk-carrera">{carrera}</p>}
+      {carrera && <p className="pk-carrera">{carrera} · el pack es anual</p>}
 
       {error && <p className="gr-error">{error}</p>}
 
       {mio && !editando ? (
-        <div className={'pk-mio' + (recien ? ' recien' : '')}>
-          <span className="pk-mio-tx">
-            <small>Tu pack · {textoAnio(mio.anio)}</small>
-            <b className="pk-num">{mio.pack}</b>
-          </span>
-          <span className="pk-mio-btns">
-            <button
-              className="lnk"
-              type="button"
-              onClick={() => {
-                setRecien(false)
-                setEditando(true)
-              }}
-            >
-              Cambiar
-            </button>
-            <button
-              className="lnk"
-              type="button"
-              onClick={() =>
-                void Packs.borrar().then((err) => {
-                  if (err) toast.show(err, 'warn')
-                })
-              }
-            >
-              Borrar
-            </button>
-          </span>
-        </div>
+        <>
+          <div className={'pk-mio' + (recien ? ' recien' : '')}>
+            <span className="pk-mio-tx">
+              <small>Tu pack · {textoAnio(mio.anio)}</small>
+              <b className="pk-num">{mio.pack}</b>
+            </span>
+            <span className="pk-mio-btns">
+              <button
+                className="lnk"
+                type="button"
+                onClick={() => {
+                  setRecien(false)
+                  setEligiendoMaterias(false)
+                  setEditando(true)
+                }}
+              >
+                Cambiar
+              </button>
+              <button
+                className="lnk"
+                type="button"
+                onClick={() =>
+                  void Packs.borrar().then((err) => {
+                    if (err) toast.show(err, 'warn')
+                    else setEligiendoMaterias(false)
+                  })
+                }
+              >
+                Borrar
+              </button>
+            </span>
+          </div>
+          {eligiendoMaterias ? (
+            <EditorMaterias
+              key={`${ciclo}-${mio.pack}`}
+              mio={mio}
+              ciclo={ciclo}
+              onListo={() => setEligiendoMaterias(false)}
+              onCancelar={() => setEligiendoMaterias(false)}
+            />
+          ) : (
+            <MisMaterias mio={mio} ciclo={ciclo} onEditar={() => setEligiendoMaterias(true)} />
+          )}
+        </>
       ) : (
         !error && (
           <FormPack
-            key={`${periodo.ciclo}-${periodo.periodo}-${prellenado?.pack ?? mio?.pack ?? ''}`}
-            periodo={periodo}
+            key={`${ciclo}-${prellenado?.pack ?? mio?.pack ?? ''}`}
+            ciclo={ciclo}
             inicial={prellenado ?? (mio ? { anio: mio.anio, pack: mio.pack } : null)}
-            onListo={() => {
-              setRecien(true)
-              setEditando(false)
-              setPrellenado(null)
-            }}
+            mio={mio}
+            onListo={packListo}
             onCancelar={mio ? () => setEditando(false) : undefined}
           />
         )
@@ -154,6 +180,7 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
               const a = nombres.get(p.userId) as Amigo
               const otraCarrera = p.planId !== PlanActivo.id()
               const juntos = !otraCarrera && mio?.pack === p.pack
+              const comunes = !otraCarrera && mio ? materiasEnComun(p.materias, mio.materias) : []
               return (
                 <li
                   key={`${p.userId}-${p.planId}`}
@@ -172,8 +199,30 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
                     <FotoPersona className="gr-ini pk-amigo-foto" nombre={a.nombre} foto={a.foto} />
                     <span>{a.nombre}</span>
                   </span>
+                  {p.materias.length > 0 && (
+                    <p className="pk-amigo-mats">
+                      {comunes.length > 0 ? (
+                        <>
+                          <b>
+                            Con vos en {comunes.length} {plural(comunes.length, 'materia', 'materias')}
+                          </b>
+                          <span>
+                            {comunes
+                              .slice(0, 3)
+                              .map((c) => nombreDeMateria(p.planId, c))
+                              .join(' · ')}
+                            {comunes.length > 3 && ` y ${comunes.length - 3} más`}
+                          </span>
+                        </>
+                      ) : (
+                        <span>
+                          Quedó en {p.materias.length} {plural(p.materias.length, 'materia', 'materias')}
+                        </span>
+                      )}
+                    </p>
+                  )}
                   {juntos ? (
-                    <span className="pk-juntos">Con vos</span>
+                    <span className="pk-juntos">Mismo pack</span>
                   ) : (
                     !otraCarrera && (
                       <button
@@ -223,15 +272,250 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
   )
 }
 
-function FormPack({
-  periodo,
-  inicial,
+/** Tus materias del año, por cuatrimestre; o la invitación a cargarlas. */
+function MisMaterias({ mio, ciclo, onEditar }: { mio: PackElegido; ciclo: number; onEditar: () => void }) {
+  useDB() // los nombres de las optativas pueden cambiar
+  if (!mio.materias.length) {
+    return (
+      <div className="pk-vacias">
+        <p>
+          <b>¿En qué materias quedaste?</b>
+          Casi nadie cursa el pack entero: contales a tus amigos en cuáles quedaste y van a ver
+          con cuáles coinciden.
+        </p>
+        <button className="btn" type="button" onClick={onEditar}>
+          Elegir mis materias
+        </button>
+      </div>
+    )
+  }
+  const grupos = [
+    { titulo: '1° cuatrimestre', cods: mio.materias.filter((c) => (miPlan.materia(c)?.cuatri ?? 1) !== 2) },
+    { titulo: '2° cuatrimestre', cods: mio.materias.filter((c) => miPlan.materia(c)?.cuatri === 2) },
+  ].filter((g) => g.cods.length)
+  return (
+    <div className="pk-mias">
+      <div className="pk-mias-head">
+        <h3 className="gr-sub">
+          Tus materias de {ciclo} <span className="gr-sec-n">{mio.materias.length}</span>
+        </h3>
+        <button className="lnk" type="button" onClick={onEditar}>
+          Editar
+        </button>
+      </div>
+      {grupos.map((g) => (
+        <div key={g.titulo} className="pk-mias-cuatri">
+          <small>{g.titulo}</small>
+          <ul>
+            {g.cods.map((c) => (
+              <li key={c}>{nombreDeMateria(mio.planId, c)}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Elegir en qué materias quedaste: arranca con las del año del pack que te faltan,
+ * destildás las que dejaste y sumás las que agregaste a mano. Opcional: marcar
+ * "cursando" en tu plan las del 1° cuatrimestre (el pack se elige a principio de año).
+ */
+function EditorMaterias({
+  mio,
+  ciclo,
   onListo,
   onCancelar,
 }: {
-  periodo: Periodo
-  inicial: { anio: number; pack: string } | null
+  mio: PackElegido
+  ciclo: number
   onListo: () => void
+  onCancelar: () => void
+}) {
+  const db = useDB()
+  const estado = (c: string) => db.estado(c)
+  const nombre = (c: string) => db.optName(c) ?? miPlan.nombre(c)
+  const [elegidas, setElegidas] = useState<string[]>(() =>
+    mio.materias.length ? [...mio.materias] : materiasDelPack(miPlan.def.materias, mio.anio, estado),
+  )
+  const [marcar, setMarcar] = useState(true)
+  const [guardando, setGuardando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // las del año del pack (sin las que ya aprobaste, salvo que estén en tu lista), y
+  // debajo las que sumaste a mano
+  const delPack = miPlan.def.materias
+    .filter((m) => m.anio === mio.anio && !m.opt)
+    .filter((m) => estado(m.cod) !== 'aprobada' || elegidas.includes(m.cod))
+    .map((m) => m.cod)
+  const aMano = elegidas.filter((c) => !delPack.includes(c))
+  const paraAgregar = miPlan.def.materias.filter(
+    (m) => !elegidas.includes(m.cod) && !delPack.includes(m.cod) && estado(m.cod) !== 'aprobada',
+  )
+  const aniosParaAgregar = [...new Set(paraAgregar.map((m) => m.anio))].sort((a, b) => a - b)
+  const aMarcar = paraMarcarCursando(elegidas, (c) => miPlan.materia(c), estado)
+  const lleno = elegidas.length >= MAX_MATERIAS
+
+  const alternar = (c: string) =>
+    setElegidas((xs) => (xs.includes(c) ? xs.filter((x) => x !== c) : lleno ? xs : [...xs, c]))
+
+  const guardar = async () => {
+    if (guardando) return
+    setGuardando(true)
+    setError(null)
+    const err = await Packs.guardar(mio.anio, mio.pack, elegidas)
+    setGuardando(false)
+    if (err) return setError(err)
+    Analytics.evento('pack_materias')
+    const marcadas = marcar ? aMarcar : []
+    if (marcadas.length) {
+      const inverso = store.setEstados(Object.fromEntries(marcadas.map((c) => [c, 'cursando' as const])))
+      toast.show(
+        `Guardé tus materias y marqué ${marcadas.length} como cursando`,
+        'info',
+        { label: 'Deshacer', run: () => store.setEstados(inverso) },
+      )
+    } else {
+      toast.show('Guardé tus materias')
+    }
+    onListo()
+  }
+
+  const fila = (c: string) => {
+    const on = elegidas.includes(c)
+    const m = miPlan.materia(c)
+    const e = estado(c)
+    return (
+      <li key={c}>
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={on}
+          className={'pk-check' + (on ? ' on' : '')}
+          disabled={!on && lleno}
+          onClick={() => alternar(c)}
+        >
+          <span className="pk-casilla" aria-hidden="true">
+            {on && (
+              <svg viewBox="0 0 16 16" width="12" height="12">
+                <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </span>
+          <span className="pk-check-tx">
+            <span>{nombre(c)}</span>
+            <small>
+              {m && (m.cuatri === 2 ? '2° cuatri' : m.cuatri === 1 ? '1° cuatri' : 'anual')}
+              {m && m.anio !== mio.anio && ` · ${textoAnio(m.anio)}`}
+              {e === 'cursando' && ' · ya la cursás'}
+              {e === 'final' && ' · la tenés para final'}
+            </small>
+          </span>
+        </button>
+      </li>
+    )
+  }
+
+  return (
+    <div className="pk-editor" role="group" aria-label={`Tus materias de ${ciclo}`}>
+      <h3 className="gr-sub">¿En qué materias quedaste?</h3>
+      <p className="pk-editor-ayuda">
+        Destildá las que dejaste del pack y sumá las que agregaste a mano.
+      </p>
+
+      <small className="pk-editor-sec">Del pack · {textoAnio(mio.anio)}</small>
+      <ul className="pk-checks">
+        {delPack.map(fila)}
+      </ul>
+
+      {aMano.length > 0 && (
+        <>
+          <small className="pk-editor-sec">Las que sumaste</small>
+          <ul className="pk-checks">
+            {aMano.map(fila)}
+          </ul>
+        </>
+      )}
+
+      {paraAgregar.length > 0 && (
+        <label className="pk-agregar">
+          <span className="flabel">Sumar otra materia</span>
+          <select
+            className="gr-input"
+            value=""
+            disabled={lleno}
+            onChange={(e) => {
+              const c = e.target.value
+              if (c) setElegidas((xs) => (xs.includes(c) || xs.length >= MAX_MATERIAS ? xs : [...xs, c]))
+            }}
+          >
+            <option value="">Elegí una…</option>
+            {aniosParaAgregar.map((a) => (
+              <optgroup key={a} label={textoAnio(a)}>
+                {paraAgregar
+                  .filter((m) => m.anio === a)
+                  .map((m) => (
+                    <option key={m.cod} value={m.cod}>
+                      {nombre(m.cod)}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {aMarcar.length > 0 && (
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={marcar}
+          className={'pk-check pk-marcar' + (marcar ? ' on' : '')}
+          onClick={() => setMarcar((v) => !v)}
+        >
+          <span className="pk-casilla" aria-hidden="true">
+            {marcar && (
+              <svg viewBox="0 0 16 16" width="12" height="12">
+                <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </span>
+          <span className="pk-check-tx">
+            <span>Marcar como cursando las del 1° cuatrimestre</span>
+            <small>
+              {aMarcar.length} {plural(aMarcar.length, 'materia', 'materias')} en tu plan · las del 2° las
+              marcás cuando empiece
+            </small>
+          </span>
+        </button>
+      )}
+
+      <p className="gr-aviso">Tus amigos van a ver tu pack y en qué materias quedaste.</p>
+      {error && <p className="gr-error">{error}</p>}
+      <div className="pk-editor-btns">
+        <button className="lnk" type="button" onClick={onCancelar}>
+          Cancelar
+        </button>
+        <button className="btn" type="button" disabled={guardando} onClick={() => void guardar()}>
+          {guardando ? 'Guardando…' : elegidas.length ? `Guardar ${elegidas.length}` : 'Guardar sin materias'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function FormPack({
+  ciclo,
+  inicial,
+  mio,
+  onListo,
+  onCancelar,
+}: {
+  ciclo: number
+  inicial: { anio: number; pack: string } | null
+  mio: PackElegido | null
+  onListo: (sinMaterias: boolean) => void
   onCancelar?: () => void
 }) {
   // los años del plan activo, y de entrada el de la mayoría de tus materias disponibles
@@ -257,16 +541,18 @@ function FormPack({
     if (enviando) return
     setEnviando(true)
     setError(null)
-    const err = await Packs.elegir(anio, pack)
+    // cambiar el número no borra tus materias; cambiar de año sí (son de otro año)
+    const materias = mio && mio.anio === anio ? mio.materias : []
+    const err = await Packs.guardar(anio, pack, materias)
     setEnviando(false)
     if (err) return setError(err)
     Analytics.evento('pack_elegido')
     toast.show(`Te anotás al pack ${pack}`)
-    onListo()
+    onListo(materias.length === 0)
   }
 
   return (
-    <form className="pk-form" onSubmit={enviar} aria-label={`Tu pack para ${textoPeriodo(periodo)}`}>
+    <form className="pk-form" onSubmit={enviar} aria-label={`Tu pack de ${ciclo}`}>
       <div className="pk-campos">
         <label className="pk-campo">
           <span className="flabel">Año</span>

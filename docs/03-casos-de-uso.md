@@ -41,7 +41,7 @@
 | CU-25 | Actualizar el plan cuando hay una versión nueva | RF-22 |
 | CU-26 | Ver qué cursar en común con un grupo | RF-33 |
 | CU-27 | Agregar amigos y comparar qué cursar | RF-34, RF-35, RF-37 |
-| CU-28 | Ponerse de acuerdo en el pack de inscripción | RF-36 |
+| CU-28 | Ponerse de acuerdo en el pack y las materias del año | RF-36 |
 
 ## 3.4 Especificación
 
@@ -55,14 +55,17 @@
 
 **Flujo principal**
 
-1. La aplicación detecta que no hay perfil guardado y muestra la pantalla de bienvenida.
-2. El estudiante ingresa su nombre.
+1. La aplicación detecta que no hay perfil guardado y muestra la pantalla de bienvenida. Si las cuentas están habilitadas, lo primero que ofrece es **"Entrar con Google"** y, debajo, **"Empezar sin cuenta"**.
+2. El estudiante toca "Empezar sin cuenta" e ingresa su nombre.
 3. El estudiante elige su carrera entre los planes disponibles.
 4. La aplicación crea el espacio de progreso local del plan elegido, guarda el perfil y muestra la pantalla principal con todas las materias en estado *pendiente*.
 5. Se ejecuta automáticamente el tutorial de primera visita (coach marks) sobre las funciones principales. *(«include» CU-12)*
 
 **Flujos alternativos**
 
+- **2a.** El estudiante toca "Entrar con Google" *(«include» CU-15)*. Al volver con la sesión iniciada, la bienvenida muestra "Buscando tu progreso…" mientras se resuelve el aviso de sincronización y se lee la nube:
+  - **2a.1.** La cuenta ya tiene progreso: se trae y entra directo a la aplicación, en su carrera, sin pasar por la bienvenida.
+  - **2a.2.** La cuenta es nueva: sigue en el paso 3 (sin pedir el nombre, que sale de la cuenta) y "Empezá" entra a la aplicación.
 - **3a.** El estudiante no cambia la carrera propuesta: se usa el plan por defecto (Ingeniería en Informática).
 
 **Postcondiciones**
@@ -533,7 +536,7 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 2. **Invitar:** toca **Invitar a un amigo**, pone su nombre (lo que verá quien lo agregue), lee qué se comparte y toca **Ver mi código**. La aplicación muestra su código personal y ofrece **copiar la invitación** (o **invitar** con el menú de compartir del teléfono): un mensaje que dice que es una invitación a ser amigos en ¿Cuánto me falta?, con el link adentro.
 3. **Agregar:** con el link, el código ya viene puesto; si no, toca **Tengo un código** y lo escribe (o pega el mensaje entero: la aplicación saca el código del link). Pone su nombre, ve qué se comparte y toca **Mandar solicitud**.
 4. Quien la recibe ve el nombre y el mail de quien la mandó, y toca **Aceptar** o **Rechazar**.
-5. Con la amistad aceptada, toca a su amigo y ve su foto, su mail y su carrera; tres números —cuántas materias pueden cursar juntos, cuántas más puede cursar y a qué pack se anota—, y sus materias disponibles en dos bloques: **Pueden cursar juntos** y **Además puede cursar**, cada una con su año y cuatrimestre en el plan propio y el acceso al **árbol** (al volver, el panel se reabre en el mismo amigo).
+5. Con la amistad aceptada, toca a su amigo y ve su foto, su mail y su carrera; tres números —cuántas materias pueden cursar juntos, cuántas más puede cursar y a qué pack se anota—; si cargó en qué materias quedó, la lista **Quedó en estas materias**, con las que cursan juntos primero y marcadas «con vos»; y sus materias disponibles en dos bloques: **Pueden cursar juntos** y **Además puede cursar**, cada una con su año y cuatrimestre en el plan propio y el acceso al **árbol** (al volver, el panel se reabre en el mismo amigo).
 6. En el plan, al lado de cada materia disponible, aparecen las iniciales de los amigos y los integrantes de sus grupos que también pueden cursarla; al pasar el mouse o tocar, sus nombres completos.
 
 **Flujos alternativos**
@@ -549,7 +552,7 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 
 ---
 
-### CU-28 · Ponerse de acuerdo en el pack de inscripción
+### CU-28 · Ponerse de acuerdo en el pack y las materias del año
 
 | Campo | Detalle |
 |---|---|
@@ -559,18 +562,21 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 
 **Flujo principal**
 
-1. La pestaña muestra los dos cuatrimestres que se pueden elegir, con el de la inscripción que viene ya marcado (por ejemplo «1° cuatrimestre 2027»), y la carrera activa.
-2. Ve a qué pack se anota cada uno de sus **amigos**, y los **números que ya cargó su carrera**, por año académico, sin nombres ni cantidades.
+1. La pestaña muestra los dos años lectivos que se pueden elegir —el que corre y el que viene—, con el de la inscripción que viene ya marcado (desde agosto, el año siguiente), y la carrera activa. El pack es anual.
+2. Ve a qué pack se anota cada uno de sus **amigos** y, si lo cargaron, en cuántas materias coinciden con él; y los **números que ya cargó su carrera**, por año académico, sin nombres ni cantidades.
 3. Elige su pack: toca **Anotarme al mismo** en la tarjeta de un amigo (queda guardado en un toque), o toca uno de la lista o escribe el número, con el año (de entrada, el de la mayoría de sus materias disponibles), y toca **Guardar**.
-4. La pestaña muestra **Tu pack**, con el número grande, y, al lado de los amigos que eligieron el mismo, «con vos». El detalle de cada amigo dice a qué pack se anota.
+4. Se abre **¿En qué materias quedaste?**, con las materias de ese año del plan que todavía no aprobó ya tildadas. Destilda las que dejó, suma con **Sumar otra materia** las que agregó a mano (de cualquier año), y deja tildado o no **Marcar como cursando las del 1° cuatrimestre**. Toca **Guardar**.
+5. La pestaña muestra **Tu pack**, con el número grande, y debajo **Tus materias**, por cuatrimestre. Si dejó tildada la opción, las del 1° cuatrimestre (y las anuales) que estaban pendientes quedan «cursando» en su plan, con **Deshacer** en el aviso. En la tarjeta de cada amigo de su carrera dice «Mismo pack» o «Anotarme al mismo», y «Con vos en N materias» con los nombres.
 
 **Flujos alternativos**
 
-- **1a. Otro cuatrimestre:** toca el otro botón de cuatrimestre.
+- **1a. Otro año:** toca el otro botón de año.
 - **3a. Lo que escribió no es un número:** no se puede guardar (el pack es el número, no la descripción como `3T1621B`).
-- **4a. Cambiar o borrar:** desde **Tu pack**.
+- **4a. Lo deja para después:** **Cancelar**; queda la invitación **Elegir mis materias** debajo del pack.
+- **4b. Ya aprobó o tiene para final una del año:** la aprobada no aparece; la de final aparece sin tildar. Nada de lo que ya aprobó o tiene para final se pisa con «cursando».
+- **5a. Cambiar o borrar:** desde **Tu pack** (**Cambiar** conserva las materias si el año del pack es el mismo; **Borrar** se lleva el pack y las materias) o **Editar** en **Tus materias**.
 - **2a. Un amigo de otra carrera:** aparece con su carrera en lugar del año.
 
 **Postcondiciones**
 
-- Los amigos aceptados ven el pack con el nombre; el resto de la carrera, solo el número (RN-26). `progreso` no se toca (RN-21).
+- Los amigos aceptados ven el pack y las materias con el nombre; el resto de la carrera, solo el número (RN-26). En la base, `progreso` no se toca (RN-21): «cursando» lo marca la app en el plan, como si fuera a mano.

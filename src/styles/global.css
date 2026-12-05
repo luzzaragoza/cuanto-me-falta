@@ -2595,6 +2595,46 @@ mark {
 .w-hola b {
   color: var(--ink);
 }
+/* Paso 1 con cuenta (5-dic): la cuenta primero, para quien ya usó la app en otro
+   dispositivo; "Empezar sin cuenta" justo abajo, igual de a mano. */
+.btn.w-go.w-cuenta {
+  gap: 10px;
+}
+.btn.w-go.w-sin {
+  margin-top: 18px;
+}
+.w-cuenta + .w-priv {
+  margin-top: 10px;
+}
+.acct-hint.w-legal {
+  margin: 14px 0 0;
+  text-align: center;
+}
+.w-buscando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 0 6px;
+}
+.w-buscando .w-tag {
+  animation: w-latido 1.4s ease-in-out infinite;
+}
+@keyframes w-latido {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-buscando .w-tag {
+    animation: none;
+  }
+}
+/* El aviso de sincronizar y el de conflicto pueden aparecer mientras la bienvenida
+   sigue abierta (se entró con la cuenta desde el paso 1): van por encima de ella. */
+.welcome ~ .modal {
+  z-index: 96;
+}
 
 /* ── El teléfono NO es la pantalla ancha angostada: es otra composición ──────
    En el escritorio el naipe flota sobre el árbol, corrido a la izquierda. En el
@@ -5269,6 +5309,210 @@ small.gr-mail {
 }
 .pk-chip:disabled {
   cursor: default;
+}
+
+/* ── Tus materias del año (019): todos se bajan de alguna del pack y suman otras ── */
+.pk-vacias {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-fuerte);
+  border-radius: var(--r-md);
+}
+.pk-vacias p {
+  flex: 1;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.pk-vacias b {
+  display: block;
+  color: var(--ink);
+  font-size: 14.5px;
+  margin-bottom: 2px;
+}
+.pk-vacias .btn {
+  flex: none;
+}
+.pk-mias {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.pk-mias-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pk-mias-head .gr-sub {
+  margin: 0;
+}
+.pk-mias-cuatri small,
+.pk-editor-sec {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.pk-mias-cuatri ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pk-mias-cuatri li {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  background: var(--cu-bg);
+  color: var(--cu-tx);
+}
+.pk-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: var(--sombra-2);
+}
+.pk-editor .gr-sub {
+  margin: 0;
+}
+.pk-editor-ayuda {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.pk-editor-sec {
+  margin-top: 6px;
+}
+.pk-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* Cada materia es un casillero (decisión 2 del sistema): tildada = tinta. */
+.pk-check {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.13s ease;
+}
+.pk-check:hover:not(:disabled) {
+  background: var(--sunk);
+}
+.pk-check:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pk-casilla {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-xs);
+  border: 1.5px solid var(--line-fuerte);
+  background: var(--card);
+  color: var(--sobre-color);
+  transition:
+    background-color 0.13s ease,
+    border-color 0.13s ease;
+}
+.pk-check.on .pk-casilla {
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+.pk-check-tx {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pk-check-tx > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pk-check:not(.on) .pk-check-tx > span {
+  color: var(--soft);
+}
+.pk-check-tx small {
+  font-size: 12px;
+  color: var(--soft);
+}
+.pk-agregar {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+.pk-agregar .flabel {
+  margin: 0 0 4px;
+}
+.pk-check.pk-marcar {
+  margin-top: 8px;
+  border-color: var(--line);
+  background: var(--cu-bg);
+}
+.pk-check.pk-marcar:hover {
+  background: var(--cu-bg);
+  border-color: var(--cu);
+}
+.pk-check.pk-marcar.on .pk-casilla {
+  background: var(--cu);
+  border-color: var(--cu);
+}
+.pk-check.pk-marcar .pk-check-tx > span {
+  color: var(--cu-tx);
+}
+.pk-editor .gr-aviso {
+  margin: 4px 0 0;
+}
+.pk-editor-btns {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pk-amigo-mats {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.pk-amigo-mats b {
+  color: var(--cu-tx);
 }
 .gr-personas {
   list-style: none;

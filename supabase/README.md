@@ -25,8 +25,10 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 15 | `014-amigos.sql` | `amigo_lista`, `amigo_codigo` y `amistad`, RLS de "lo tuyo", y `mi_codigo_amigo()`, `renovar_codigo_amigo()`, `pedir_amistad()`, `responder_amistad()`, `quitar_amistad()`, `mis_amigos()`. **No toca `progreso`** | una vez · **antes del deploy** (la app la usa al entrar con la cuenta) |
 | 16 | `015-verificar-amigos.sql` | **Prueba** las 23 reglas de los amigos simulando tres cuentas. No deja nada | después de 014 |
 | 17 | `016-packs-y-fotos.sql` | `pack_eleccion` (a qué pack se anota cada uno), `packs_conocidos()` (solo año y número), `packs_de_mis_amigos()` y `fotos_de_mis_grupos()`. **No toca `progreso`** (de ahí solo lee la versión del consentimiento) | una vez · después de 012 y 014 · **antes del deploy** |
-| 18 | `017-verificar-packs-y-fotos.sql` | **Prueba** las 24 reglas de packs y fotos simulando tres cuentas. No deja nada | después de 016 |
+| 18 | `017-verificar-packs-y-fotos.sql` | **Prueba** las 24 reglas de packs y fotos simulando tres cuentas. No deja nada. **Desde la 019 no corre** (pide `periodo`): usá la 020 | después de 016 y antes de la 019 |
 | 19 | `018-lo-que-ya-estaba-en-produccion.sql` | Lo que se había creado directo en el editor y faltaba en el repo, copiado tal cual: el cupo no baja de lo ya cargado, las materias anuales (`cuatri = 0`) y `publicar_plan()` pidiendo que cada previa termine antes. **En producción no cambia nada** | en una base nueva, después de 017 · en producción, cuando quieras (no hace falta) |
+| 20 | `019-pack-anual-y-materias.sql` | El pack pasa a ser **anual** (sale `periodo`; si alguien tenía dos, queda el del 1°) y suma `materias`, los códigos en los que quedó cada uno ese año. `packs_conocidos(plan, ciclo)` sigue devolviendo solo año y número; `packs_de_mis_amigos()` suma las materias. **No toca `progreso`** | una vez · **justo antes de mergear** el código que la usa (entre una cosa y la otra, la pestaña Inscripción muestra un error) |
+| 21 | `020-verificar-pack-anual.sql` | **Prueba** las 30 reglas de packs (anuales, con materias) y fotos simulando tres cuentas. Reemplaza a la 017. No deja nada | después de 019 |
 
 ### Por qué la 006 y la 007 (y la 010 y la 011) están separadas
 

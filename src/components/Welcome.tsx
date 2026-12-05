@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Perfil } from '../types'
 import { store } from '../state/store'
 import { PlanActivo } from '../state/planActivo'
@@ -10,6 +10,8 @@ import { GoogleG } from './AccountBox'
 import { ArbolFondo } from './ArbolFondo'
 import { Logo } from './Logo'
 import { Auth } from '../state/auth'
+import { useSyncEstado } from '../state/sync'
+import { RemoteData } from '../lib/sync'
 
 const EstadosIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -54,16 +56,20 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 const tactil = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
 /**
- * Bienvenida de primera visita, en TRES pasos (rediseño 3-sep):
- *   1. Marca + qué hace la app → "Empezar".
+ * Bienvenida de primera visita, en TRES pasos:
+ *   1. Marca + qué hace la app → "Entrar con Google" o "Empezar sin cuenta".
  *   2. Elegir carrera. Cada plan es una tarjeta, y la elegida despliega de qué
  *      tamaño es (materias · años · títulos): eso contesta "¿es la mía?" sin
  *      obligar a entrar para verlo.
  *   3. El nombre → "Empezá". Debajo, y como opción secundaria, entrar con Google.
  *
- * El orden importa: antes Google estaba en el PRIMER paso, o sea que lo primero
- * que la app pedía era una cuenta. Ahora primero se elige lo propio (la carrera,
- * el nombre) y recién al final aparece la sincronización, para quien la quiera.
+ * El orden (5-dic): la cuenta se ofrece en el PRIMER paso. Quien ya usó la app en
+ * otro dispositivo entraba, elegía de nuevo la carrera y escribía el nombre, y recién
+ * al final encontraba "Entrar con Google" — con lo que lo elegido se pisaba igual con
+ * lo de su cuenta. Ahora entra, la app busca su progreso y, si lo tiene, lo baja y
+ * listo: no ve ni la carrera ni el nombre. Si la cuenta es nueva, sigue a la carrera
+ * con el nombre de Google ya puesto. "Empezar sin cuenta" queda al lado, igual de
+ * cerca: la app sigue funcionando entera sin registrarse.
  */
 export function Welcome({ onClose }: { onClose: () => void }) {
   const session = useSession()
@@ -72,11 +78,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
   const [planId, setPlanId] = useState(PlanActivo.id())
   const [entrando, setEntrando] = useState(false)
 
-  // volvió del redirect de Google ya logueado → al último paso, con el nombre puesto
-  useEffect(() => {
-    if (session) setPaso(3)
-  }, [session])
-
+  const sync = useSyncEstado()
   const metaGoogle = session?.user.user_metadata as
     | { full_name?: string; name?: string; avatar_url?: string }
     | undefined
@@ -98,6 +100,21 @@ export function Welcome({ onClose }: { onClose: () => void }) {
       PlanActivo.cambiarA(planId, perfil, true)
     }
   }
+
+  // Volvió de Google con la cuenta: primero se busca su progreso. Si lo tenía, la
+  // sincronización lo baja y recarga (esta pantalla ni llega a verse de nuevo); si
+  // ya estaba acá (la cuenta no tenía nombre guardado), se entra directo; si la
+  // cuenta es nueva, se sigue a elegir la carrera.
+  const resuelto = useRef(false)
+  const buscando = session !== null && !resuelto.current && (sync === 'off' || sync === 'consentimiento')
+  useEffect(() => {
+    if (!session || resuelto.current) return
+    if (sync === 'off' || sync === 'consentimiento' || sync === 'conflicto') return
+    resuelto.current = true
+    if (RemoteData.local().hayProgreso) void start(true)
+    else setPaso(2)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, sync])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -130,7 +147,17 @@ export function Welcome({ onClose }: { onClose: () => void }) {
           ))}
         </div>
 
-        {paso === 1 && (
+        {buscando && (
+          <div className="w-buscando" role="status">
+            <span className="w-logo">
+              <Logo size={52} />
+            </span>
+            <h1 className="w-tit">¡Hola{nombreGoogle ? `, ${nombreGoogle.split(/\s+/)[0]}` : ''}!</h1>
+            <p className="w-tag">Buscando tu progreso…</p>
+          </div>
+        )}
+
+        {!buscando && paso === 1 && (
           <>
             <span className="w-logo">
               <Logo size={52} />
@@ -151,13 +178,37 @@ export function Welcome({ onClose }: { onClose: () => void }) {
               ))}
             </div>
 
-            <button className="btn w-go" onClick={() => setPaso(2)}>
-              Empezar
-            </button>
+            {authHabilitado && !session ? (
+              <>
+                <button className="btn w-go gbtn w-cuenta" onClick={() => void Auth.entrarConGoogle()}>
+                  <GoogleG />
+                  Entrar con Google
+                </button>
+                <p className="w-priv">Si ya la usaste, seguís donde lo dejaste: tu carrera y tus materias.</p>
+                <button className="btn ghost w-go w-sin" onClick={() => setPaso(2)}>
+                  Empezar sin cuenta
+                </button>
+                <p className="acct-hint w-legal">
+                  Al entrar aceptás los{' '}
+                  <a href="/terminos.html" target="_blank" rel="noopener noreferrer">
+                    Términos
+                  </a>{' '}
+                  y la{' '}
+                  <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">
+                    Privacidad
+                  </a>
+                  .
+                </p>
+              </>
+            ) : (
+              <button className="btn w-go" onClick={() => setPaso(2)}>
+                Empezar
+              </button>
+            )}
           </>
         )}
 
-        {paso === 2 && (
+        {!buscando && paso === 2 && (
           <>
             <h1 className="w-tit">¿Qué estás estudiando?</h1>
 
@@ -194,16 +245,25 @@ export function Welcome({ onClose }: { onClose: () => void }) {
               })}
             </div>
 
-            <button className="btn w-go" onClick={() => setPaso(3)}>
-              Seguir
-            </button>
-            <button className="lnk w-back" onClick={() => setPaso(1)}>
-              ← Volver
-            </button>
+            {session ? (
+              // con la cuenta, el nombre ya viene de Google: no hace falta el paso 3
+              <button className="btn w-go" disabled={entrando} onClick={() => void start(true)}>
+                {entrando ? 'Entrando…' : 'Empezá'}
+              </button>
+            ) : (
+              <button className="btn w-go" onClick={() => setPaso(3)}>
+                Seguir
+              </button>
+            )}
+            {!session && (
+              <button className="lnk w-back" onClick={() => setPaso(1)}>
+                ← Volver
+              </button>
+            )}
           </>
         )}
 
-        {paso === 3 && (
+        {!buscando && paso === 3 && (
           <>
             <h1 className="w-tit">¿Cómo te llamás?</h1>
 

@@ -49,6 +49,8 @@ Tocá el avatar (arriba a la izquierda) para cambiar tu nombre o ponerte una fot
 ¿Usás la app en el celu y en la compu? Entrá con tu cuenta de Google (desde la bienvenida,
 tu perfil o el aviso) y tu avance te sigue a todos lados:
 
+- En un dispositivo nuevo, tocá **"Entrar con Google"** en la primera pantalla: si ya tenías avance, entrás directo a tu carrera, sin elegirla de nuevo. Si no tenés cuenta, "Empezar sin cuenta" funciona igual que siempre.
+
 - La primera vez te pedimos aceptar los [Términos](https://cuantomefalta.app/terminos.html) y la [Política de Privacidad](https://cuantomefalta.app/privacidad.html) — una sola vez.
 - Desde ahí, cada cambio se guarda solo en tu cuenta. Si entrás en otro dispositivo, tu avance aparece — y al alternar entre tus dispositivos todo se sincroniza solo, sin preguntarte nada.
 - Si llegaste a cambiar cosas en dos dispositivos a la vez (por ejemplo, sin conexión), la app **fusiona los dos avances** sola, siempre que hayan sido materias distintas.
@@ -81,16 +83,28 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
 - **Quitar de amigos** (al pie) corta todo en los dos sentidos. **Cambiar mi código** hace que
   el link viejo deje de andar (los amigos que ya tenés siguen).
 
-### Inscripción: a qué pack se anotan
+### Inscripción: a qué pack se anotan y en qué materias quedaron
 
-Cuando se abre la inscripción a packs, en la pestaña **Inscripción** ves a qué pack se anota
-cada amigo y los números de pack que ya cargó gente de tu carrera, por año (sin nombres ni
-cuántos). Si querés el mismo pack que un amigo, tocá **Anotarme al mismo** en su tarjeta y listo. Si no,
-tocá uno de la lista, o escribí el número que te da la universidad (por ejemplo `1478`, no
-`3T1621B`), y **Guardar**. Si una amiga se anota al mismo, dice «con vos». Arriba
-elegís el cuatrimestre.
+El pack es **anual**. Cuando se abre la inscripción, en la pestaña **Inscripción** ves a qué
+pack se anota cada amigo y los números de pack que ya cargó gente de tu carrera, por año (sin
+nombres ni cuántos). Si querés el mismo pack que un amigo, tocá **Anotarme al mismo** en su
+tarjeta y listo. Si no, tocá uno de la lista, o escribí el número que te da la universidad
+(por ejemplo `1478`, no `3T1621B`), y **Guardar**. Arriba elegís el año: el que corre o el que
+viene.
 
-Tus amigos ven tu pack con tu nombre; el resto de tu carrera, solo el número.
+Casi nadie cursa el pack entero, así que después te pregunta **¿En qué materias quedaste?**:
+aparecen tildadas las de ese año que te faltan. **Destildá** las que dejaste y, con **Sumar otra
+materia**, agregá las que te anotaste a mano (de cualquier año). Si dejás tildado **Marcar como
+cursando las del 1° cuatrimestre**, esas pasan a «cursando» en tu plan (las del 2° las marcás
+cuando empiece; lo que ya aprobaste o tenés para final no se toca). El aviso tiene
+**Deshacer**. Lo podés cambiar cuando quieras con **Editar**.
+
+En la tarjeta de cada amigo dice **Mismo pack** si eligieron el mismo, y **Con vos en N
+materias** con cuáles. Entrando a un amigo ves la lista completa de las suyas, con las que
+cursan juntos primero.
+
+Tus amigos ven tu pack y tus materias con tu nombre; el resto de tu carrera, solo el número
+del pack.
 
 ### En tu plan
 

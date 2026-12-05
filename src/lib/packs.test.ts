@@ -1,51 +1,32 @@
 import { describe, expect, it } from 'vitest'
 import {
+  MAX_MATERIAS,
   PackElegido,
   agruparPorAnio,
   anioSugerido,
+  cicloDeInscripcion,
+  ciclosParaElegir,
+  materiasDelPack,
+  materiasEnComun,
+  normalizarMaterias,
   normalizarPack,
-  periodoDeInscripcion,
-  siguientePeriodo,
+  paraMarcarCursando,
   textoAnio,
-  textoPeriodo,
 } from './packs'
 
-describe('periodoDeInscripcion', () => {
-  it('en diciembre se anota uno para el 1° cuatrimestre del año que viene', () => {
-    expect(periodoDeInscripcion(new Date(2026, 11, 3))).toEqual({
-      ciclo: 2027,
-      periodo: 1,
-    })
+describe('cicloDeInscripcion', () => {
+  it('desde agosto se piensa en el año que viene', () => {
+    expect(cicloDeInscripcion(new Date(2026, 11, 3))).toBe(2027)
+    expect(cicloDeInscripcion(new Date(2026, 7, 1))).toBe(2027)
   })
-  it('en febrero, todavía para el 1° cuatrimestre de ese año', () => {
-    expect(periodoDeInscripcion(new Date(2027, 1, 20))).toEqual({
-      ciclo: 2027,
-      periodo: 1,
-    })
+  it('hasta julio, en el que corre', () => {
+    expect(cicloDeInscripcion(new Date(2027, 1, 20))).toBe(2027)
+    expect(cicloDeInscripcion(new Date(2027, 6, 31))).toBe(2027)
   })
-  it('de marzo a julio, para el 2°', () => {
-    expect(periodoDeInscripcion(new Date(2027, 2, 1))).toEqual({
-      ciclo: 2027,
-      periodo: 2,
-    })
-    expect(periodoDeInscripcion(new Date(2027, 6, 31))).toEqual({
-      ciclo: 2027,
-      periodo: 2,
-    })
+  it('se puede mirar el que corre y el que viene', () => {
+    expect(ciclosParaElegir(new Date(2026, 11, 3))).toEqual([2026, 2027])
   })
-  it('el siguiente del 2° es el 1° del año que viene', () => {
-    expect(siguientePeriodo({ ciclo: 2027, periodo: 1 })).toEqual({
-      ciclo: 2027,
-      periodo: 2,
-    })
-    expect(siguientePeriodo({ ciclo: 2027, periodo: 2 })).toEqual({
-      ciclo: 2028,
-      periodo: 1,
-    })
-  })
-  it('se lee como el resto de la app', () => {
-    expect(textoPeriodo({ ciclo: 2027, periodo: 1 })).toBe('2027 · 1° cuatrimestre')
-    expect(textoPeriodo({ ciclo: 2027, periodo: 2 })).toBe('2027 · 2° cuatrimestre')
+  it('el año académico se lee como el resto de la app', () => {
     expect(textoAnio(3)).toBe('3° año')
   })
 })
@@ -76,20 +57,67 @@ describe('PackElegido.desde', () => {
     user_id: 'u1',
     plan_id: 'uade-ing-informatica',
     ciclo: 2027,
-    periodo: 1,
     anio: 3,
     pack: '1478',
+    materias: ['3.4.071', '3.1.051'],
   }
-  it('arma el pack de una fila de la base', () => {
+  it('arma el pack de una fila de la base, con sus materias', () => {
     const p = PackElegido.desde(fila)
     expect(p?.pack).toBe('1478')
-    expect(p?.periodo).toEqual({ ciclo: 2027, periodo: 1 })
+    expect(p?.ciclo).toBe(2027)
+    expect(p?.materias).toEqual(['3.4.071', '3.1.051'])
+  })
+  it('sin materias (o con basura) queda la lista vacía, no se descarta el pack', () => {
+    expect(PackElegido.desde({ ...fila, materias: undefined })?.materias).toEqual([])
+    expect(PackElegido.desde({ ...fila, materias: 'x' })?.materias).toEqual([])
   })
   it('descarta lo que no tiene forma', () => {
     expect(PackElegido.desde(null)).toBeNull()
     expect(PackElegido.desde({ ...fila, pack: 'B' })).toBeNull()
-    expect(PackElegido.desde({ ...fila, periodo: 3 })).toBeNull()
+    expect(PackElegido.desde({ ...fila, ciclo: 'x' })).toBeNull()
     expect(PackElegido.desde({ ...fila, user_id: 7 })).toBeNull()
+  })
+})
+
+describe('normalizarMaterias', () => {
+  it('solo códigos, sin repetir, hasta el máximo', () => {
+    expect(normalizarMaterias(['3.4.071', '3.4.071', '<b>', 7, '', '3.1.051'])).toEqual([
+      '3.4.071',
+      '3.1.051',
+    ])
+    const muchas = Array.from({ length: 40 }, (_, i) => `m${i}`)
+    expect(normalizarMaterias(muchas)).toHaveLength(MAX_MATERIAS)
+    expect(normalizarMaterias(null)).toEqual([])
+  })
+})
+
+describe('las materias del pack', () => {
+  const plan = [
+    { cod: 'a1', anio: 3, cuatri: 1 },
+    { cod: 'a2', anio: 3, cuatri: 2 },
+    { cod: 'a3', anio: 3, cuatri: 1 },
+    { cod: 'a4', anio: 3, cuatri: 1 },
+    { cod: 'opt', anio: 3, cuatri: 2, opt: true },
+    { cod: 'anual', anio: 3, cuatri: 0 },
+    { cod: 'b1', anio: 2, cuatri: 1 },
+  ]
+  const estados: Record<string, string> = { a3: 'aprobada', a4: 'final', b1: 'pendiente' }
+  const estado = (c: string) => estados[c] ?? 'pendiente'
+  const materia = (c: string) => plan.find((m) => m.cod === c)
+
+  it('arrancan siendo las de ese año que te faltan, sin optativas', () => {
+    expect(materiasDelPack(plan, 3, estado)).toEqual(['a1', 'a2', 'anual'])
+  })
+  it('se marcan cursando solo las del 1° cuatrimestre (y anuales) que están pendientes', () => {
+    // b1 es de otro año pero te anotaste a mano: también es del 1°
+    expect(paraMarcarCursando(['a1', 'a2', 'a3', 'a4', 'anual', 'b1', 'x'], materia, estado)).toEqual([
+      'a1',
+      'anual',
+      'b1',
+    ])
+  })
+  it('en común, en el orden de la primera lista', () => {
+    expect(materiasEnComun(['a2', 'a1', 'b1'], ['b1', 'a1'])).toEqual(['a1', 'b1'])
   })
 })
 

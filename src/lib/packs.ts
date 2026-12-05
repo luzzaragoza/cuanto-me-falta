@@ -1,41 +1,26 @@
 // Lógica PURA de los packs de inscripción (sin Supabase, sin React). El orquestador
-// vive en `state/packs.ts`; la base, en `supabase/016-packs-y-fotos.sql`.
+// vive en `state/packs.ts`; la base, en `supabase/016-packs-y-fotos.sql` y la 019.
 //
 // Un pack es lo primero que se habilita en la inscripción de UADE: un número (por
-// ejemplo 1478) para una carrera, un año académico y un turno. Cada uno dice a cuál se
-// anota en un ciclo y cuatrimestre; sus amigos lo ven con su nombre y el resto de la
-// carrera, SOLO el número.
-
-/** Un ciclo lectivo y su cuatrimestre. */
-export interface Periodo {
-  ciclo: number
-  periodo: 1 | 2
-}
+// ejemplo 1478) para una carrera, un año académico y un turno. Es ANUAL: se elige una
+// vez por ciclo lectivo. Como todos se bajan de alguna materia del pack y se anotan a
+// mano en otras, cada uno dice también en qué materias quedó. Sus amigos ven las dos
+// cosas con su nombre; el resto de la carrera, SOLO el número del pack.
 
 /**
- * La inscripción que viene, según la fecha: de agosto a febrero se anota uno para el
- * 1° cuatrimestre (del año que empieza), y de marzo a julio para el 2°. Es solo
- * lo que se muestra primero: el selector deja elegir el otro.
+ * El ciclo lectivo de la inscripción que viene, según la fecha: de agosto en adelante
+ * ya se piensa en el año que viene; antes, en el que corre. Es solo lo que se muestra
+ * primero: el selector deja elegir el otro.
  */
-export function periodoDeInscripcion(hoy: Date): Periodo {
-  const mes = hoy.getMonth() + 1
+export function cicloDeInscripcion(hoy: Date): number {
   const anio = hoy.getFullYear()
-  if (mes >= 8) return { ciclo: anio + 1, periodo: 1 }
-  if (mes <= 2) return { ciclo: anio, periodo: 1 }
-  return { ciclo: anio, periodo: 2 }
+  return hoy.getMonth() + 1 >= 8 ? anio + 1 : anio
 }
 
-export function siguientePeriodo(p: Periodo): Periodo {
-  return p.periodo === 1 ? { ciclo: p.ciclo, periodo: 2 } : { ciclo: p.ciclo + 1, periodo: 1 }
-}
-
-export function mismoPeriodo(a: Periodo, b: Periodo): boolean {
-  return a.ciclo === b.ciclo && a.periodo === b.periodo
-}
-
-/** Como el resto de la app: "2027 · 1° cuatrimestre". */
-export function textoPeriodo(p: Periodo): string {
-  return `${p.ciclo} · ${p.periodo}° cuatrimestre`
+/** Los dos ciclos que se pueden mirar: el que corre y el que viene. */
+export function ciclosParaElegir(hoy: Date): [number, number] {
+  const anio = hoy.getFullYear()
+  return [anio, anio + 1]
 }
 
 /** "3° año", como `textoUbicacion`. */
@@ -61,20 +46,44 @@ export function anioSugerido(anios: readonly number[]): number {
   return [...veces].sort((x, y) => y[1] - x[1] || x[0] - y[0])[0][0]
 }
 
-/** A qué pack se anota alguien (vos o un amigo) en un plan y un cuatrimestre. */
+export const MAX_MATERIAS = 30
+const COD_MATERIA = /^[A-Za-z0-9._-]{1,20}$/
+
+/** Lo que llega de la red o de un formulario → códigos válidos, sin repetir, hasta 30. */
+export function normalizarMaterias(cods: unknown): string[] {
+  if (!Array.isArray(cods)) return []
+  const out: string[] = []
+  for (const c of cods) {
+    if (typeof c === 'string' && COD_MATERIA.test(c) && !out.includes(c)) out.push(c)
+    if (out.length === MAX_MATERIAS) break
+  }
+  return out
+}
+
+/** A qué pack se anota alguien (vos o un amigo) en un plan y un ciclo, y en qué materias quedó. */
 export class PackElegido {
   readonly userId: string
   readonly planId: string
-  readonly periodo: Periodo
+  readonly ciclo: number
   readonly anio: number
   readonly pack: string
+  /** Códigos de materias del mismo plan. Vacío = todavía no dijo en cuáles quedó. */
+  readonly materias: readonly string[]
 
-  constructor(userId: string, planId: string, periodo: Periodo, anio: number, pack: string) {
+  constructor(
+    userId: string,
+    planId: string,
+    ciclo: number,
+    anio: number,
+    pack: string,
+    materias: readonly string[] = [],
+  ) {
     this.userId = userId
     this.planId = planId
-    this.periodo = periodo
+    this.ciclo = ciclo
     this.anio = anio
     this.pack = pack
+    this.materias = materias
   }
 
   /** Dato de red: entra por acá y no por un cast. Lo que no tiene forma, se descarta. */
@@ -82,15 +91,61 @@ export class PackElegido {
     if (typeof j !== 'object' || j === null) return null
     const o = j as Record<string, unknown>
     const ciclo = Number(o.ciclo)
-    const periodo = Number(o.periodo)
     const anio = Number(o.anio)
     if (typeof o.user_id !== 'string' || typeof o.plan_id !== 'string') return null
-    if (!Number.isInteger(ciclo) || (periodo !== 1 && periodo !== 2)) return null
+    if (!Number.isInteger(ciclo)) return null
     if (!Number.isInteger(anio) || anio < 1) return null
     const pack = typeof o.pack === 'string' ? normalizarPack(o.pack) : null
     if (!pack) return null
-    return new PackElegido(o.user_id, o.plan_id, { ciclo, periodo }, anio, pack)
+    return new PackElegido(o.user_id, o.plan_id, ciclo, anio, pack, normalizarMaterias(o.materias))
   }
+}
+
+/** Lo mínimo de una materia del plan que necesita esta lógica. */
+export interface MateriaDelPack {
+  cod: string
+  anio: number
+  /** 1 o 2; una anual (0) arranca con el 1° */
+  cuatri: number
+  opt?: boolean
+}
+
+/**
+ * Con qué materias arranca la lista al elegir un pack: las de ese año del plan que
+ * todavía no aprobaste (ni tenés para final). Las optativas no: no sabemos cuál.
+ */
+export function materiasDelPack(
+  materias: readonly MateriaDelPack[],
+  anio: number,
+  estado: (cod: string) => string,
+): string[] {
+  return materias
+    .filter((m) => m.anio === anio && !m.opt)
+    .filter((m) => estado(m.cod) === 'pendiente' || estado(m.cod) === 'cursando')
+    .map((m) => m.cod)
+}
+
+/**
+ * Las que se marcan "cursando" al guardar, si dejás tildada la opción: las del 1°
+ * cuatrimestre (y las anuales) de tu lista que están pendientes. El pack se elige a
+ * principio de año, así que las del 2° todavía no las estás cursando; y lo que ya
+ * aprobaste o tenés para final no se pisa.
+ */
+export function paraMarcarCursando(
+  cods: readonly string[],
+  materia: (cod: string) => MateriaDelPack | undefined,
+  estado: (cod: string) => string,
+): string[] {
+  return cods.filter((c) => {
+    const m = materia(c)
+    return m !== undefined && m.cuatri !== 2 && estado(c) === 'pendiente'
+  })
+}
+
+/** Las materias que dos listas tienen en común, en el orden de la primera. */
+export function materiasEnComun(a: readonly string[], b: readonly string[]): string[] {
+  const otras = new Set(b)
+  return a.filter((c) => otras.has(c))
 }
 
 /** Los números que cargó la carrera, por año académico. Sin nombres ni cantidades. */
