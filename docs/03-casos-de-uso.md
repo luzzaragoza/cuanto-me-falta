@@ -538,11 +538,12 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 2. **Invitar:** toca **Invitar a un amigo**, pone su nombre (lo que verá quien lo agregue), lee qué se comparte y toca **Ver mi código**. La aplicación muestra su código personal y ofrece **copiar la invitación** (o **invitar** con el menú de compartir del teléfono): un mensaje que dice que es una invitación a ser amigos en ¿Cuánto me falta?, con el link adentro.
 3. **Agregar:** con el link, el código ya viene puesto; si no, toca **Tengo un código** y lo escribe (o pega el mensaje entero: la aplicación saca el código del link). Pone su nombre, ve qué se comparte y toca **Mandar solicitud**.
 4. Quien la recibe ve el nombre y el mail de quien la mandó, y toca **Aceptar** o **Rechazar**.
-5. Con la amistad aceptada, toca a su amigo y ve su foto, su mail y su carrera; tres números —cuántas materias pueden cursar juntos, cuántas más puede cursar y a qué pack se anota—; si cargó en qué materias se inscribió, la lista **Se inscribió en estas materias**, con las que cursan juntos primero y marcadas «con vos»; y sus materias disponibles en dos bloques: **Pueden cursar juntos** y **Además puede cursar**, cada una con su año y cuatrimestre en el plan propio y el acceso al **árbol** (al volver, el panel se reabre en el mismo amigo).
-6. En el plan, al lado de cada materia disponible, aparecen las iniciales de los amigos y los integrantes de sus grupos que también pueden cursarla; al pasar el mouse o tocar, sus nombres completos.
+5. Con la amistad aceptada, toca a su amigo y ve su foto, su mail y su carrera; dos números —cuántas materias pueden cursar juntos y a qué pack se anota—; si cargó en qué materias se inscribió, la lista **Se inscribió en estas materias**, con las que cursan juntos primero y marcadas «con vos»; y las que **pueden cursar juntos**, cada una con su año y cuatrimestre en el plan propio y el acceso al **árbol** (al volver, el panel se reabre en el mismo amigo).
+6. En el plan, al lado de cada materia disponible, aparecen las iniciales de los **amigos aceptados** que también pueden cursarla (no los integrantes de un grupo que todavía no son amigos); al pasar el mouse o tocar, sus nombres completos.
 
 **Flujos alternativos**
 
+- **3c. Abre el link sin cuenta:** la bienvenida le dice que lo invitaron a ser amigos y ofrece primero **Entrar con Google** («Ahora no, empezar sin cuenta» queda abajo). La invitación sobrevive al viaje a Google: al volver, el panel se abre en **Agregar un amigo** con el código puesto. Al mandarla, aparece «Solicitud enviada».
 - **3a. Las dos personas se mandaron solicitud:** la segunda acepta la primera; quedan amigos sin pasos extra.
 - **3b. Código inválido o propio, o demasiadas solicitudes:** se informa el motivo (límites: 200 amistades y solicitudes, 30 enviadas sin responder).
 - **2a. Cambiar mi código:** con confirmación; el link viejo deja de andar y las amistades que ya tenía siguen.

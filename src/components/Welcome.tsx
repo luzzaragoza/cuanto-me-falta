@@ -70,8 +70,14 @@ const tactil = () => typeof window !== 'undefined' && window.matchMedia('(pointe
  * listo: no ve ni la carrera ni el nombre. Si la cuenta es nueva, sigue a la carrera
  * con el nombre de Google ya puesto. "Empezar sin cuenta" queda al lado, igual de
  * cerca: la app sigue funcionando entera sin registrarse.
+ *
+ * Quien llega por un link de AMISTAD (`invitado`) ve primero eso: que lo invitaron y
+ * que para sumarse hace falta la cuenta. Antes veía la bienvenida de siempre, sin una
+ * palabra de la invitación, y si entraba sin cuenta recién se enteraba al final, en el
+ * panel de Amigos. Con la cuenta, la invitación sobrevive el viaje a Google (está en
+ * sessionStorage) y el panel se abre solo con la solicitud lista para mandar.
  */
-export function Welcome({ onClose }: { onClose: () => void }) {
+export function Welcome({ onClose, invitado = false }: { onClose: () => void; invitado?: boolean }) {
   const session = useSession()
   const [paso, setPaso] = useState<1 | 2 | 3>(1)
   const [name, setName] = useState('')
@@ -159,13 +165,21 @@ export function Welcome({ onClose }: { onClose: () => void }) {
 
         {!buscando && paso === 1 && (
           <>
+            {invitado && authHabilitado && !session && (
+              <p className="w-invitado" role="status">
+                <b>Te invitaron a ser amigos</b>
+                Entrá con Google para mandarle la solicitud y ver qué materias pueden cursar juntos.
+              </p>
+            )}
             <span className="w-logo">
               <Logo size={52} />
             </span>
             <h1 className="w-brand">¿Cuánto me falta?</h1>
             <p className="w-tag">El avance de tu carrera, de un vistazo.</p>
 
-            <div className="w-features">
+            {/* invitado, la lista de qué hace la app se va: en el celu empujaba el botón
+                de Google fuera de la pantalla, y ese botón es a lo que vino */}
+            {!(invitado && authHabilitado && !session) && <div className="w-features">
               {FEATURES.map(({ Icon, t }) => (
                 <div className="w-feat" key={t}>
                   <span className="w-feat-ic">
@@ -176,7 +190,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
                   </span>
                 </div>
               ))}
-            </div>
+            </div>}
 
             {authHabilitado && !session ? (
               <>
@@ -184,9 +198,13 @@ export function Welcome({ onClose }: { onClose: () => void }) {
                   <GoogleG />
                   Entrar con Google
                 </button>
-                <p className="w-priv">Si ya la usaste, seguís donde lo dejaste: tu carrera y tus materias.</p>
+                <p className="w-priv">
+                  {invitado
+                    ? 'Para tener amigos hace falta la cuenta. Si ya la usaste, seguís donde lo dejaste.'
+                    : 'Si ya la usaste, seguís donde lo dejaste: tu carrera y tus materias.'}
+                </p>
                 <button className="btn ghost w-go w-sin" onClick={() => setPaso(2)}>
-                  Empezar sin cuenta
+                  {invitado ? 'Ahora no, empezar sin cuenta' : 'Empezar sin cuenta'}
                 </button>
                 <p className="acct-hint w-legal">
                   Al entrar aceptás los{' '}

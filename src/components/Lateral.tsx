@@ -1,21 +1,20 @@
-import { useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 // Los dos laterales de la app: Notas a la izquierda, Amigos y grupos a la derecha, y el
 // plan en el medio (5-dic: "que quede fijo… y que se pueda achicar para que el foco sean
 // las materias").
 //
-// · En la compu (`fijo`) cada uno es una COLUMNA de la página: abierto muestra el panel
-//   entero; achicado queda una LENGÜETA flotante arriba, con el ícono en tinta, el nombre,
-//   un dato (el promedio, las solicitudes) y una flecha hacia el plan. Arrancan achicados
-//   (5-dic: "mucha info de repente") y lo que elegiste se recuerda (ver App).
-// · En el teléfono no hay lugar para columnas: queda una PESTAÑA pegada al borde (Notas a
-//   la izquierda, Amigos a la derecha) que se toca o se arrastra hacia el centro, y el
-//   panel entra deslizándose desde ese mismo lado.
+// · En la compu (`fijo`) cada uno es una COLUMNA de la página. Abierto muestra el panel
+//   entero; achicado, la columna desaparece y queda un BOTÓN flotante en la esquina de
+//   abajo de su lado, con el ícono en tinta, el nombre y un dato (el promedio, las
+//   solicitudes). Arrancan achicados (5-dic: "mucha info de repente") y lo que elegiste
+//   se recuerda (ver App).
+// · Con la ventana achicada y en el teléfono no hay lugar para columnas: los dos botones
+//   forman UNA barra abajo al centro, y cada uno abre su panel desde su lado.
 //
-// El panel (children) lo pone quien llama, ya en el modo que corresponde.
-
-/** Cuánto hay que arrastrar la pestaña hacia el centro para que abra (px). */
-const ARRASTRE = 24
+// El diseño (5-dic) es la mezcla que eligió Luz: las esquinas en la compu, la barra
+// cuando se achica, y nada que moleste — al bajar por el plan los botones se pliegan
+// (compu) o la barra se esconde (teléfono), y vuelven al subir (ver state/dock).
 
 interface Props {
   lado: 'izq' | 'der'
@@ -32,8 +31,6 @@ interface Props {
 }
 
 export function Lateral({ lado, titulo, icono, aviso = 0, dato, abierto, fijo, onAbrir, children }: Props) {
-  const desde = useRef<number | null>(null)
-
   const pestana = (cls: string) => (
     <button
       type="button"
@@ -42,20 +39,6 @@ export function Lateral({ lado, titulo, icono, aviso = 0, dato, abierto, fijo, o
       aria-label={aviso > 0 ? `Abrir ${titulo} (${aviso} sin responder)` : `Abrir ${titulo}`}
       aria-expanded={false}
       title={titulo}
-      onTouchStart={(e) => {
-        desde.current = e.touches[0].clientX
-      }}
-      onTouchMove={(e) => {
-        if (desde.current == null) return
-        const dx = e.touches[0].clientX - desde.current
-        if ((lado === 'izq' ? dx : -dx) > ARRASTRE) {
-          desde.current = null
-          onAbrir()
-        }
-      }}
-      onTouchEnd={() => {
-        desde.current = null
-      }}
     >
       <span className="lat-ico" aria-hidden="true">
         {icono}
@@ -63,11 +46,6 @@ export function Lateral({ lado, titulo, icono, aviso = 0, dato, abierto, fijo, o
       <span className="lat-tx">{titulo}</span>
       {fijo && dato && <span className="lat-dato">{dato}</span>}
       {aviso > 0 && <span className="lat-aviso">{aviso}</span>}
-      {fijo && (
-        <span className="lat-abrir" aria-hidden="true">
-          <AchicarIco lado={lado === 'izq' ? 'der' : 'izq'} />
-        </span>
-      )}
     </button>
   )
 

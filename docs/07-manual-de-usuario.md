@@ -34,9 +34,9 @@ Con cada cambio se actualizan solos el porcentaje de avance, el avance por año 
 
 ## Notas y promedio
 
-> **En la compu**, Notas y Amigos arrancan cerrados: son las lengüetas de arriba a cada costado (la de Notas ya te muestra tu promedio). Tocalas para abrirlas al lado del plan, y con la flecha de arriba las volvés a cerrar. La app se acuerda de cómo las dejaste.
+> **En la compu**, Notas y Amigos arrancan cerrados: son los dos botones de abajo, uno en cada esquina (el de Notas ya te muestra tu promedio). Tocalos para abrirlos al lado del plan, y con la flecha de arriba los volvés a cerrar. La app se acuerda de cómo los dejaste. Mientras bajás por el plan se achican a su ícono para no taparte nada, y al subir vuelven.
 
-**Notas** está a la izquierda: en la compu es una columna al costado del plan, y en el celu una pestaña en el borde izquierdo que se toca (o se arrastra hacia el centro) para abrirla. Cargá la nota de tus materias aprobadas (enteros del 1 al 10). El promedio se calcula solo con las materias que tienen nota — si todavía no cargaste ninguna, no pasa nada.
+**Notas** está a la izquierda: en la compu es una columna al costado del plan, y en el celu (o con la ventana achicada) la mitad izquierda de la barra de abajo. Cargá la nota de tus materias aprobadas (enteros del 1 al 10). El promedio se calcula solo con las materias que tienen nota — si todavía no cargaste ninguna, no pasa nada.
 
 ## Optativas
 
@@ -69,8 +69,9 @@ tu perfil o el aviso) y tu avance te sigue a todos lados:
 ## Amigos y grupos: qué pueden cursar juntos
 
 ¿Querés anotarte con tus amigos en la misma materia? **Amigos y grupos** está a la
-derecha: en la compu, una columna al costado del plan; en el celu, una pestaña en el borde
-derecho (con un número si alguien te mandó una solicitud). Hace falta entrar con tu cuenta de Google. Adentro hay tres pestañas:
+derecha: en la compu, una columna al costado del plan; en el celu, la mitad derecha de la barra
+de abajo (con un número si alguien te mandó una solicitud). La barra se esconde mientras
+bajás por el plan y vuelve cuando subís. Hace falta entrar con tu cuenta de Google. Adentro hay tres pestañas:
 **Amigos**, **Grupos** e **Inscripción**.
 
 ### Amigos
@@ -78,14 +79,16 @@ derecho (con un número si alguien te mandó una solicitud). Hace falta entrar c
 - **Invitá:** tocá **Invitar a un amigo**, poné tu nombre y **Ver mi código**. Tocá **Invitar**
   (en el celu) o **Copiar invitación** y mandalo por WhatsApp: el mensaje dice que lo invitás a
   ser tu amigo en la app y lleva el link. También podés pasarle el código (8 letras y números). Quien lo abre cae en «Agregar un amigo»
-  con el código puesto y te manda una **solicitud**.
+  con el código puesto y te manda una **solicitud** (le aparece «Solicitud enviada»). Si
+  todavía no usa la app, la bienvenida le avisa que lo invitaron y le ofrece entrar con
+  Google; al volver, el panel se abre solo con tu código puesto.
 - **Aceptá:** las solicitudes aparecen arriba de todo (la pestaña Amigos te avisa cuántas hay), con el nombre, el mail y la foto de Google de quien te la mandó.
   Hasta que no aceptes, no ve nada tuyo. Las que mandaste vos dicen «esperando».
 - **Nadie te encuentra sin tu código.** No hay buscador ni lista de gente: la app sigue siendo
   entre ustedes.
 - Cada amigo es una tarjeta con su foto, su carrera, cuántas materias tienen **en común** y su
-  pack. Tocalo y ves **qué pueden cursar juntos** y **qué más puede cursar él**, cada
-  materia en el año y cuatrimestre de **tu** plan, con el botón del árbol.
+  pack. Tocalo y ves **qué pueden cursar juntos**, cada materia en el año y cuatrimestre
+  de **tu** plan, con el botón del árbol.
 - **Qué ve un amigo de vos:** tu nombre, tu mail, tu foto de Google, tu carrera y tus
   materias disponibles. Nada más.
 - **Quitar de amigos** (al pie) corta todo en los dos sentidos. **Cambiar mi código** hace que
@@ -124,8 +127,9 @@ del pack.
 ### En tu plan
 
 Al lado de cada materia **disponible** aparecen unos circulitos con la foto (o la inicial) de
-los amigos y la gente de tus grupos que también la puede cursar. Pasá el mouse (o tocalos en el celu) y ves
-los nombres completos.
+tus **amigos** que también la pueden cursar (solo amigos aceptados: alguien de un grupo que
+todavía no te aceptó no aparece acá, aunque en el grupo sí lo veas). Pasá el mouse (o tocalos
+en el celu) y ves los nombres completos.
 
 ### Grupos
 

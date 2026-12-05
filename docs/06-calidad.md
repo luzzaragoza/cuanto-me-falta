@@ -66,7 +66,7 @@ Playwright ejercita la aplicación real en Chromium, como un usuario. Los escena
 7. *(teléfono)* Elegir una materia en el árbol no achica el lienzo: la ficha flota y la última fila se puede sacar de abajo.
 8. Los chips de año saltan de año, también en la compu.
 9. *(teléfono)* El árbol abre lleno, no en vista de mapa.
-10. Notas es una columna a la izquierda: arranca achicada en una lengüeta, se abre, muestra el promedio, se achica y queda como la dejaste al volver.
+10. Notas es una columna a la izquierda: arranca achicada en un botón de la esquina, se abre, muestra el promedio, se achica y queda como la dejaste al volver.
 11. Cargar una nota actualiza el promedio.
 12. La bienvenida de primera visita pide el nombre y entra a la app.
 13. *(teléfono)* La bienvenida entra en la pantalla y el "OK" del teclado no saltea la opción de Google.

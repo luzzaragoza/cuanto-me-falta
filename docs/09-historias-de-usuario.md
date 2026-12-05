@@ -117,7 +117,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 1. **Dado** el panel de Notas, **cuando** lo abro, **entonces** veo únicamente mis materias aprobadas, agrupadas por año.
 2. **Dado** un campo de nota, **cuando** ingreso un valor, **entonces** se guarda como número entero entre 1 y 10, y los valores fuera de rango se ajustan al límite más cercano.
 3. **Dado** que hay al menos una nota cargada, **cuando** miro el promedio, **entonces** está calculado solo con las materias aprobadas que tienen nota, y se actualiza al instante.
-4. **Dado** que estoy en la compu, **cuando** abro la app, **entonces** Notas está a la izquierda del plan como una lengüeta con mi promedio, la abro al costado del plan, la vuelvo a achicar y la app recuerda cómo la dejé; en el teléfono es una pestaña en el borde izquierdo que abre el panel desde ese lado.
+4. **Dado** que estoy en la compu, **cuando** abro la app, **entonces** Notas es un botón abajo a la izquierda con mi promedio, la abro al costado del plan, la vuelvo a achicar y la app recuerda cómo la dejé; en el teléfono es la mitad izquierda de la barra de abajo y abre el panel desde ese lado.
 4. **Dado** que vacío un campo de nota, **cuando** confirmo, **entonces** esa nota se elimina y el promedio se recalcula sin ella.
 5. **Dado** que no cargué ninguna nota, **cuando** abro el panel, **entonces** no se muestra un valor de promedio y la aplicación no falla.
 
@@ -402,7 +402,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 1. **Dado** que tengo la sesión iniciada, **cuando** toco «Invitar a un amigo» y pongo mi nombre, **entonces** veo mi código personal y un link para mandar.
 2. **Dado** el link de una amiga, **cuando** lo abro, **entonces** caigo en «Agregar un amigo» con el código ya puesto.
 3. **Dado** que mandé una solicitud, **cuando** mi amiga abre la app, **entonces** ve mi nombre y mi mail y puede aceptarla o rechazarla; hasta que acepte, no ve mis materias.
-4. **Dado** que me aceptó, **cuando** la toco, **entonces** veo su mail, su carrera, las materias que **podemos cursar juntas** y las que **además puede cursar ella**, cada una en el año y cuatrimestre de **mi** plan.
+4. **Dado** que me aceptó, **cuando** la toco, **entonces** veo su mail, su carrera y las materias que **podemos cursar juntas**, cada una en el año y cuatrimestre de **mi** plan.
 5. **Dado** que alguien no es mi amiga, **cuando** usa la app, **entonces** no hay forma de encontrarme: sin mi código, no existo para ella.
 6. **Dado** que quito a una amiga, **cuando** confirmo, **entonces** ninguna de las dos ve más nada de la otra.
 7. **Dado** que cambio mi código, **cuando** alguien abre el link viejo, **entonces** no le encuentra a nadie; mis amigas de antes siguen.

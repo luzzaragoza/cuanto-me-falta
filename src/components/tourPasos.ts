@@ -40,16 +40,16 @@ export const PASOS_ALUMNO: Step[] = [
     texto: 'Tocá una materia para ver su cadena.',
   },
   {
-    // en la compu, la cabecera de la columna de la izquierda (o su ícono si está
-    // achicada: la columna entera mide toda la pantalla); en el teléfono, su pestaña
+    // en la compu, la cabecera de la columna de la izquierda (o su botón de la esquina
+    // si está achicada); en el teléfono, su mitad de la barra de abajo
     sel: '.lat-izq .drawer-head, .lat-izq .lat-ico, .lat-tab-izq',
     titulo: 'Notas',
-    texto: 'A la izquierda: cargá tus notas y mirá tu promedio.',
+    texto: 'Cargá tus notas y mirá tu promedio.',
   },
   {
     sel: '.lat-der .drawer-head, .lat-der .lat-ico, .lat-tab-der',
     titulo: 'Amigos y grupos',
-    texto: 'A la derecha: sumá amigos, armá un grupo y mirá qué materias pueden cursar juntos.',
+    texto: 'Sumá amigos, armá un grupo y mirá qué materias pueden cursar juntos.',
     conCuenta: true,
   },
   {

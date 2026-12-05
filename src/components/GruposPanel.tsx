@@ -1601,7 +1601,7 @@ function DetalleAmigo({
 }) {
   const mias = useMiLista()
   const packs = usePacks()
-  const { comunes, soloSuyas } = useMemo(
+  const { comunes } = useMemo(
     () => compararConAmigo(mias, amigo.disponibles, ubicar),
     [mias, amigo.disponibles],
   )
@@ -1622,10 +1622,6 @@ function DetalleAmigo({
           <b>{comunes.length}</b>
           <span>pueden cursar juntos</span>
         </div>
-        <div className="am-stat">
-          <b>{soloSuyas.length}</b>
-          <span>además puede cursar</span>
-        </div>
         {suPack && (
           <div className="am-stat pack" title={`Su pack de ${suPack.ciclo}`}>
             <b>{suPack.pack}</b>
@@ -1634,20 +1630,14 @@ function DetalleAmigo({
         )}
       </div>
       {suPack && suPack.materias.length > 0 && <SusMaterias pack={suPack} mio={packs.mio} />}
-      {amigo.disponibles.length === 0 ? (
+      {/* Solo lo que pueden COMPARTIR (5-dic): lo que él puede cursar y vos no, no te
+          sirve para anotarte con nadie y llenaba el detalle de materias ajenas. */}
+      {comunes.length === 0 ? (
         <div className="gr-vacio">
-          <p>No tiene materias disponibles por ahora.</p>
+          <p>Por ahora no tienen materias para cursar juntos.</p>
         </div>
       ) : (
-        <>
-          <SeccionAmigo titulo="Pueden cursar juntos" filas={comunes} resaltar onVerArbol={onVerArbol} />
-          <SeccionAmigo
-            titulo={`Además puede cursar`}
-            filas={soloSuyas}
-            resaltar={false}
-            onVerArbol={onVerArbol}
-          />
-        </>
+        <SeccionAmigo titulo="Pueden cursar juntos" filas={comunes} resaltar onVerArbol={onVerArbol} />
       )}
       <button className="lnk gr-salir" type="button" onClick={onQuitar}>
         Quitar de amigos
