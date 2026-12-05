@@ -117,6 +117,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 1. **Dado** el panel de Notas, **cuando** lo abro, **entonces** veo únicamente mis materias aprobadas, agrupadas por año.
 2. **Dado** un campo de nota, **cuando** ingreso un valor, **entonces** se guarda como número entero entre 1 y 10, y los valores fuera de rango se ajustan al límite más cercano.
 3. **Dado** que hay al menos una nota cargada, **cuando** miro el promedio, **entonces** está calculado solo con las materias aprobadas que tienen nota, y se actualiza al instante.
+4. **Dado** que estoy en la compu, **cuando** abro la app, **entonces** Notas está a la izquierda del plan, la puedo achicar a una barra y la app recuerda cómo la dejé; en el teléfono es una pestaña en el borde izquierdo que abre el panel desde ese lado.
 4. **Dado** que vacío un campo de nota, **cuando** confirmo, **entonces** esa nota se elimina y el promedio se recalcula sin ella.
 5. **Dado** que no cargué ninguna nota, **cuando** abro el panel, **entonces** no se muestra un valor de promedio y la aplicación no falla.
 
@@ -426,8 +427,8 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 **Criterios de aceptación**
 
 1. **Dado** que se abre la inscripción, **cuando** abro «Amigos y grupos», **entonces** veo el año que viene y a qué pack se anota cada amiga.
-2. **Dado** que alguien de mi carrera ya cargó su pack, **cuando** miro la lista, **entonces** veo el número en su año, sin su nombre ni cuántas personas lo eligieron.
-3. **Dado** un número de la lista, **cuando** lo toco, **entonces** queda puesto en el formulario, listo para guardar.
+2. **Dado** que alguien de mi carrera ya cargó su pack, **cuando** toco el campo del número, **entonces** se abre una lista con los números de ese año —que se filtra mientras escribo—, sin el nombre de quien lo cargó ni cuántas personas lo eligieron (salvo mis amigos, que dicen quién).
+3. **Dado** un número de la lista, **cuando** lo elijo (con el dedo, o con las flechas y Enter), **entonces** queda escrito en el campo, listo para guardar.
 4. **Dado** que guardo el mismo pack que una amiga, **cuando** miro el bloque, **entonces** dice «con vos» al lado de ella.
 5. **Dado** que alguien no es mi amiga, **cuando** mira los packs, **entonces** no puede saber cuál es el mío ni en qué materias quedé.
 6. **Dado** que elegí mi pack, **cuando** destildo las materias que dejé y sumo las que agregué a mano, **entonces** mis amigas ven en cuáles quedé y en cuántas coincidimos.

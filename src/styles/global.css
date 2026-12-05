@@ -175,6 +175,12 @@ body {
   overflow-x: hidden;
   overscroll-behavior-x: none;
 }
+/* En el body, `clip` y no `hidden`: con los dos en `hidden` el body pasa a ser su
+   propia caja de scroll (que nunca scrollea) y lo `sticky` —los laterales de la
+   compu— se pega a ella en vez de a la pantalla. `clip` recorta igual sin eso. */
+body {
+  overflow-x: clip;
+}
 body {
   background: var(--paper);
   color: var(--ink);
@@ -486,6 +492,17 @@ mark {
 }
 
 /* ── El mapa ── */
+.dash {
+  container-type: inline-size;
+}
+/* Con los dos laterales abiertos el tablero es angosto aunque la pantalla no: los
+   años se acomodan como en el teléfono (de a tres, desde la izquierda). */
+@container (max-width: 640px) {
+  .dash .mapa {
+    justify-content: flex-start;
+    gap: 14px 22px;
+  }
+}
 .mapa {
   display: flex;
   flex-wrap: wrap;
@@ -776,13 +793,18 @@ mark {
   color: var(--ap-tx);
 }
 
+/* Las dos columnas dependen del ancho del PLAN, no de la pantalla: con los dos
+   laterales abiertos el medio es angosto aunque la ventana sea grande. */
+#plan {
+  container-type: inline-size;
+}
 .cuatris {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 22px;
   margin-top: 16px;
 }
-@media (max-width: 680px) {
+@container (max-width: 640px) {
   .cuatris {
     grid-template-columns: 1fr;
     gap: 20px;
@@ -805,12 +827,16 @@ mark {
    estaba pasando ESTE cuatrimestre no se distinguía de lo de hace tres años.
    Ahora lo aprobado queda en blanco con su tilde, lo que todavía no se puede
    cursar se apaga un paso, y lo que salta a la vista es lo de hoy. */
+/* Profundidad (5-dic: "se ve muy plano"): cada fila es una ficha apoyada sobre el
+   papel — un degradé apenas más oscuro hacia abajo y una sombra corta que sube al
+   pasar por encima, el mismo lenguaje que el hero pero en chico. */
 .mat {
+  --mat-sombra: 0 1px 1px rgba(var(--ink-rgb), 0.04), 0 3px 8px -4px rgba(var(--ink-rgb), 0.14);
   position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--card);
+  background: linear-gradient(180deg, var(--card) 40%, color-mix(in srgb, var(--card) 72%, var(--paper)) 100%);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   padding: 10px 8px 10px 12px;
@@ -818,18 +844,24 @@ mark {
   margin-bottom: 8px;
   cursor: pointer;
   user-select: none;
+  box-shadow: var(--mat-sombra);
   transition:
     background 0.13s ease,
     border-color 0.13s ease,
-    box-shadow 0.13s ease;
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 .mat:hover {
+  --mat-sombra: 0 1px 2px rgba(var(--ink-rgb), 0.05), 0 8px 18px -8px rgba(var(--ink-rgb), 0.26);
   border-color: var(--line-fuerte);
-  box-shadow: var(--sombra-1);
+  transform: translateY(-1px);
+}
+.mat:active {
+  transform: none;
 }
 .mat.open {
   border-color: var(--tinta);
-  box-shadow: 0 0 0 1px var(--tinta);
+  box-shadow: 0 0 0 1px var(--tinta), var(--mat-sombra);
 }
 .mat .info {
   min-width: 0;
@@ -860,9 +892,9 @@ mark {
 /* Lo que está "vivo" lleva además una franja de su color a la izquierda: se
    encuentra de un vistazo aunque el fondo suave se pierda en una pantalla con brillo. */
 .mat.final {
-  background: var(--fi-bg);
+  background: linear-gradient(180deg, var(--fi-bg) 40%, color-mix(in srgb, var(--fi-bg) 80%, var(--lk-line)) 100%);
   border-color: var(--lk-line);
-  box-shadow: inset 4px 0 0 var(--fi);
+  box-shadow: inset 4px 0 0 var(--fi), var(--mat-sombra);
 }
 .mat.final .nom {
   color: var(--fi-tx);
@@ -871,9 +903,9 @@ mark {
   color: var(--lk-tx);
 }
 .mat.cursando {
-  background: var(--cu-bg);
+  background: linear-gradient(180deg, var(--cu-bg) 40%, color-mix(in srgb, var(--cu-bg) 82%, var(--cu-line)) 100%);
   border-color: var(--cu-line);
-  box-shadow: inset 4px 0 0 var(--cu);
+  box-shadow: inset 4px 0 0 var(--cu), var(--mat-sombra);
 }
 .mat.cursando .nom {
   color: var(--cu-tx);
@@ -883,19 +915,17 @@ mark {
 }
 .mat.final:hover {
   border-color: var(--fi);
-  box-shadow: inset 4px 0 0 var(--fi), var(--sombra-1);
 }
 .mat.cursando:hover {
   border-color: var(--cu);
-  box-shadow: inset 4px 0 0 var(--cu), var(--sombra-1);
 }
 .mat.final.open {
   border-color: var(--tinta);
-  box-shadow: inset 4px 0 0 var(--fi), 0 0 0 1px var(--tinta);
+  box-shadow: inset 4px 0 0 var(--fi), 0 0 0 1px var(--tinta), var(--mat-sombra);
 }
 .mat.cursando.open {
   border-color: var(--tinta);
-  box-shadow: inset 4px 0 0 var(--cu), 0 0 0 1px var(--tinta);
+  box-shadow: inset 4px 0 0 var(--cu), 0 0 0 1px var(--tinta), var(--mat-sombra);
 }
 
 /* "disponible": pasada de resaltador. */
@@ -3120,6 +3150,85 @@ mark {
   text-wrap: pretty;
 }
 
+/* ── El aviso de sincronizar (ConsentModal) ──
+   Una sola columna centrada: el ícono, qué pasa, el sí bien grande, el no callado y
+   la letra chica. Nada de links sueltos de color de navegador. */
+.sheet.cs {
+  max-width: 400px;
+  padding: 30px 26px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(120% 70% at 50% 0%, var(--tinta-bg) 0%, transparent 70%),
+    var(--card);
+  animation: cs-in 0.26s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.cs-ico {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--tinta);
+  box-shadow:
+    0 0 0 6px var(--tinta-bg-2),
+    var(--sombra-2);
+  margin-bottom: 20px;
+}
+.sheet.cs h2 {
+  font-size: 22px;
+  text-wrap: balance;
+}
+.cs-tx {
+  margin: 10px 0 22px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--soft);
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+.cs-si {
+  width: 100%;
+  height: 48px;
+}
+.cs-no {
+  margin-top: 4px;
+  width: 100%;
+}
+.cs-legal {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.cs-legal a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-fuerte);
+  text-underline-offset: 2px;
+}
+.cs-legal a:hover {
+  text-decoration-color: var(--ink);
+}
+@keyframes cs-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet.cs {
+    animation: none;
+  }
+}
+
 /* ── Perfil: la foto ── */
 .ppick {
   display: flex;
@@ -3256,152 +3365,416 @@ mark {
   background: var(--sunk);
 }
 
-/* ----- las dos entradas del tablero: Árbol y Notas ----- */
-/* Dos renglones que se tocan, no dos tarjetas con ilustración. La del árbol tenía
-   un dibujito fijo que no era el plan de nadie; ahora cada una dice qué abre y,
-   la de Notas, muestra lo único que tiene para adelantar: el promedio y cómo se
-   reparten las notas (eso sí es un dato real). */
-.nav-tiles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 14px 0 44px;
-}
-@media (max-width: 620px) {
-  .nav-tiles {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-bottom: 34px;
-  }
-  .nt-caras .gr-ini.gr-cara {
-    width: 32px;
-    height: 32px;
-    font-size: 13px;
-  }
-}
-.nav-tile {
+/* ----- la entrada del árbol ----- */
+/* El árbol es la vista más fuerte de la app y la única entrada que queda en el medio
+   (Notas y Amigos viven a los costados, ver "Laterales"). Por eso es la única pieza
+   de color lleno de la pantalla: tinta con un degradé que se aclara hacia la esquina,
+   y el arbolito de la bienvenida en chico — naranja lo de antes, verde lo de después. */
+.nt-arbol {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 76px;
-  background: var(--card);
-  border: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  margin: 14px 0 44px;
+  padding: 22px 26px;
+  border: 0;
   border-radius: var(--r-lg);
-  padding: 14px 16px;
-  cursor: pointer;
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(var(--blanco-rgb), 0.16) 0%, transparent 55%),
+    linear-gradient(150deg, var(--tinta) 0%, var(--tinta-fuerte) 100%);
+  color: var(--sobre-color);
   font-family: inherit;
   text-align: left;
-  color: var(--ink);
-  box-shadow: var(--sombra-1);
+  cursor: pointer;
+  box-shadow:
+    0 1px 2px rgba(var(--tinta-rgb), 0.22),
+    0 10px 26px -6px rgba(var(--tinta-rgb), 0.34);
   transition:
-    border-color 0.13s ease,
-    box-shadow 0.13s ease,
-    transform 0.12s ease;
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.nav-tile:hover {
-  border-color: var(--line-fuerte);
-  box-shadow: var(--sombra-2);
-}
-.nav-tile:active {
-  transform: scale(0.985);
-}
-/* El ícono va en un casillero de tinta suave; el del árbol, lleno: es la entrada principal. */
-.nt-ico {
-  flex: none;
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--r-md);
-  background: var(--tinta-bg-2);
-  color: var(--tinta);
-}
-.nt-arbol {
-  border-color: var(--tinta-bg-2);
-  background: linear-gradient(135deg, var(--card) 40%, var(--tinta-bg) 100%);
-}
 .nt-arbol:hover {
-  border-color: var(--tinta);
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 2px rgba(var(--tinta-rgb), 0.22),
+    0 16px 34px -8px rgba(var(--tinta-rgb), 0.42);
 }
-.nt-arbol .nt-ico {
-  width: 48px;
-  height: 48px;
-  background: var(--tinta);
-  color: var(--sobre-color);
+.nt-arbol:active {
+  transform: scale(0.99);
 }
-.nt-arbol .nt-ico svg {
-  width: 25px;
-  height: 25px;
-}
-.nt-arbol .nt-t {
-  font-size: 16.5px;
-}
-.nt-caras {
-  flex: none;
-}
-.nt-amigos .nt-t {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-}
-.nt-aviso {
-  flex: none;
-  padding: 3px 7px;
-  border-radius: var(--r-xs);
-  background: var(--tinta);
-  color: var(--sobre-color);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
+.nt-arbol:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 3px;
 }
 .nt-tx {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: flex-start;
+  gap: 4px;
 }
 .nt-t {
-  font-size: 15.5px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-stretch: var(--display-ancho);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 .nt-d {
-  font-size: 13px;
-  color: var(--soft);
+  font-size: 14px;
+  color: rgba(var(--blanco-rgb), 0.8);
   font-variant-numeric: tabular-nums;
 }
-.nt-fl {
-  flex: none;
-  display: grid;
-  place-items: center;
-  color: var(--soft);
-  transition:
-    transform 0.13s ease,
-    color 0.13s ease;
-}
-.nav-tile:hover .nt-fl {
+.nt-cta {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 14px;
+  border-radius: 999px;
+  background: var(--card);
   color: var(--tinta);
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(var(--negro-rgb), 0.16);
+}
+.nt-cta svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.16s ease;
+}
+.nt-arbol:hover .nt-cta svg {
   transform: translateX(2px);
 }
-/* El histograma de notas: una barra por nota, del 4 al 10. */
-.nt-barras {
+.nt-mini {
   flex: none;
+  width: 210px;
+  height: auto;
+  overflow: visible;
+}
+.nt-mini .mn-up {
+  stroke: var(--cad-up-line);
+}
+.nt-mini .mn-down {
+  stroke: var(--cad-down-line);
+}
+.nt-mini .mn-n {
+  stroke-width: 1.5;
+}
+.nt-mini .mn-u {
+  fill: rgba(224, 122, 47, 0.2);
+  stroke: var(--cad-up-line);
+}
+.nt-mini .mn-d {
+  fill: rgba(79, 166, 125, 0.22);
+  stroke: var(--cad-down-line);
+}
+.nt-mini .mn-c {
+  fill: var(--card);
+  stroke: var(--card);
+}
+@media (max-width: 620px) {
+  .nt-arbol {
+    padding: 18px 18px;
+    gap: 12px;
+    margin-bottom: 34px;
+  }
+  .nt-t {
+    font-size: 19px;
+  }
+  .nt-d {
+    font-size: 13px;
+  }
+  .nt-mini {
+    width: 116px;
+  }
+}
+
+/* ── Laterales ──────────────────────────────────────────────────────────────
+   Notas a la izquierda, Amigos y grupos a la derecha, el plan en el medio.
+   COMPU (desde 1180px): dos columnas fijas (sticky, alto de pantalla) que se achican
+   a una barra de 52px con el ícono y el nombre; el ancho se anima, y el panel entra
+   desde su borde. TELÉFONO: una pestaña pegada a cada borde, y el panel entra
+   deslizándose desde ese lado (los `.drawer-wrap` de siempre). */
+.cols.con-laterales {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+}
+/* `width` explícito: con márgenes automáticos un ítem de grilla se achica a su
+   contenido, y el tablero (container query) no aporta ancho propio. */
+.con-laterales > .wrap {
+  width: 100%;
+}
+.lat {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 52px;
+  overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.lat-izq.abierto {
+  width: 300px;
+}
+.lat-der.abierto {
+  width: 368px;
+}
+/* El panel tiene el ancho de la columna abierta desde el primer cuadro: mientras la
+   columna crece, se descubre; no se reacomoda. */
+.drawer.fijo {
+  height: 100%;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--card) 45%, var(--paper));
+  animation: lat-in-der 0.32s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.lat-izq .drawer.fijo {
+  width: 300px;
+  border-left: 0;
+  border-right: 1px solid var(--line-marca);
+  animation-name: lat-in-izq;
+}
+.lat-der .drawer.fijo {
+  width: 368px;
+}
+.drawer.fijo .drawer-head {
+  padding: 20px 18px 14px;
+}
+.drawer.fijo .drawer-body {
+  padding: 2px 18px 22px;
+}
+.drawer.fijo .drawer-prom,
+.drawer.fijo .np-chips {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+.drawer.fijo .drawer-head h2 {
+  font-size: 21px;
+}
+@keyframes lat-in-izq {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lat-in-der {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* La barra del lateral achicado: todo el alto se toca. */
+.lat-barra {
+  width: 100%;
+  height: 100%;
   display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  width: 74px;
-  height: 34px;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 0;
+  border: 0;
+  background: transparent;
+  color: var(--soft);
+  font-family: var(--sans);
+  cursor: pointer;
+  animation: ov-fade-in 0.3s ease;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
 }
-.nt-barras i {
-  flex: 1;
-  border-radius: 2px 2px 0 0;
+.lat-izq .lat-barra {
+  border-right: 1px solid var(--line);
+}
+.lat-der .lat-barra {
+  border-left: 1px solid var(--line);
+}
+.lat-barra:hover {
+  background: color-mix(in srgb, var(--card) 55%, var(--paper));
+  color: var(--ink);
+}
+.lat-barra .lat-ico {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--tinta);
+  box-shadow: var(--sombra-2);
+  transition: transform 0.16s ease;
+}
+.lat-barra:hover .lat-ico {
+  transform: scale(1.06);
+}
+.lat-tx {
+  writing-mode: vertical-rl;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.lat-izq .lat-tx,
+.lat-tab-izq .lat-tx {
+  transform: rotate(180deg);
+}
+.lat-aviso {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
   background: var(--tinta);
+  color: var(--sobre-color);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.nt-barras .b0 {
-  background: var(--line-marca);
+.lat-achicar svg {
+  display: block;
+}
+
+/* Las pestañas del teléfono: medio cuerpo afuera de la pantalla, como una solapa. */
+.lat-tab {
+  position: fixed;
+  top: 46%;
+  z-index: 30;
+  width: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 0 11px;
+  border: 1px solid var(--line-marca);
+  background: linear-gradient(180deg, var(--card) 0%, color-mix(in srgb, var(--card) 60%, var(--paper)) 100%);
+  color: var(--ink);
+  font-family: var(--sans);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(var(--ink-rgb), 0.06), 0 8px 22px -6px rgba(var(--ink-rgb), 0.22);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  transition: transform 0.16s ease;
+}
+.lat-tab-izq {
+  left: 0;
+  border-left: 0;
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+  animation: lat-tab-izq 0.34s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.lat-tab-der {
+  right: 0;
+  border-right: 0;
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+  animation: lat-tab-der 0.34s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.lat-tab-izq:active {
+  transform: translateX(3px);
+}
+.lat-tab-der:active {
+  transform: translateX(-3px);
+}
+.lat-tab .lat-ico {
+  color: var(--tinta);
+  display: grid;
+}
+.lat-tab .lat-ico svg {
+  width: 14px;
+  height: 14px;
+}
+.lat-tab .lat-tx {
+  font-size: 11px;
+}
+.lat-tab .lat-aviso {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+/* En el teléfono el panel deja ver una franja del plan: se entiende de qué lado
+   vino y que tocando ahí se vuelve. */
+@media (max-width: 620px) {
+  .drawer-wrap > .drawer {
+    width: calc(100% - 28px);
+  }
+}
+/* Con un panel abierto, las pestañas se van: una sola cosa por vez. */
+.lat-tab {
+  transition:
+    transform 0.16s ease,
+    opacity 0.2s ease;
+}
+body:has(.drawer-wrap, .treeview, .welcome, .modal.show) .lat-tab {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes lat-tab-izq {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lat-tab-der {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+/* El panel de Notas entra desde la izquierda. */
+.drawer-wrap.izq {
+  justify-content: flex-start;
+}
+.drawer-wrap.izq .drawer {
+  border-left: 0;
+  border-right: 1px solid var(--line-marca);
+  animation-name: drawer-in-izq;
+}
+.drawer-wrap.izq.closing .drawer {
+  animation-name: drawer-out-izq;
+}
+@keyframes drawer-in-izq {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes drawer-out-izq {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lat,
+  .drawer.fijo,
+  .lat-barra,
+  .lat-tab,
+  .nt-arbol {
+    transition: none;
+    animation: none;
+  }
 }
 
 /* ----- menú Opciones ----- */
@@ -3514,8 +3887,19 @@ mark {
     margin: 0;
     padding: 0;
   }
-  .wrap {
+  .wrap,
+  .lat,
+  .lat-tab,
+  .drawer-wrap {
     display: none !important;
+  }
+  .cols.con-laterales {
+    display: block;
+  }
+  /* En papel no hay laterales pegados: el body vuelve al `hidden` de siempre (con
+     `clip` la hoja de Safari, con sus márgenes, se pasaba a una segunda carilla). */
+  body {
+    overflow-x: hidden;
   }
   #print-summary {
     display: flex !important;
@@ -4764,9 +5148,6 @@ mark {
    Mismo drawer que Notas. Lo único que se resalta en amarillo es lo que podés
    cursar VOS con alguien más: es la respuesta a la pregunta del panel, igual que
    "disponible" en el plan (decisión 1 de la paleta). Lo demás va en tinta. */
-.nav-tile.nt-ancho {
-  grid-column: 1 / -1;
-}
 .gr-volver {
   flex: none;
   width: 38px;
@@ -5268,47 +5649,84 @@ small.gr-mail {
   color: var(--ink);
   font-weight: 700;
 }
-.pk-conocidos {
+/* ── La lista del campo del pack ──────────────────────────────────────────────
+   Se abre pegada al campo apenas lo tocás: los packs de ese año que ya cargó alguien
+   de tu carrera, filtrados mientras escribís. Mismo lenguaje que el menú de Opciones:
+   una hoja que flota, renglones que se marcan en tinta suave. */
+.pk-campo-num {
+  position: relative;
+}
+.pk-sug {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 200px;
+  z-index: 5;
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  padding: 6px;
+  list-style: none;
+  max-height: 236px;
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--line-marca);
+  border-radius: var(--r-md);
+  box-shadow: var(--sombra-pop);
+  animation: pk-sug-in 0.16s ease;
 }
-.pk-anio {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-}
-.pk-anio > span:first-child {
-  flex: 0 0 52px;
+.pk-sug-tit {
+  padding: 4px 8px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--soft);
 }
-.pk-chips {
+.pk-sug-op {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.pk-chip {
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 700;
-  padding: 5px 9px;
-  border-radius: var(--r-xs);
-  border: 1px solid var(--line-fuerte);
-  background: var(--card);
-  color: var(--ink);
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 8px;
+  border-radius: var(--r-sm);
   cursor: pointer;
 }
-.pk-chip:hover:not(:disabled) {
+.pk-sug-op b {
+  font-family: var(--mono);
+  font-size: 14.5px;
+  letter-spacing: 0.06em;
+}
+.pk-sug-op.activa {
   background: var(--tinta-bg-2);
 }
-.pk-chip.mio {
-  background: var(--resalta);
-  border-color: transparent;
+.pk-sug-quien,
+.pk-sug-mio {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--soft);
 }
-.pk-chip:disabled {
-  cursor: default;
+.pk-sug-mio {
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--resalta);
+  color: var(--ink);
+  font-weight: 600;
+}
+@keyframes pk-sug-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-sug {
+    animation: none;
+  }
 }
 
 /* ── Tus materias del año (019): todos se bajan de alguna del pack y suman otras ── */
@@ -6154,7 +6572,6 @@ small.gr-mail {
 .gr-gcard,
 .am-tile,
 .pk-seg-op,
-.pk-chip,
 .gr-arbol {
   transition:
     border-color 0.13s ease,
@@ -6166,7 +6583,6 @@ small.gr-mail {
 .gr-gcard:active,
 .am-tile:active,
 .pk-seg-op:active:not(.on),
-.pk-chip:active:not(:disabled),
 .gr-arbol:active {
   transform: scale(0.97);
 }
@@ -6187,19 +6603,17 @@ small.gr-mail {
   .gr-gcard,
   .am-tile,
   .pk-seg-op,
-  .pk-chip,
   .pk-mismo,
   .gr-arbol,
-  .nav-tile {
+  .mat {
     transition: none;
   }
   .gr-gcard:active,
   .am-tile:active,
   .pk-seg-op:active,
-  .pk-chip:active,
   .pk-mismo:active,
   .gr-arbol:active,
-  .nav-tile:active {
+  .mat:hover {
     transform: none;
   }
 }

@@ -35,6 +35,7 @@ import { plan as miPlan } from '../domain/Plan'
 import { useExitAnimation } from '../hooks/useExitAnimation'
 import { useConfirmar } from './Confirmar'
 import { GoogleG } from './AccountBox'
+import { AchicarIco } from './Lateral'
 import { toast } from '../lib/toast'
 import { Analytics } from '../lib/analytics'
 
@@ -67,6 +68,8 @@ interface Props {
   vueltaInicial?: Vuelta | null
   /** Ver una materia en el árbol. El árbol dibuja TU plan: solo se ofrece para las que están en él. */
   onVerArbol?: (cod: string, vuelta: Vuelta) => void
+  /** La columna fija de la compu (ver Lateral): se achica, no se cierra. */
+  fijo?: boolean
 }
 
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios)
@@ -115,6 +118,7 @@ export function GruposPanel({
   onClose,
   vueltaInicial,
   onVerArbol,
+  fijo = false,
 }: Props) {
   const session = useSession()
   const { grupos, fotos, cargando, error } = useGrupos()
@@ -162,11 +166,11 @@ export function GruposPanel({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') requestClose()
+      if (e.key === 'Escape' && !fijo) requestClose()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [requestClose])
+  }, [requestClose, fijo])
 
   // si el grupo abierto deja de existir (saliste), se vuelve al inicio
   const abierto = vista.tipo === 'grupo' ? grupos?.find((g) => g.id === vista.id) : undefined
@@ -254,14 +258,8 @@ export function GruposPanel({
     cuerpo.current?.scrollTo({ top: 0 })
   }, [claveVista, pestana])
 
-  return (
-    <div
-      className={`drawer-wrap${closing ? ' closing' : ''}`}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) requestClose()
-      }}
-    >
-      <aside className="drawer gr" onAnimationEnd={onExitEnd} aria-label="Amigos y grupos">
+  const panel = (
+      <aside className={'drawer gr' + (fijo ? ' fijo' : '')} onAnimationEnd={onExitEnd} aria-label="Amigos y grupos">
         <div className="drawer-head">
           {volver && (
             <button className="gr-volver" type="button" onClick={volver} aria-label="Volver">
@@ -274,9 +272,15 @@ export function GruposPanel({
             <h2>{titulo}</h2>
             {bajada && <p className="m-desc">{bajada}</p>}
           </div>
-          <button className="tv-close" type="button" onClick={requestClose} aria-label="Cerrar">
-            ×
-          </button>
+          {fijo ? (
+            <button className="tv-close lat-achicar" type="button" onClick={onClose} aria-label="Achicar Amigos y grupos" title="Achicar">
+              <AchicarIco lado="der" />
+            </button>
+          ) : (
+            <button className="tv-close" type="button" onClick={requestClose} aria-label="Cerrar">
+              ×
+            </button>
+          )}
         </div>
 
         <div className="drawer-body" ref={cuerpo}>
@@ -406,6 +410,23 @@ export function GruposPanel({
           </div>
         </div>
       </aside>
+  )
+
+  if (fijo)
+    return (
+      <>
+        {panel}
+        {dialogo}
+      </>
+    )
+  return (
+    <div
+      className={`drawer-wrap${closing ? ' closing' : ''}`}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) requestClose()
+      }}
+    >
+      {panel}
       {dialogo}
     </div>
   )

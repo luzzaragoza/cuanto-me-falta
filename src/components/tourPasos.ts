@@ -35,19 +35,21 @@ export const PASOS_ALUMNO: Step[] = [
     texto: 'Qué necesitás antes y qué habilita después.',
   },
   {
-    sel: '.nav-tiles .nav-tile:first-child',
+    sel: '.nt-arbol',
     titulo: 'Árbol de correlativas',
     texto: 'Tocá una materia para ver su cadena.',
   },
   {
-    sel: '.nav-tiles .nav-tile:nth-child(2)',
+    // en la compu, la cabecera de la columna de la izquierda (o su ícono si está
+    // achicada: la columna entera mide toda la pantalla); en el teléfono, su pestaña
+    sel: '.lat-izq .drawer-head, .lat-izq .lat-ico, .lat-tab-izq',
     titulo: 'Notas',
-    texto: 'Cargá tus notas y mirá tu promedio.',
+    texto: 'A la izquierda: cargá tus notas y mirá tu promedio.',
   },
   {
-    sel: '.nav-tiles .nt-ancho',
+    sel: '.lat-der .drawer-head, .lat-der .lat-ico, .lat-tab-der',
     titulo: 'Amigos y grupos',
-    texto: 'Sumá amigos, armá un grupo y mirá qué materias pueden cursar juntos.',
+    texto: 'A la derecha: sumá amigos, armá un grupo y mirá qué materias pueden cursar juntos.',
     conCuenta: true,
   },
   {

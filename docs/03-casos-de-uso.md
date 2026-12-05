@@ -131,11 +131,11 @@
 |---|---|
 | **Actor** | Estudiante |
 | **Precondiciones** | Hay un plan activo. |
-| **Disparador** | El estudiante abre el panel de **Notas** desde el tablero. |
+| **Disparador** | El estudiante va a **Notas**: la columna de la izquierda en la compu, o la pestaña del borde izquierdo en el teléfono. |
 
 **Flujo principal**
 
-1. La aplicación abre el panel lateral de notas y muestra el promedio actual (o su ausencia, si no hay notas).
+1. La aplicación muestra el panel de notas (fijo al costado en la compu, deslizándose desde la izquierda en el teléfono) y muestra el promedio actual (o su ausencia, si no hay notas).
 2. El estudiante ingresa la nota de una materia aprobada.
 3. La aplicación valida el valor como entero entre 1 y 10 (ajustando al límite si hace falta, RN-08), lo guarda y recalcula el promedio en el momento (RN-07).
 4. El estudiante cierra el panel.
@@ -563,8 +563,8 @@ La aplicación **avisa** que hay una versión nueva del plan de estudios y ofrec
 **Flujo principal**
 
 1. La pestaña muestra los dos años lectivos que se pueden elegir —el que corre y el que viene—, con el de la inscripción que viene ya marcado (desde agosto, el año siguiente), y la carrera activa. El pack es anual.
-2. Ve a qué pack se anota cada uno de sus **amigos** y, si lo cargaron, en cuántas materias coinciden con él; y los **números que ya cargó su carrera**, por año académico, sin nombres ni cantidades.
-3. Elige su pack: toca **Anotarme al mismo** en la tarjeta de un amigo (queda guardado en un toque), o toca uno de la lista o escribe el número, con el año (de entrada, el de la mayoría de sus materias disponibles), y toca **Guardar**.
+2. Ve a qué pack se anota cada uno de sus **amigos** y, si lo cargaron, en cuántas materias coinciden con él.
+3. Elige su pack: toca **Anotarme al mismo** en la tarjeta de un amigo (queda guardado en un toque), o elige el año (de entrada, el de la mayoría de sus materias disponibles) y toca el campo del número: se abre pegada una lista con los **números que ya cargó su carrera** para ese año —sin nombres ni cantidades; los de sus amigos dicen quién—, que se filtra mientras escribe. Elige uno o escribe el suyo, y toca **Guardar**.
 4. Se abre **¿En qué materias quedaste?**, con las materias de ese año del plan que todavía no aprobó ya tildadas. Destilda las que dejó, suma con **Sumar otra materia** las que agregó a mano (de cualquier año), y deja tildado o no **Marcar como cursando las del 1° cuatrimestre**. Toca **Guardar**.
 5. La pestaña muestra **Tu pack**, con el número grande, y debajo **Tus materias**, por cuatrimestre. Si dejó tildada la opción, las del 1° cuatrimestre (y las anuales) que estaban pendientes quedan «cursando» en su plan, con **Deshacer** en el aviso. En la tarjeta de cada amigo de su carrera dice «Mismo pack» o «Anotarme al mismo», y «Con vos en N materias» con los nombres.
 

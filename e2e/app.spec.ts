@@ -247,26 +247,51 @@ test('en el teléfono el árbol abre lleno, no en vista de mapa', async ({ page 
   await expect(page.locator('.tv-plano.mapa')).toHaveCount(0)
 })
 
-test('el drawer de Notas abre, muestra el promedio y cierra', async ({ page }) => {
-  await page.getByRole('button', { name: 'Notas' }).click()
+test('Notas es una columna a la izquierda que se achica, vuelve y se recuerda', async ({ page }) => {
+  // en la compu arranca abierta, al costado del plan
+  const panel = page.locator('.lat-izq .drawer')
+  await expect(panel.getByRole('heading', { name: 'Notas' })).toBeVisible()
+  await expect(panel.locator('.np-num')).toHaveText('—') // sin notas aún
 
-  const drawer = page.locator('.drawer')
-  await expect(drawer).toBeVisible()
-  await expect(drawer.getByRole('heading', { name: 'Notas' })).toBeVisible()
-  await expect(drawer.locator('.np-num')).toHaveText('—') // sin notas aún
-
+  // se achica a una barra (Escape no la cierra: no tapa nada)
   await page.keyboard.press('Escape')
-  await expect(page.locator('.drawer')).toHaveCount(0)
+  await expect(panel).toBeVisible()
+  await page.getByRole('button', { name: 'Achicar Notas' }).click()
+  await expect(panel).toHaveCount(0)
+
+  // achicada sigue achicada al volver
+  await page.reload()
+  await expect(page.locator('.hero')).toBeVisible()
+  await expect(page.locator('.lat-izq .drawer')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Abrir Notas' }).click()
+  await expect(page.locator('.lat-izq .drawer')).toBeVisible()
 })
 
-test('cargar una nota en el drawer actualiza el promedio', async ({ page }) => {
+test.describe('en el teléfono', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('Notas es una pestaña a la izquierda que abre un panel desde ese lado', async ({ page }) => {
+    await expect(page.locator('.lat-izq')).toHaveCount(0) // sin columnas
+    await page.locator('.lat-tab-izq').click()
+    const panel = page.locator('.drawer-wrap.izq .drawer')
+    await expect(panel.getByRole('heading', { name: 'Notas' })).toBeVisible()
+    // entra desde la izquierda y deja ver una franja del plan a la derecha
+    await expect.poll(async () => (await panel.boundingBox())!.x).toBe(0)
+    expect((await panel.boundingBox())!.width).toBeLessThan(390)
+
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.drawer-wrap')).toHaveCount(0)
+    await expect(page.locator('.lat-tab-izq')).toBeVisible()
+  })
+})
+
+test('cargar una nota en Notas actualiza el promedio', async ({ page }) => {
   // 1) aprobar Fundamentos (sin previas → sin toast)
   await page.locator(`[id="mat-${FUNDAMENTOS}"]`).click()
   await page.locator('.spop .sp-opt').filter({ hasText: 'Aprobada' }).click()
 
-  // 2) abrir Notas y cargarle un 8. La nota ya no se escribe en un campo numérico:
-  // se toca la pastilla de la fila y se elige del teclado de 1 a 10.
-  await page.getByRole('button', { name: 'Notas' }).click()
+  // 2) en Notas (la columna de la izquierda) cargarle un 8. La nota no se escribe en
+  // un campo numérico: se toca la pastilla de la fila y se elige del teclado de 1 a 10.
   const fila = page.locator('.nota-row').filter({ hasText: 'Fundamentos de Informática' })
   await fila.locator('.nr-pill').click()
   await fila.locator('.nr-tecla').filter({ hasText: /^8$/ }).click()
@@ -397,7 +422,7 @@ test.describe('con el teléfono acostado', () => {
   test.use({ viewport: { width: 844, height: 340 }, hasTouch: true, isMobile: true })
 
   test('el árbol se queda con casi toda la pantalla', async ({ page }) => {
-    await page.locator('.nav-tiles .nav-tile').first().click()
+    await page.locator('.nt-arbol').click()
     const lienzo = page.locator('.tv-lienzo')
     await expect(lienzo).toBeVisible()
     const alto = page.viewportSize()!.height

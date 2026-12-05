@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type FormEvent } from 'react'
+import { useMemo, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
 import { Packs, nombreDeMateria, usePacks } from '../state/packs'
 import { Amigos } from '../state/amigos'
 import type { Amigo } from '../lib/amigos'
@@ -13,6 +13,7 @@ import {
   paraMarcarCursando,
   textoAnio,
   type PackElegido,
+  type PacksDelAnio,
 } from '../lib/packs'
 import { PLANES } from '../data/planes'
 import { PlanActivo } from '../state/planActivo'
@@ -36,10 +37,6 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
   const [eligiendoMaterias, setEligiendoMaterias] = useState(false)
   // recién guardado: el ticket entra con un golpe de sello (no al abrir la pestaña)
   const [recien, setRecien] = useState(false)
-  const [prellenado, setPrellenado] = useState<{
-    anio: number
-    pack: string
-  } | null>(null)
 
   const ciclos = useMemo(() => ciclosParaElegir(new Date()), [])
   const nombres = useMemo(
@@ -57,10 +54,21 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
         x.pack.localeCompare(y.pack),
     )
   const [anotando, setAnotando] = useState<string | null>(null)
+  // Quiénes de tus amigos están en cada pack de tu carrera (`año:pack` → nombres), para
+  // la lista del campo: "1478 · Ana".
+  const amigosEn = useMemo(() => {
+    const m = new Map<string, string[]>()
+    for (const p of deAmigos) {
+      const a = nombres.get(p.userId)
+      if (!a || p.planId !== PlanActivo.id()) continue
+      const k = `${p.anio}:${p.pack}`
+      m.set(k, [...(m.get(k) ?? []), a.nombre.split(' ')[0]])
+    }
+    return m
+  }, [deAmigos, nombres])
 
   /** Recién elegido el pack, y todavía sin materias: que diga en cuáles quedó. */
   const packListo = (sinMaterias: boolean) => {
-    setPrellenado(null)
     setEditando(false)
     setRecien(true)
     if (sinMaterias) setEligiendoMaterias(true)
@@ -77,12 +85,6 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
     Analytics.evento('pack_elegido')
     toast.show(`Te anotás al pack ${pack}`)
     packListo(materias.length === 0)
-  }
-
-  const elegirDeLaLista = (anio: number, pack: string) => {
-    setPrellenado({ anio, pack })
-    setEligiendoMaterias(false)
-    setEditando(true)
   }
 
   return (
@@ -162,10 +164,12 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
       ) : (
         !error && (
           <FormPack
-            key={`${ciclo}-${prellenado?.pack ?? mio?.pack ?? ''}`}
+            key={`${ciclo}-${mio?.pack ?? ''}`}
             ciclo={ciclo}
-            inicial={prellenado ?? (mio ? { anio: mio.anio, pack: mio.pack } : null)}
+            inicial={mio ? { anio: mio.anio, pack: mio.pack } : null}
             mio={mio}
+            conocidos={conocidos}
+            amigosEn={amigosEn}
             onListo={packListo}
             onCancelar={mio ? () => setEditando(false) : undefined}
           />
@@ -240,31 +244,6 @@ export function PackBloque({ amigos }: { amigos: readonly Amigo[] }) {
             })}
           </ul>
         </>
-      )}
-
-      {conocidos.length > 0 && (
-        <div className="pk-conocidos">
-          <h3 className="gr-sub">Packs que ya cargaron de tu carrera</h3>
-          {conocidos.map((g) => (
-            <div key={g.anio} className="pk-anio">
-              <span>{textoAnio(g.anio)}</span>
-              <span className="pk-chips">
-                {g.packs.map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    className={'pk-chip' + (mio?.pack === n ? ' mio' : '')}
-                    title={mio?.pack === n ? 'Tu pack' : `Anotarme al ${n}`}
-                    disabled={mio?.pack === n && !editando}
-                    onClick={() => elegirDeLaLista(g.anio, n)}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </span>
-            </div>
-          ))}
-        </div>
       )}
 
       {cargando && !mio && !conocidos.length && !error && <p className="gr-cargando">Buscando packs…</p>}
@@ -509,12 +488,18 @@ function FormPack({
   ciclo,
   inicial,
   mio,
+  conocidos,
+  amigosEn,
   onListo,
   onCancelar,
 }: {
   ciclo: number
   inicial: { anio: number; pack: string } | null
   mio: PackElegido | null
+  /** Los packs que ya cargó alguien de tu carrera este año (solo año y número). */
+  conocidos: readonly PacksDelAnio[]
+  /** `año:pack` → los nombres de tus amigos que están ahí. */
+  amigosEn: ReadonlyMap<string, string[]>
   onListo: (sinMaterias: boolean) => void
   onCancelar?: () => void
 }) {
@@ -534,6 +519,40 @@ function FormPack({
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const pack = normalizarPack(texto)
+
+  // La lista del campo (5-dic: "que al escribirlo ya te tire lo que existe, no abajo").
+  // Los packs de ESE año que contienen lo que escribiste —primero los que empiezan
+  // así—; los de tus amigos dicen quién. Elegir uno lo escribe; Guardar sigue siendo tuyo.
+  const [abierta, setAbierta] = useState(false)
+  const [activa, setActiva] = useState(-1)
+  const busca = texto.replace(/\D/g, '')
+  const opciones = (conocidos.find((g) => g.anio === anio)?.packs ?? [])
+    .filter((n) => n.includes(busca))
+    .sort((a, b) => Number(!a.startsWith(busca)) - Number(!b.startsWith(busca)) || a.localeCompare(b))
+  const mostrar = abierta && opciones.length > 0 && !(opciones.length === 1 && opciones[0] === pack)
+  const elegir = (n: string) => {
+    setTexto(n)
+    setAbierta(false)
+    setActiva(-1)
+  }
+  const teclas = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (!mostrar) {
+      if (e.key === 'ArrowDown') setAbierta(true)
+      return
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      const paso = e.key === 'ArrowDown' ? 1 : -1
+      setActiva((i) => (i + paso + opciones.length) % opciones.length)
+    } else if (e.key === 'Enter' && activa >= 0) {
+      e.preventDefault()
+      elegir(opciones[activa])
+    } else if (e.key === 'Escape') {
+      // cierra la lista, no el panel
+      e.stopPropagation()
+      setAbierta(false)
+    }
+  }
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault()
@@ -573,9 +592,53 @@ function FormPack({
             placeholder="1478"
             maxLength={MAX_DIGITOS_PACK + 2}
             autoComplete="off"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={mostrar}
+            aria-controls="pk-sug"
+            aria-activedescendant={mostrar && activa >= 0 ? `pk-sug-${opciones[activa]}` : undefined}
             value={texto}
-            onChange={(e) => setTexto(e.target.value)}
+            onFocus={() => setAbierta(true)}
+            onBlur={() => setAbierta(false)}
+            onKeyDown={teclas}
+            onChange={(e) => {
+              setTexto(e.target.value)
+              setAbierta(true)
+              setActiva(-1)
+            }}
           />
+          {mostrar && (
+            <ul className="pk-sug" id="pk-sug" role="listbox" aria-label={`Packs de ${textoAnio(anio)}`}>
+              <li className="pk-sug-tit" role="presentation">
+                Ya cargados · {textoAnio(anio)}
+              </li>
+              {opciones.map((n, i) => {
+                const quienes = amigosEn.get(`${anio}:${n}`) ?? []
+                return (
+                  <li
+                    key={n}
+                    id={`pk-sug-${n}`}
+                    role="option"
+                    aria-selected={i === activa}
+                    className={'pk-sug-op' + (i === activa ? ' activa' : '')}
+                    // mousedown y no click: si no, el blur del campo cierra la lista antes
+                    onMouseDown={(e) => {
+                      e.preventDefault()
+                      elegir(n)
+                    }}
+                    onMouseEnter={() => setActiva(i)}
+                  >
+                    <b>{n}</b>
+                    {mio?.pack === n && mio.anio === anio ? (
+                      <span className="pk-sug-mio">tu pack</span>
+                    ) : (
+                      quienes.length > 0 && <span className="pk-sug-quien">{quienes.join(', ')}</span>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </label>
         <button className="btn" type="submit" disabled={!pack || enviando}>
           {enviando ? 'Guardando…' : 'Guardar'}
