@@ -197,7 +197,7 @@ La administración está en **[cuantomefalta.app/#admin](https://cuantomefalta.a
 
 **Cargar una carrera nueva.** En tu universidad tocá **+ Plan nuevo**. Son tres pasos:
 
-1. **La carrera:** nombre, código del plan, año de vigencia y duración. Abajo aparece el identificador del plan: no se puede cambiar después, así que revisalo.
+1. **La carrera:** la facultad (una de las que ya tiene tu universidad, o **+ Otra facultad…** para escribir una nueva), el nombre, el código del plan, el año de vigencia y la duración. La facultad es la que agrupa la carrera en el selector de los alumnos; después la podés cambiar desde el editor, debajo del nombre, y el cambio se ve enseguida, sin publicar. Abajo aparece el identificador del plan: no se puede cambiar después, así que revisalo.
 2. **Las materias:** abrí el PDF del plan de la facultad, copiá la lista y pegala. Al costado ves en el momento cómo quedó la grilla. Conviene que se copien también los títulos de cada año y cuatrimestre ("1° año — 2° cuatrimestre"): con eso cada materia cae en su lugar. Si algo no quedó bien, después lo corregís en el editor. También podés cargarlas **a mano**, de a una.
 3. **Las correlativas:** pegá una línea por materia con sus previas, por código o por nombre, por ejemplo `Programación II: Programación I, Álgebra`. Al costado ves cuáles se cargan, cuáles no coinciden con ninguna materia y cuáles no pueden ser (una previa del mismo cuatrimestre o posterior). O elegí **conectarlas en el editor**, tocando el árbol.
 

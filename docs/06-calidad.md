@@ -6,17 +6,17 @@ La aplicación maneja el dato más sensible de un estudiante — su avance real 
 
 | Nivel | Herramienta | Qué protege | Cantidad |
 |---|---|---|---|
-| Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 432 tests |
+| Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 442 tests |
 | Integridad de datos | Vitest | Que los planes **reales** del repo pasen el validador sin errores | 16 tests |
 | End-to-end | Playwright (Chromium) | Los flujos reales del usuario en el navegador, en escritorio y en teléfono | 26 escenarios |
 | Estático | TypeScript estricto + oxlint | Tipos y errores de código antes de ejecutar | — |
 | Skills de los agentes | `npm run lint:skills` | Que cada skill de `.claude/skills` tenga cuándo usarla, pasos numerados, tabla "Si algo falla", spec y evals ([11-skills](11-skills.md)) | 3 skills |
 
-En total, **474 tests automatizados** (448 de Vitest y 26 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
+En total, **484 tests automatizados** (458 de Vitest y 26 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
 
 > El comando que chequea los tipos es **`tsc -b`**, no `tsc --noEmit`: el `tsconfig.json` raíz es *solution-style* (`"files": []` + referencias), así que `--noEmit` sale en cero **sin mirar una línea**. Es el que corre `npm run build`.
 
-## 6.2 Tests unitarios (432)
+## 6.2 Tests unitarios (442)
 
 Gracias a que el dominio es TypeScript puro y orientado a objetos (ADR-03 y ADR-13), se testea sin navegador y en milisegundos:
 
@@ -94,7 +94,7 @@ Cada push a `main` dispara el pipeline en GitHub Actions. El **gate de calidad**
 %% svg:pipeline
 flowchart LR
     P["push a main"] --> L["lint · oxlint"]
-    L --> U["unit + integridad · vitest · 448"]
+    L --> U["unit + integridad · vitest · 458"]
     U --> E["end-to-end · Playwright · 26"]
     E --> B["build · tsc + Vite"]
     B --> D["deploy · GitHub Pages"]

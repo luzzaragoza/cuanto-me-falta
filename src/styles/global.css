@@ -2463,8 +2463,31 @@ mark {
 .w-planes {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 18px;
   margin: 22px 0 24px;
+}
+.w-fac {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* el nombre de la facultad, con una línea que lo separa de la anterior */
+.w-fac-tit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.w-fac-tit::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-fuerte);
 }
 .w-plan {
   width: 100%;
@@ -2905,6 +2928,29 @@ mark {
   border-radius: var(--r-lg);
   box-shadow: var(--sombra-pop);
   animation: velo 0.12s ease;
+  /* con varias facultades la lista crece: en el celu no puede pasarse de la pantalla */
+  max-height: min(72vh, 600px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Divisor por facultad: el nombre arriba y una línea entre una facultad y la otra */
+.cselect-grp + .cselect-grp {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.cselect-grupo {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.cselect-sub {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 .cselect-opt {
   width: 100%;
@@ -7528,6 +7574,38 @@ small.gr-mail {
   font-weight: 800;
   font-size: 17px;
 }
+/* la facultad del plan, debajo del nombre: se cambia sin publicar (025) */
+.ed-fac {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ed-fac .cp-fac {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ed-fac .cp-in {
+  width: auto;
+  max-width: 280px;
+  padding-block: 4px;
+  font-size: 13px;
+}
+.ed-fac-acc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ed-fac-btn {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.ed-fac-tx {
+  font-size: 12px;
+  color: var(--soft);
+}
 .ed-estado {
   min-width: 150px;
   text-align: right;
@@ -8315,6 +8393,15 @@ small.gr-mail {
 .cp-uni-nueva .cp-in {
   width: 100%;
 }
+/* la facultad: el select de las que hay y, si se pide otra, el nombre debajo */
+.cp-fac {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cp-fac .cp-in {
+  width: 100%;
+}
 
 /* El id es lo único irreversible de la pantalla: va aparte, con su advertencia. */
 .cp-id {
@@ -8435,6 +8522,14 @@ small.gr-mail {
   min-width: 0;
   max-height: 560px;
   overflow: auto;
+}
+.alta-panel-fac {
+  margin-bottom: -8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soft);
 }
 .alta-panel-tit {
   font-weight: 700;

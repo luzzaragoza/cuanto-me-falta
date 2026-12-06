@@ -2,19 +2,26 @@
 -- No editar a mano: se regenera desde src/data/planes/*.ts
 -- 7 planes · 1 universidad(es)
 --
--- Requiere 001-datos-academicos.sql corrido antes.
+-- Requiere 001-datos-academicos.sql y 025-facultades.sql corridos antes.
 
 begin;
 
 insert into public.universidad (id, nombre) values ('uade', 'UADE')
   on conflict (id) do update set nombre = excluded.nombre, activa = true;
 
+insert into public.facultad (universidad_id, nombre) values
+  ('uade', 'Ingeniería y Ciencias Exactas'),
+  ('uade', 'Ciencias Económicas')
+  on conflict (universidad_id, nombre) do nothing;
+
 -- ── Ingeniería en Informática (1621) · 52 materias · 35 correlativas
-insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden)
-values ('uade-ing-informatica', 'uade', '1621', 2021, 'Ingeniería en Informática', 'publicado', now(), 0)
+insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden, facultad_id)
+values ('uade-ing-informatica', 'uade', '1621', 2021, 'Ingeniería en Informática', 'publicado', now(), 0,
+        (select id from public.facultad where universidad_id = 'uade' and nombre = 'Ingeniería y Ciencias Exactas'))
   on conflict (id) do update set
     universidad_id = excluded.universidad_id, codigo = excluded.codigo,
     anio = excluded.anio, carrera = excluded.carrera, orden = excluded.orden,
+    facultad_id = excluded.facultad_id,
     estado = 'publicado', publicado_at = coalesce(public.plan.publicado_at, now());
 
 delete from public.correlativa where plan_id = 'uade-ing-informatica';
@@ -117,11 +124,13 @@ insert into public.titulo (plan_id, nombre, hasta_anio, hasta_cuatri, orden) val
   ('uade-ing-informatica', 'Ingeniero en Informática', 5, null, 1);
 
 -- ── Lic. en Gestión de Tecnología de la Información (13121) · 41 materias · 20 correlativas
-insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden)
-values ('uade-lic-gestion-ti', 'uade', '13121', 2021, 'Lic. en Gestión de Tecnología de la Información', 'publicado', now(), 1)
+insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden, facultad_id)
+values ('uade-lic-gestion-ti', 'uade', '13121', 2021, 'Lic. en Gestión de Tecnología de la Información', 'publicado', now(), 1,
+        (select id from public.facultad where universidad_id = 'uade' and nombre = 'Ingeniería y Ciencias Exactas'))
   on conflict (id) do update set
     universidad_id = excluded.universidad_id, codigo = excluded.codigo,
     anio = excluded.anio, carrera = excluded.carrera, orden = excluded.orden,
+    facultad_id = excluded.facultad_id,
     estado = 'publicado', publicado_at = coalesce(public.plan.publicado_at, now());
 
 delete from public.correlativa where plan_id = 'uade-lic-gestion-ti';
@@ -197,11 +206,13 @@ insert into public.titulo (plan_id, nombre, hasta_anio, hasta_cuatri, orden) val
   ('uade-lic-gestion-ti', 'Licenciado en Gestión de Tecnología de la Información', 4, null, 0);
 
 -- ── Tecnicatura en Desarrollo de Software (1121) · 20 materias · 11 correlativas
-insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden)
-values ('uade-tec-desarrollo-software', 'uade', '1121', 2021, 'Tecnicatura en Desarrollo de Software', 'publicado', now(), 2)
+insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden, facultad_id)
+values ('uade-tec-desarrollo-software', 'uade', '1121', 2021, 'Tecnicatura en Desarrollo de Software', 'publicado', now(), 2,
+        (select id from public.facultad where universidad_id = 'uade' and nombre = 'Ingeniería y Ciencias Exactas'))
   on conflict (id) do update set
     universidad_id = excluded.universidad_id, codigo = excluded.codigo,
     anio = excluded.anio, carrera = excluded.carrera, orden = excluded.orden,
+    facultad_id = excluded.facultad_id,
     estado = 'publicado', publicado_at = coalesce(public.plan.publicado_at, now());
 
 delete from public.correlativa where plan_id = 'uade-tec-desarrollo-software';
@@ -247,11 +258,13 @@ insert into public.titulo (plan_id, nombre, hasta_anio, hasta_cuatri, orden) val
   ('uade-tec-desarrollo-software', 'Técnico Universitario en Desarrollo de Software', 3, null, 0);
 
 -- ── Lic. en Inteligencia Artificial y Ciencia de Datos (107425) · 39 materias · 23 correlativas
-insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden)
-values ('uade-lic-ia-ciencia-datos', 'uade', '107425', 2025, 'Lic. en Inteligencia Artificial y Ciencia de Datos', 'publicado', now(), 3)
+insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden, facultad_id)
+values ('uade-lic-ia-ciencia-datos', 'uade', '107425', 2025, 'Lic. en Inteligencia Artificial y Ciencia de Datos', 'publicado', now(), 3,
+        (select id from public.facultad where universidad_id = 'uade' and nombre = 'Ingeniería y Ciencias Exactas'))
   on conflict (id) do update set
     universidad_id = excluded.universidad_id, codigo = excluded.codigo,
     anio = excluded.anio, carrera = excluded.carrera, orden = excluded.orden,
+    facultad_id = excluded.facultad_id,
     estado = 'publicado', publicado_at = coalesce(public.plan.publicado_at, now());
 
 delete from public.correlativa where plan_id = 'uade-lic-ia-ciencia-datos';
@@ -329,11 +342,13 @@ insert into public.titulo (plan_id, nombre, hasta_anio, hasta_cuatri, orden) val
   ('uade-lic-ia-ciencia-datos', 'Licenciado en Inteligencia Artificial y Ciencia de Datos', 4, null, 1);
 
 -- ── Lic. en Administración de Empresas (424) · 41 materias · 22 correlativas
-insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden)
-values ('uade-lic-administracion', 'uade', '424', 2024, 'Lic. en Administración de Empresas', 'publicado', now(), 4)
+insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden, facultad_id)
+values ('uade-lic-administracion', 'uade', '424', 2024, 'Lic. en Administración de Empresas', 'publicado', now(), 4,
+        (select id from public.facultad where universidad_id = 'uade' and nombre = 'Ciencias Económicas'))
   on conflict (id) do update set
     universidad_id = excluded.universidad_id, codigo = excluded.codigo,
     anio = excluded.anio, carrera = excluded.carrera, orden = excluded.orden,
+    facultad_id = excluded.facultad_id,
     estado = 'publicado', publicado_at = coalesce(public.plan.publicado_at, now());
 
 delete from public.correlativa where plan_id = 'uade-lic-administracion';
@@ -412,11 +427,13 @@ insert into public.titulo (plan_id, nombre, hasta_anio, hasta_cuatri, orden) val
   ('uade-lic-administracion', 'Licenciado en Administración de Empresas', 4, null, 1);
 
 -- ── Lic. en Marketing (22224) · 41 materias · 26 correlativas
-insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden)
-values ('uade-lic-marketing', 'uade', '22224', 2024, 'Lic. en Marketing', 'publicado', now(), 5)
+insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden, facultad_id)
+values ('uade-lic-marketing', 'uade', '22224', 2024, 'Lic. en Marketing', 'publicado', now(), 5,
+        (select id from public.facultad where universidad_id = 'uade' and nombre = 'Ciencias Económicas'))
   on conflict (id) do update set
     universidad_id = excluded.universidad_id, codigo = excluded.codigo,
     anio = excluded.anio, carrera = excluded.carrera, orden = excluded.orden,
+    facultad_id = excluded.facultad_id,
     estado = 'publicado', publicado_at = coalesce(public.plan.publicado_at, now());
 
 delete from public.correlativa where plan_id = 'uade-lic-marketing';
@@ -499,11 +516,13 @@ insert into public.titulo (plan_id, nombre, hasta_anio, hasta_cuatri, orden) val
   ('uade-lic-marketing', 'Licenciado en Marketing', 4, null, 1);
 
 -- ── Lic. en Comercio Internacional (1924) · 41 materias · 26 correlativas
-insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden)
-values ('uade-lic-comercio-internacional', 'uade', '1924', 2024, 'Lic. en Comercio Internacional', 'publicado', now(), 6)
+insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden, facultad_id)
+values ('uade-lic-comercio-internacional', 'uade', '1924', 2024, 'Lic. en Comercio Internacional', 'publicado', now(), 6,
+        (select id from public.facultad where universidad_id = 'uade' and nombre = 'Ciencias Económicas'))
   on conflict (id) do update set
     universidad_id = excluded.universidad_id, codigo = excluded.codigo,
     anio = excluded.anio, carrera = excluded.carrera, orden = excluded.orden,
+    facultad_id = excluded.facultad_id,
     estado = 'publicado', publicado_at = coalesce(public.plan.publicado_at, now());
 
 delete from public.correlativa where plan_id = 'uade-lic-comercio-internacional';

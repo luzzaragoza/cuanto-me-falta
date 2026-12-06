@@ -25,6 +25,7 @@ import { Tour } from '../components/Tour'
 import { useConfirmar } from '../components/Confirmar'
 import { PASOS_EDITOR, TOUR_EDITOR_KEY, marcarTourVisto, tourVisto } from './tourAdmin'
 import type { PlanDef } from '../data/model'
+import { FacultadEnEditor } from './CampoFacultad'
 import { repo } from '../state/admin'
 
 // El árbol vive en su propio chunk (pesa: trae el motor de layout). Solo lo baja quien
@@ -434,6 +435,7 @@ export function EditorPlan({
             plan {b.codigo} · {b.anio} · {cuenta.materias} materias · {cuenta.correlativas}{' '}
             correlativas
           </span>
+          <FacultadEnEditor planId={planId} universidad={b.universidad} puedeEditar={puedeEditar} onError={setError} />
         </div>
         {/* Un atajo que nadie ve no existe: el botón lo hace descubrible y de paso dice
             QUÉ se va a deshacer, así no hay que adivinar. */}

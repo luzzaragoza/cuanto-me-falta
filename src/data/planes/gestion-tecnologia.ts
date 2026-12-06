@@ -9,6 +9,7 @@ export const gestionTecnologia: PlanJSON = {
   codigo: '13121',
   anio: 2021,
   carrera: 'Lic. en Gestión de Tecnología de la Información',
+  facultad: 'Ingeniería y Ciencias Exactas',
   titulos: [{ nombre: 'Licenciado en Gestión de Tecnología de la Información', hastaAnio: 4 }],
   materias: [
     // 1° año

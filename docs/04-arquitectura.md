@@ -5,7 +5,7 @@
 **¿Cuánto me falta?** es una SPA **local-first**: toda la lógica corre en el navegador y el avance del estudiante vive en su dispositivo. Hay backend (Supabase) para tres cosas y ninguna más: **sincronizar** el avance entre los dispositivos de una misma persona, si ella lo elige; **servir los planes de estudio** que carga la administración; y **cruzar listas de materias disponibles** entre quienes arman un grupo (ADR-18). La app abre y funciona completa sin red, sin cuenta y sin backend configurado. La arquitectura se organiza alrededor de cuatro principios:
 
 1. **Dominio orientado a objetos y puro.** Las reglas del negocio —el grafo del plan, el avance del estudiante, las métricas, la validación, los permisos— viven en **clases** de TypeScript **sin ninguna dependencia de React ni del navegador**. Se testean aisladas y podrían reutilizarse tal cual en un servidor (ver ADR-13).
-2. **Datos académicos normalizados.** Universidad, plan, materia, correlativa y título son tablas en el backend y clases en el cliente, con el mismo modelo de un lado y del otro (ADR-11).
+2. **Datos académicos normalizados.** Universidad, facultad, plan, materia, correlativa y título son tablas en el backend y clases en el cliente, con el mismo modelo de un lado y del otro (ADR-11).
 3. **Una sola frontera para el dato que entra.** Todo lo que llega por JSON —el bundle, la vista de Supabase, el caché de `localStorage`— pasa por una factory `desde()` antes de ser un objeto. Fuera de esa frontera no existen datos crudos.
 4. **Una sola dirección de dependencias.** La interfaz depende del dominio; el dominio depende de los datos; nadie depende de la interfaz.
 
@@ -231,12 +231,13 @@ El modelo separa dos mundos que nunca se mezclan: los **datos académicos** (cur
 
 ### Las tablas
 
-Dieciséis tablas en cuatro zonas. Las académicas son de lectura pública; las de permisos deciden quién puede escribirlas; `progreso` —el avance del alumno— **no tiene una sola FK hacia ninguna de las otras**, con RLS `user_id = auth.uid()`: por construcción, ningún rol —ni el superadmin— puede leer el avance de nadie (verificado en `supabase/003-verificar-permisos.sql`). Y los **grupos** (`grupo`, `grupo_miembro`) guardan aparte lo único que un estudiante comparte con otros —su lista de disponibles—, legible solo para quienes están en el mismo grupo (ADR-18, verificado en `supabase/013-verificar-grupos.sql`). Los **amigos** (`amigo_lista`, `amigo_codigo`, `amistad`) siguen la misma idea de a dos: una lista aparte, legible solo para quien aceptó la amistad (ADR-22, verificado en `supabase/015-verificar-amigos.sql`). Y `pack_eleccion` guarda a qué pack se anota cada uno y en qué materias se inscribió: la leen sus amigos y, del resto, solo el número (ADR-23, verificado en `supabase/020-verificar-pack-anual.sql`).
+Diecisiete tablas en cuatro zonas. Las académicas son de lectura pública; las de permisos deciden quién puede escribirlas; `progreso` —el avance del alumno— **no tiene una sola FK hacia ninguna de las otras**, con RLS `user_id = auth.uid()`: por construcción, ningún rol —ni el superadmin— puede leer el avance de nadie (verificado en `supabase/003-verificar-permisos.sql`). Y los **grupos** (`grupo`, `grupo_miembro`) guardan aparte lo único que un estudiante comparte con otros —su lista de disponibles—, legible solo para quienes están en el mismo grupo (ADR-18, verificado en `supabase/013-verificar-grupos.sql`). Los **amigos** (`amigo_lista`, `amigo_codigo`, `amistad`) siguen la misma idea de a dos: una lista aparte, legible solo para quien aceptó la amistad (ADR-22, verificado en `supabase/015-verificar-amigos.sql`). Y `pack_eleccion` guarda a qué pack se anota cada uno y en qué materias se inscribió: la leen sus amigos y, del resto, solo el número (ADR-23, verificado en `supabase/020-verificar-pack-anual.sql`).
 
 ```mermaid
 %% svg:der
 erDiagram
-    UNIVERSIDAD  ||--o{ PLAN         : ofrece
+    UNIVERSIDAD  ||--o{ FACULTAD     : tiene
+    FACULTAD     ||--o{ PLAN         : ofrece
     UNIVERSIDAD  ||--o{ ADMIN_UNI    : "delimita el alcance de"
     PLAN         ||--o{ MATERIA      : contiene
     PLAN         ||--o{ TITULO       : otorga
@@ -262,9 +263,16 @@ erDiagram
         int limite_planes "cupo del contrato con la facultad"
         timestamptz creado_at
     }
+    FACULTAD {
+        bigint id PK
+        text universidad_id FK "UQ con nombre"
+        text nombre "el divisor del selector de carrera"
+        timestamptz creado_at
+    }
     PLAN {
         text id PK "slug; permanente: es la clave del progreso local"
         text universidad_id FK "UQ con codigo y anio"
+        bigint facultad_id FK "compuesta con universidad_id"
         text codigo "el de la facultad, ej. 1621"
         int anio "vigencia"
         text carrera
@@ -390,7 +398,7 @@ erDiagram
 
 **Dos vistas hacen el trabajo de las consultas que no pueden equivocarse:** `plan_publicado` entrega el plan que ve el estudiante con la forma exacta de `PlanDef` (ADR-11), y `plan_editable` responde si un plan **tiene cambios sin publicar** comparando el borrador contra la foto **con el mismo armador de JSON que produjo la foto** (`plan_json`) — contenido contra contenido, nunca dos relojes (ADR-15, RN-20).
 
-Las cinco tablas académicas están en 3FN. Una auditoría del 11-ago-2026 encontró y corrigió cinco desvíos (migraciones `006` y `007`): `limite_planes` vivía en `admin_uni` cuando depende solo de la universidad —una dependencia parcial que hacía que el cupo real dependiera de qué admin apretara el botón—, `plan.version` había quedado muerta desde ADR-12, faltaba el índice de `correlativa (plan_id, requiere)` que usan sus FKs en cascada, sobraba un índice redundante con la PK de `plan_version`, y cada edición escribía dos filas de auditoría (una sin información). Las migraciones `010` y `011` sacaron después las columnas `crear`/`editar`/`eliminar` de `admin_uni`, que suponían un reparto de capacidades que en la práctica no existe (ADR-14).
+Las seis tablas académicas están en 3FN (la sexta, `facultad`, llegó con la 025: cada plan cuelga de una facultad de su universidad, con una FK compuesta `(universidad_id, facultad_id)` que impide colgarlo de la de otra). Una auditoría del 11-ago-2026 encontró y corrigió cinco desvíos (migraciones `006` y `007`): `limite_planes` vivía en `admin_uni` cuando depende solo de la universidad —una dependencia parcial que hacía que el cupo real dependiera de qué admin apretara el botón—, `plan.version` había quedado muerta desde ADR-12, faltaba el índice de `correlativa (plan_id, requiere)` que usan sus FKs en cascada, sobraba un índice redundante con la PK de `plan_version`, y cada edición escribía dos filas de auditoría (una sin información). Las migraciones `010` y `011` sacaron después las columnas `crear`/`editar`/`eliminar` de `admin_uni`, que suponían un reparto de capacidades que en la práctica no existe (ADR-14).
 
 **Las migraciones que borran algo van en dos tiempos: expandir y contraer.** El sitio se despliega de continuo y la base es una sola, así que una columna no se puede borrar mientras el código que está en producción todavía la pide. El patrón, usado dos veces sin cortar el servicio (`006`→`007` y `010`→`011`): primero una migración que **agrega lo nuevo y deja lo viejo en su lugar**, después el deploy del código que **suelta la columna vieja**, y recién entonces la migración que la **borra**. La trampa que enseñó la segunda pareja: no alcanza con dejar de *leer* la columna — `habilitar_admin` la **escribía**, así que borrarla sin tocar esa función habría roto habilitar gente. Primero se saca lo que lee y lo que escribe; el `drop column` es lo último.
 
