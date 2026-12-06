@@ -13,7 +13,7 @@ import { createServer } from 'vite'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { simularBackend, ENV, YO } from './simulado.mjs'
-import { CUADROS, PANTALLA } from './guion.mjs'
+import { CUADROS, PANTALLA, TIPEO } from './guion.mjs'
 import { ROOT, TMP, CHROMIUM } from './rutas.mjs'
 
 const PORT = 5195
@@ -44,7 +44,7 @@ export async function capturar() {
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.error('app:', e.message))
   await page.addInitScript(sembrar, YO.nombre)
-  await simularBackend(page)
+  const base = await simularBackend(page)
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
   await page.locator('.hero').waitFor()
   await page.evaluate(() => document.fonts.ready)
@@ -109,12 +109,6 @@ export async function capturar() {
   }, NOTAS)
   await sinToasts()
 
-  // ── 2. Arriba: cuánto falta ──
-  await bajarVentana('sube', 0)
-  await page.waitForTimeout(600)
-  textos.hero = await titular()
-  await foto('hero')
-
   // ── 3. 2° año: lo que ya se puede cursar (y los circulitos de amigos) ──
   const segundo = page.locator('#plan .year').nth(1)
   const y2 = await topDe(segundo, 10)
@@ -170,13 +164,12 @@ export async function capturar() {
   await corr.click() // se cierra el panel de correlativas
   await page.locator('.corr').waitFor({ state: 'detached' })
 
-  // ── 5. Amigos: los circulitos en el plan, y el panel ──
+  // ── 5. Amigos: los circulitos en el plan (y los nombres) ──
   await ventana(y2 + 60)
   await page.waitForTimeout(300)
   await ventana(y2) // un poco para arriba: vuelve la barra de Notas y Amigos
   await page.waitForTimeout(800)
   await foto('circulitos')
-  // Tocando los circulitos se ven los nombres.
   const prog2 = page.locator('[id="mat-3.4.074"]')
   const comp = prog2.locator('.comp')
   toques.comp = await centro(comp)
@@ -188,12 +181,23 @@ export async function capturar() {
   const fila2 = await page.locator('[id="mat-3.4.207"]').boundingBox()
   cajas.circulitos = union([fila1, fila2, ...(tip ? [tip] : [])])
   textos.tip = await prog2.locator('.comp-tip').innerText()
+
+  // ── 6. Una solicitud de amistad: Nico. Se acepta. ──
   const tab = page.locator('.lat-tab-der')
   toques.amigos = await centro(tab)
+  textos.insignia = await tab.innerText()
   await tab.click({ force: true })
-  await page.locator('.am-grid').waitFor()
+  await page.locator('.am-solicitud').waitFor()
   await page.waitForTimeout(1100)
-  await foto('amigos')
+  await foto('solicitud')
+  cajas.solicitud = union([await page.locator('.am-solicitud').boundingBox()])
+  textos.solicitud = await page.locator('.am-solicitud').innerText()
+  const aceptar = page.locator('.am-solicitud button', { hasText: 'Aceptar' })
+  toques.aceptar = await centro(aceptar)
+  await aceptar.click()
+  await page.locator('.am-solicitud').waitFor({ state: 'detached' })
+  await page.waitForTimeout(900)
+  await foto('aceptada')
   textos.amigos = await page.locator('.am-grid > li').allInnerTexts()
   {
     // Las dos primeras tarjetas, hasta el "en común" (el pack queda afuera de la lupa).
@@ -205,26 +209,72 @@ export async function capturar() {
     caja.h = +(pill.y + pill.height + 3 - caja.y).toFixed(1) // justo debajo: el chip del pack queda afuera
     cajas.tarjetas = caja
   }
-  // La ficha de Sofi: lo que pueden cursar juntos.
-  const sofi = page.locator('.am-grid > li').first()
-  toques.sofi = await centro(sofi)
-  await sofi.locator('button').click({ force: true })
-  await page.locator('.am-hero').waitFor()
-  await page.waitForTimeout(900)
-  await foto('sofi')
-  textos.sofi = await page.locator('.am-stats').innerText()
-  {
-    const cuerpo = page.locator('.drawer-body')
-    const juntos = page.locator('.drawer-body h3, .drawer-body .gr-sub', { hasText: /cursar juntos/i }).first()
-    const hasta = await juntos.evaluate((el) => {
+
+  const cuerpo = page.locator('.drawer-body')
+  const scrollCuerpo = (y) => cuerpo.evaluate((c, top) => c.scrollTo({ top, behavior: 'instant' }), y)
+  /** Hasta dónde scrollear el panel para que `loc` quede a `y` píxeles del borde de arriba del panel. */
+  const scrollPara = (loc, y) =>
+    loc.evaluate((el, yy) => {
       const c = document.querySelector('.drawer-body')
-      return Math.min(c.scrollHeight - c.clientHeight, c.scrollTop + el.getBoundingClientRect().top - c.getBoundingClientRect().top - 10)
-    })
-    await recorrer('sofi', (p) => cuerpo.evaluate((c, y) => c.scrollTo({ top: y, behavior: 'instant' }), hasta * p))
-    textos.juntos = await page.locator('.drawer-body').innerText().then((t) => t.match(/Pueden cursar juntos[^\n]*\n?\d*/i)?.[0] ?? '')
+      return Math.max(0, Math.min(c.scrollHeight - c.clientHeight, c.scrollTop + el.getBoundingClientRect().top - c.getBoundingClientRect().top - yy))
+    }, y)
+  // ── 7. Un grupo: se crea, se invita a Sofi, Mati y Nico, y aceptan ──
+  const pestGrupos = page.locator('.drawer button', { hasText: /^Grupos/ }).first()
+  toques.grupos = await centro(pestGrupos)
+  await pestGrupos.click({ force: true })
+  await page.waitForTimeout(800)
+  await foto('grupos')
+  const crear = page.locator('.drawer button', { hasText: 'Crear un grupo' }).first()
+  toques.crear = await centro(crear)
+  await crear.click({ force: true })
+  await page.locator('#gr-nombre').waitFor()
+  await page.waitForTimeout(600)
+  await foto('tipeo-000')
+  const nombreGrupo = TIPEO
+  for (let i = 1; i <= nombreGrupo.length; i++) {
+    await page.locator('#gr-nombre').pressSequentially(nombreGrupo[i - 1])
+    await foto(`tipeo-${pad(i)}`)
+  }
+  if (!(await page.locator('#gr-yo').inputValue()).trim()) await page.locator('#gr-yo').fill(YO.nombre)
+  // bajar hasta la lista de amigos y tildar a Sofi, Mati y Nico
+  const lista = page.locator('.gr-elegir')
+  const yLista = await scrollPara(lista, 60)
+  const desdeF = await cuerpo.evaluate((c) => c.scrollTop)
+  await recorrer('form', (p) => scrollCuerpo(desdeF + (yLista - desdeF) * p))
+  for (const [i, nombre] of ['Sofi', 'Mati', 'Nico'].entries()) {
+    const fila = page.locator('.gr-elegir li', { hasText: nombre }).locator('label')
+    toques[`tilde${i + 1}`] = await centro(fila)
+    await fila.click()
+    await page.waitForTimeout(250)
+    await foto(`tilde-${i + 1}`)
+  }
+  cajas.elegir = union([await lista.boundingBox()])
+  const enviar = page.locator('.gr-submit')
+  const yEnviar = await scrollPara(enviar, 330)
+  const desdeE = await cuerpo.evaluate((c) => c.scrollTop)
+  await recorrer('enviar', (p) => scrollCuerpo(desdeE + (yEnviar - desdeE) * p))
+  toques.enviar = await centro(enviar)
+  textos.enviar = await enviar.innerText()
+  await enviar.click()
+  await page.locator('.gr-portada').waitFor()
+  await page.waitForTimeout(1000)
+  await foto('creado')
+  textos.creado = await page.locator('.gr-portada').innerText()
+  // …y aceptan (en la app real, cada uno desde su pestaña Grupos)
+  await page.evaluate(() => document.querySelectorAll('.toast-x').forEach((b) => b.click()))
+  base.aceptanInvitaciones()
+  await page.evaluate(async () => (await import('/src/state/grupos.ts')).Grupos.cargar())
+  await page.locator('.gr-portada-n').waitFor()
+  await page.waitForTimeout(900)
+  await foto('grupo')
+  textos.grupo = (await page.locator('.drawer-body').innerText()).replace(/\s+/g, ' ').slice(0, 300)
+  {
+    const sec = page.locator('.gr-sec.todos').first()
+    const hasta = await scrollPara(sec, 10)
+    await recorrer('grupo', (p) => scrollCuerpo(hasta * p))
   }
 
-  // ── 6. Las notas ──
+  // ── 8. Las notas ──
   await page.locator('.drawer button[aria-label="Cerrar"]').first().click({ force: true })
   await page.waitForTimeout(1000)
   await foto('cerrado')
@@ -235,6 +285,15 @@ export async function capturar() {
   await page.waitForTimeout(1000)
   await foto('notas')
   textos.promedio = (await page.locator('.np-num').innerText()).trim()
+
+  // ── 9. Y cuánto falta: el titular (se muestra por corte, sin volver arriba) ──
+  await page.locator('.drawer button[aria-label="Cerrar"]').first().click({ force: true })
+  await page.waitForTimeout(800)
+  await ventana(0)
+  await page.waitForTimeout(900)
+  textos.hero = await titular()
+  textos.falta = (await page.locator('.hero').innerText()).match(/Te faltan? \d+[^\n]*/)?.[0] ?? ''
+  await foto('hero')
 
   await browser.close()
   await server.close()

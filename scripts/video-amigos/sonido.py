@@ -6,6 +6,7 @@ con ninguna canción:
   · marca    aparece el nombre de la app: un "pop" con golpe
   · pop      un pop-up (lo resaltado del gancho, una lupa)
   · toque    el dedo sobre la pantalla: un clic
+  · tecla    una letra tipeada: un clic chiquito
   · whoosh   un corte de plano: aire que pasa
   · abre     se abre o se cierra un panel: aire corto
   · aprobar  el año entero en verde: una ráfaga de tics, uno por materia
@@ -109,6 +110,8 @@ for e in guion["sonido"]:
         poner(pop(), t, 0.42)
     elif tipo == "toque":
         poner(clic(), t, 0.45)
+    elif tipo == "tecla":  # una letra tipeada: un clic chiquito
+        poner(clic(), t, 0.18, pan=0.15)
     elif tipo == "whoosh":
         poner(aire(0.45), t, 0.22)
     elif tipo == "abre":

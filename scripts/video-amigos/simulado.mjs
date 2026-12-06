@@ -57,7 +57,7 @@ function amigosIniciales() {
     },
   ]
 }
-/** Quien te manda una solicitud durante la grabación (aparece cuando se pide). */
+/** Quien te manda una solicitud: está desde el principio, esperando que la aceptes. */
 const NICO = {
   user_id: 'u-nico', estado: 'recibida', nombre: 'Nico', email: 'nico@ejemplo.com', foto: null,
   carreras: 'Ingeniería en Informática',
@@ -103,18 +103,25 @@ function sesion() {
 
 /**
  * Prepara la página: siembra la sesión y contesta Supabase con la base de mentira.
- * Devuelve la base, para poder cambiarla durante la grabación (`base.llegaSolicitud()`).
+ * Devuelve la base, para poder cambiarla durante la grabación (`base.aceptanInvitaciones()`).
  */
 export async function simularBackend(page, { log = false } = {}) {
   const base = {
-    amigos: amigosIniciales(),
+    amigos: [...amigosIniciales(), { ...NICO }], // Nico te mandó una solicitud
     packs: packsIniciales(),
     miPack: null, // lo que guarda Juli en pack_eleccion
     codigo: 'JULI4821',
-    grupos: [],
-    /** Nico manda una solicitud: la próxima lectura de amigos la trae. */
-    llegaSolicitud() {
-      if (!this.amigos.some((a) => a.user_id === NICO.user_id)) this.amigos.unshift({ ...NICO })
+    grupos: [], //       { id, nombre }
+    miembros: [], //     { grupo_id, user_id, nombre, carreras, disponibles, actualizado_at }
+    invitaciones: [], // { grupo_id, de, para }
+    /** Los invitados a los grupos aceptan (en la app real, cada uno desde su pestaña Grupos). */
+    aceptanInvitaciones() {
+      for (const inv of this.invitaciones) {
+        const a = this.amigos.find((x) => x.user_id === inv.para)
+        if (!a) continue
+        this.miembros.push({ grupo_id: inv.grupo_id, user_id: a.user_id, nombre: a.nombre, carreras: a.carreras, disponibles: a.disponibles, actualizado_at: haceMinutos(2) })
+      }
+      this.invitaciones = []
     },
   }
   const s = sesion()
@@ -171,7 +178,29 @@ export async function simularBackend(page, { log = false } = {}) {
         return json([])
       }
     }
-    // ── el resto: progreso, grupos, planes publicados… vacío y sin errores ──
+    // ── grupos ──
+    if (p === '/rest/v1/rpc/crear_grupo') {
+      const id = `g-${base.grupos.length + 1}`
+      base.grupos.push({ id, nombre: cuerpo?.p_nombre ?? 'Grupo' })
+      base.miembros.push({ grupo_id: id, user_id: YO.id, nombre: cuerpo?.p_mi_nombre || YO.nombre, carreras: '', disponibles: [], actualizado_at: new Date().toISOString() })
+      return json([{ id }])
+    }
+    if (p === '/rest/v1/rpc/invitar_a_grupo') {
+      base.invitaciones.push({ grupo_id: cuerpo?.p_grupo, de: YO.id, para: cuerpo?.p_amigo })
+      return json(null)
+    }
+    if (p === '/rest/v1/grupo') return json(base.grupos)
+    if (p === '/rest/v1/grupo_miembro') {
+      if (metodo === 'PATCH') {
+        // la app sube tu lista de disponibles: se guarda en tus filas
+        for (const m of base.miembros) if (m.user_id === YO.id) Object.assign(m, cuerpo)
+        return ruta.fulfill({ status: 204, body: '' })
+      }
+      return json(base.miembros)
+    }
+    if (p === '/rest/v1/grupo_invitacion') return json(base.invitaciones.map((x) => ({ grupo_id: x.grupo_id, para: x.para })))
+    if (p === '/rest/v1/rpc/fotos_de_mis_grupos' || p === '/rest/v1/rpc/mis_invitaciones_grupo') return json([])
+    // ── el resto: progreso, planes publicados… vacío y sin errores ──
     if (metodo === 'POST' || metodo === 'PATCH') return json([], 201)
     return json([])
   })
