@@ -3693,12 +3693,49 @@ mark {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.lat-achicar svg {
-  display: block;
+/* Con la columna abierta, el botón se funde con ella: deja de flotar y es su PIE, del
+   mismo color que el panel, con una línea arriba, una cruz y "Cerrar". Ocupa el ancho de
+   la columna (que cubre el lugar del botón flotante: el segundo clic cae adentro). */
+.lat-barra.unido {
+  bottom: 0;
+  width: 300px;
+  height: 64px;
+  padding: 0 18px;
+  border: 0;
+  border-top: 1px solid var(--line-marca);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--card) 45%, var(--paper));
+  box-shadow: none;
+  color: var(--ink);
+  animation: lat-in-izq 0.32s cubic-bezier(0.2, 0.85, 0.3, 1);
 }
-/* lo último de la columna abierta no queda debajo de su botón */
+.lat-izq .lat-barra.unido {
+  left: 0;
+  border-right: 1px solid var(--line-marca);
+}
+.lat-der .lat-barra.unido {
+  right: 0;
+  width: 368px;
+  animation-name: lat-in-der;
+}
+.lat-barra.unido:hover {
+  transform: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--card) 25%, var(--paper));
+}
+.lat-barra.unido .lat-ico {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-marca);
+}
+.lat-barra.unido .lat-tx {
+  font-size: 15px;
+}
+/* lo último de la columna abierta no queda debajo de su pie */
 .lat.abierto .drawer.fijo .drawer-body {
-  padding-bottom: 92px;
+  padding-bottom: 80px;
 }
 @keyframes lat-aparece {
   from {

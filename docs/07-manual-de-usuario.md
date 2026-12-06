@@ -34,7 +34,7 @@ Con cada cambio se actualizan solos el porcentaje de avance, el avance por año 
 
 ## Notas y promedio
 
-> **En la compu**, Notas y Amigos arrancan cerrados: son los dos botones de abajo, uno en cada esquina (el de Notas ya te muestra tu promedio). Tocalos para abrirlos al lado del plan; el botón se queda en el mismo lugar con una cruz y, tocándolo de nuevo, se cierra (también con la flecha de arriba del panel). La app se acuerda de cómo los dejaste.
+> **En la compu**, Notas y Amigos arrancan cerrados: son los dos botones de abajo, uno en cada esquina (el de Notas ya te muestra tu promedio). Tocalos para abrirlos al lado del plan; el botón pasa a ser el pie del panel ("× Cerrar") y, tocando en el mismo lugar, se cierra. La app se acuerda de cómo los dejaste.
 
 **Notas** está a la izquierda: en la compu es una columna al costado del plan, y en el celu (o con la ventana achicada) la mitad izquierda de la barra de abajo. Cargá la nota de tus materias aprobadas (enteros del 1 al 10). El promedio se calcula solo con las materias que tienen nota — si todavía no cargaste ninguna, no pasa nada.
 
