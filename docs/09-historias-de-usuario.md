@@ -438,6 +438,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 7. **Dado** que dejo tildado «Marcar como cursando las del 1° cuatrimestre», **cuando** guardo, **entonces** esas materias quedan «cursando» en mi plan (las del 2° no, y lo aprobado no se pisa), y puedo deshacerlo.
 8. **Dado** que todavía no empezó el 2° cuatrimestre, **cuando** elijo en qué materias me inscribí, **entonces** me pregunta solo por las del 1° (y las anuales).
 9. **Dado** que tengo pack este año y ya es julio, **cuando** abro la app, **entonces** me pregunta en cuáles del 2° me inscribí, con un botón que me lleva directo a elegirlas; al guardar, lo del 1° queda como estaba, y si cierro el aviso no vuelve en ese dispositivo.
+10. **Dado** que cargué el número de clase de una materia y una amiga cargó el mismo, **cuando** miro su tarjeta, **entonces** dice «Misma clase en» esa materia; alguien que no es mi amiga no ve mis clases.
 
 ### HU-30 · Reconocer a cada persona por su foto
 

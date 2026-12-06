@@ -4,8 +4,10 @@
 // Un pack es lo primero que se habilita en la inscripción de UADE: un número (por
 // ejemplo 1478) para una carrera, un año académico y un turno. Es ANUAL: se elige una
 // vez por ciclo lectivo. Como todos se bajan de alguna materia del pack y se anotan a
-// mano en otras, cada uno dice también en qué materias se inscribió. Sus amigos ven las dos
-// cosas con su nombre; el resto de la carrera, SOLO el número del pack.
+// mano en otras, cada uno dice también en qué materias se inscribió y, si quiere, en qué
+// CLASE de cada una (el número de clase dice en cuál de las comisiones de esa materia
+// quedó: 027). Sus amigos ven todo con su nombre; el resto de la carrera, SOLO el número
+// del pack.
 
 /**
  * El ciclo lectivo de la inscripción que viene, según la fecha: de agosto en adelante
@@ -60,6 +62,42 @@ export function normalizarMaterias(cods: unknown): string[] {
   return out
 }
 
+export const MAX_CARACTERES_CLASE = 12
+
+// y no `Object.hasOwn`: iOS 15.0-15.3 no lo tiene
+const tiene = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k)
+
+/**
+ * " 1234 " → "1234"; "a-12" → "A-12". No sabemos todavía si en UADE es siempre un número,
+ * así que entran letras, dígitos, `.` y `-` (como en la base, `clases_validas`). Lo que no
+ * tiene esa forma, o está vacío → null.
+ */
+export function normalizarClase(texto: string): string | null {
+  const t = texto.replace(/\s+/g, '').toUpperCase()
+  return /^[A-Z0-9.-]+$/.test(t) && t.length <= MAX_CARACTERES_CLASE ? t : null
+}
+
+/** Código de materia → número de clase. Solo las materias que tienen uno. */
+export type Clases = Readonly<Record<string, string>>
+
+/**
+ * Lo que llega de la red o de un formulario → las clases de ESAS materias, con forma
+ * válida. La clase de una materia que ya no está en la lista se va con ella.
+ */
+export function normalizarClases(j: unknown, materias: readonly string[]): Record<string, string> {
+  if (typeof j !== 'object' || j === null || Array.isArray(j)) return {}
+  const o = j as Record<string, unknown>
+  const out: [string, string][] = []
+  for (const c of materias) {
+    if (!tiene(o, c)) continue
+    const v = o[c]
+    const clase = typeof v === 'string' ? normalizarClase(v) : null
+    if (clase) out.push([c, clase])
+  }
+  // fromEntries y no `out[c] = …`: una clave como `__proto__` queda como dato
+  return Object.fromEntries(out)
+}
+
 /** A qué pack se anota alguien (vos o un amigo) en un plan y un ciclo, y en qué materias se inscribió. */
 export class PackElegido {
   readonly userId: string
@@ -69,6 +107,8 @@ export class PackElegido {
   readonly pack: string
   /** Códigos de materias del mismo plan. Vacío = todavía no dijo en cuáles se inscribió. */
   readonly materias: readonly string[]
+  /** El número de clase de las materias que lo tienen cargado (solo de `materias`). */
+  readonly clases: Clases
 
   constructor(
     userId: string,
@@ -77,6 +117,7 @@ export class PackElegido {
     anio: number,
     pack: string,
     materias: readonly string[] = [],
+    clases: Clases = {},
   ) {
     this.userId = userId
     this.planId = planId
@@ -84,6 +125,12 @@ export class PackElegido {
     this.anio = anio
     this.pack = pack
     this.materias = materias
+    this.clases = normalizarClases(clases, materias)
+  }
+
+  /** El número de clase de una materia, si lo cargó. */
+  clase(cod: string): string | undefined {
+    return tiene(this.clases, cod) ? this.clases[cod] : undefined
   }
 
   /** Dato de red: entra por acá y no por un cast. Lo que no tiene forma, se descarta. */
@@ -97,7 +144,8 @@ export class PackElegido {
     if (!Number.isInteger(anio) || anio < 1) return null
     const pack = typeof o.pack === 'string' ? normalizarPack(o.pack) : null
     if (!pack) return null
-    return new PackElegido(o.user_id, o.plan_id, ciclo, anio, pack, normalizarMaterias(o.materias))
+    const materias = normalizarMaterias(o.materias)
+    return new PackElegido(o.user_id, o.plan_id, ciclo, anio, pack, materias, normalizarClases(o.clases, materias))
   }
 }
 
@@ -176,6 +224,17 @@ export function juntarCuatris(
 export function materiasEnComun(a: readonly string[], b: readonly string[]): string[] {
   const otras = new Set(b)
   return a.filter((c) => otras.has(c))
+}
+
+/**
+ * Las materias en las que dos están en la MISMA clase: las que tienen los dos, con el
+ * mismo número cargado. En el orden de la primera.
+ */
+export function mismaClase(a: PackElegido, b: PackElegido): string[] {
+  return materiasEnComun(a.materias, b.materias).filter((c) => {
+    const x = a.clase(c)
+    return x !== undefined && x === b.clase(c)
+  })
 }
 
 /** Los números que cargó la carrera, por año académico. Sin nombres ni cantidades. */

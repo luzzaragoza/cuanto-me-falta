@@ -1,7 +1,7 @@
 // Orquestador de los packs de inscripción: tu pack, el de tus amigos y los números que
 // ya cargó tu carrera. Mismo patrón que `state/amigos.ts`. La base es la 016 + la 019 (el
-// pack anual y las materias): si todavía no se corrió, el bloque muestra el error y el
-// resto del panel sigue andando.
+// pack anual y las materias) + la 027 (el número de clase de cada materia): si todavía no
+// se corrió, el bloque muestra el error y el resto del panel sigue andando.
 
 import { useSyncExternalStore } from 'react'
 import { supabase } from '../lib/supabase'
@@ -10,7 +10,9 @@ import {
   agruparPorAnio,
   cicloDeInscripcion,
   cuatriDePregunta,
+  normalizarClases,
   normalizarMaterias,
+  type Clases,
   type PacksDelAnio,
 } from '../lib/packs'
 import { PlanActivo } from './planActivo'
@@ -88,7 +90,7 @@ async function cargar(): Promise<void> {
   const [mio, amigos, conocidos] = await Promise.all([
     supabase
       .from('pack_eleccion')
-      .select('user_id, plan_id, ciclo, anio, pack, materias')
+      .select('user_id, plan_id, ciclo, anio, pack, materias, clases')
       .eq('user_id', userId)
       .eq('plan_id', plan)
       .eq('ciclo', ciclo)
@@ -134,7 +136,7 @@ async function cargarSegundo(): Promise<void> {
   }
   const { data, error } = await supabase
     .from('pack_eleccion')
-    .select('user_id, plan_id, ciclo, anio, pack, materias')
+    .select('user_id, plan_id, ciclo, anio, pack, materias, clases')
     .eq('user_id', userId)
     .eq('plan_id', PlanActivo.id())
     .eq('ciclo', ciclo)
@@ -143,9 +145,15 @@ async function cargarSegundo(): Promise<void> {
   set({ segundo: error || segundoRespondido(ciclo) ? null : PackElegido.desde(data) })
 }
 
-/** Guarda tu pack del ciclo que estás mirando, con sus materias (la fila es una sola). */
-async function guardar(anio: number, pack: string, materias: readonly string[]): Promise<string | null> {
+/** Guarda tu pack del ciclo que estás mirando, con sus materias y clases (la fila es una sola). */
+async function guardar(
+  anio: number,
+  pack: string,
+  materias: readonly string[],
+  clases: Clases,
+): Promise<string | null> {
   if (!supabase || !userId) return 'Tenés que entrar con tu cuenta.'
+  const cods = normalizarMaterias(materias)
   const { error } = await supabase.from('pack_eleccion').upsert(
     {
       user_id: userId,
@@ -153,7 +161,9 @@ async function guardar(anio: number, pack: string, materias: readonly string[]):
       ciclo: estado.ciclo,
       anio,
       pack,
-      materias: normalizarMaterias(materias),
+      materias: cods,
+      // la clase de una materia que sacaste se va con ella
+      clases: normalizarClases(clases, cods),
       actualizado_at: new Date().toISOString(),
     },
     { onConflict: 'user_id,plan_id,ciclo' },
@@ -217,11 +227,17 @@ export class Packs {
   }
 
   /**
-   * Guarda (o cambia) tu pack y las materias en las que te inscribiste. Devuelve el error, o
-   * `null`. Cambiar solo el número conserva tus materias: pasalas de nuevo.
+   * Guarda (o cambia) tu pack, las materias en las que te inscribiste y el número de clase
+   * de las que lo tienen. Devuelve el error, o `null`. Cambiar solo el número del pack
+   * conserva tus materias y clases: pasalas de nuevo.
    */
-  static guardar(anio: number, pack: string, materias: readonly string[]): Promise<string | null> {
-    return guardar(anio, pack, materias)
+  static guardar(
+    anio: number,
+    pack: string,
+    materias: readonly string[],
+    clases: Clases,
+  ): Promise<string | null> {
+    return guardar(anio, pack, materias, clases)
   }
 
   static borrar(): Promise<string | null> {

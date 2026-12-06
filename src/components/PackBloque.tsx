@@ -3,6 +3,7 @@ import { Packs, nombreDeMateria, usePacks } from '../state/packs'
 import { Amigos } from '../state/amigos'
 import type { Amigo } from '../lib/amigos'
 import {
+  MAX_CARACTERES_CLASE,
   MAX_DIGITOS_PACK,
   MAX_MATERIAS,
   anioSugerido,
@@ -12,6 +13,8 @@ import {
   juntarCuatris,
   materiasDelPack,
   materiasEnComun,
+  mismaClase,
+  normalizarClase,
   normalizarPack,
   paraMarcarCursando,
   textoAnio,
@@ -30,9 +33,9 @@ const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : vari
 
 /**
  * "Inscripción": a qué pack te anotás este año, en qué materias te inscribiste (todos se bajan
- * de alguna y se anotan a mano en otras), lo mismo de tus amigos, y los números que ya
- * cargó tu carrera. De los que no son tus amigos se ve SOLO el número: ni quién, ni
- * cuántos, ni materias.
+ * de alguna y se anotan a mano en otras) y en qué clase de cada una, lo mismo de tus amigos,
+ * y los números que ya cargó tu carrera. De los que no son tus amigos se ve SOLO el número
+ * del pack: ni quién, ni cuántos, ni materias, ni clases.
  */
 export function PackBloque({
   amigos,
@@ -91,8 +94,10 @@ export function PackBloque({
   const anotarme = async (anio: number, pack: string) => {
     if (anotando) return
     setAnotando(pack)
-    const materias = mio?.anio === anio ? (mio?.materias ?? []) : []
-    const err = await Packs.guardar(anio, pack, materias)
+    // del mismo año, tus materias y clases siguen; de otro, son de otro año
+    const mismoAnio = mio !== null && mio.anio === anio
+    const materias = mismoAnio ? mio.materias : []
+    const err = await Packs.guardar(anio, pack, materias, mismoAnio ? mio.clases : {})
     setAnotando(null)
     if (err) return toast.show(err, 'warn')
     Analytics.evento('pack_elegido')
@@ -203,6 +208,7 @@ export function PackBloque({
               const otraCarrera = p.planId !== PlanActivo.id()
               const juntos = !otraCarrera && mio?.pack === p.pack
               const comunes = !otraCarrera && mio ? materiasEnComun(p.materias, mio.materias) : []
+              const mismas = !otraCarrera && mio ? mismaClase(p, mio) : []
               return (
                 <li
                   key={`${p.userId}-${p.planId}`}
@@ -235,6 +241,16 @@ export function PackBloque({
                               .join(' · ')}
                             {comunes.length > 3 && ` y ${comunes.length - 3} más`}
                           </span>
+                          {mismas.length > 0 && (
+                            <span className="pk-misma">
+                              Misma clase en{' '}
+                              {mismas
+                                .slice(0, 2)
+                                .map((c) => nombreDeMateria(p.planId, c))
+                                .join(' y ')}
+                              {mismas.length > 2 && ` y ${mismas.length - 2} más`}
+                            </span>
+                          )}
                         </>
                       ) : (
                         <span>
@@ -326,9 +342,19 @@ function MisMaterias({
         <div key={g.titulo} className="pk-mias-cuatri">
           <small>{g.titulo}</small>
           <ul>
-            {g.cods.map((c) => (
-              <li key={c}>{nombreDeMateria(mio.planId, c)}</li>
-            ))}
+            {g.cods.map((c) => {
+              const clase = mio.clase(c)
+              return (
+                <li key={c}>
+                  {nombreDeMateria(mio.planId, c)}
+                  {clase && (
+                    <span className="pk-clase-tx">
+                      clase <span>{clase}</span>
+                    </span>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </div>
       ))}
@@ -364,6 +390,10 @@ function EditorMaterias({
   const [elegidas, setElegidas] = useState<string[]>(() =>
     yaEstaban.length ? [...yaEstaban] : materiasDelPack(miPlan.def.materias, mio.anio, cuatri, estado),
   )
+  // lo que escribiste en el número de clase de cada materia (las del otro cuatrimestre
+  // vienen tal cual estaban)
+  const [clases, setClases] = useState<Record<string, string>>(() => ({ ...mio.clases }))
+  const claseMal = (c: string) => (clases[c] ?? '').trim() !== '' && normalizarClase(clases[c]) === null
   const [marcar, setMarcar] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -392,9 +422,18 @@ function EditorMaterias({
 
   const guardar = async () => {
     if (guardando) return
+    if (elegidas.some(claseMal)) {
+      return setError('Revisá el número de clase: va con letras y números, como figura en la inscripción.')
+    }
     setGuardando(true)
     setError(null)
-    const err = await Packs.guardar(mio.anio, mio.pack, todas)
+    const limpias = Object.fromEntries(
+      todas.flatMap((c) => {
+        const n = normalizarClase(clases[c] ?? '')
+        return n ? [[c, n]] : []
+      }),
+    )
+    const err = await Packs.guardar(mio.anio, mio.pack, todas, limpias)
     setGuardando(false)
     if (err) return setError(err)
     Analytics.evento('pack_materias')
@@ -427,7 +466,7 @@ function EditorMaterias({
       .filter(Boolean)
       .join(' · ')
     return (
-      <li key={c}>
+      <li key={c} className="pk-fila">
         <button
           type="button"
           role="checkbox"
@@ -448,6 +487,24 @@ function EditorMaterias({
             {detalle && <small>{detalle}</small>}
           </span>
         </button>
+        {on && (
+          <input
+            className={'gr-input pk-clase' + (claseMal(c) ? ' mal' : '')}
+            type="text"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            placeholder="N° de clase"
+            maxLength={MAX_CARACTERES_CLASE + 4}
+            aria-label={`Número de clase de ${nombre(c)}`}
+            aria-invalid={claseMal(c)}
+            value={clases[c] ?? ''}
+            onChange={(e) => {
+              const v = e.target.value
+              setClases((xs) => ({ ...xs, [c]: v }))
+            }}
+          />
+        )}
       </li>
     )
   }
@@ -458,7 +515,8 @@ function EditorMaterias({
         ¿En qué materias te inscribiste? <span className="pk-cuatri">{cuatri}° cuatrimestre</span>
       </h3>
       <p className="pk-editor-ayuda">
-        Destildá las del pack a las que no te anotaste y sumá las que agregaste a mano.
+        Destildá las del pack a las que no te anotaste y sumá las que agregaste a mano. Si sabés
+        el número de clase de cada una, cargalo: con eso ven si están en la misma clase.
         {cuatri === 1 && ' Las del 2° cuatrimestre te las preguntamos en julio, cuando empiece.'}
       </p>
 
@@ -526,7 +584,7 @@ function EditorMaterias({
         </button>
       )}
 
-      <p className="gr-aviso">Tus amigos van a ver tu pack y en qué materias te inscribiste.</p>
+      <p className="gr-aviso">Tus amigos van a ver tu pack, en qué materias te inscribiste y en qué clase.</p>
       {error && <p className="gr-error">{error}</p>}
       <div className="pk-editor-btns">
         <button className="lnk" type="button" onClick={onCancelar}>
@@ -616,9 +674,10 @@ function FormPack({
     if (enviando) return
     setEnviando(true)
     setError(null)
-    // cambiar el número no borra tus materias; cambiar de año sí (son de otro año)
-    const materias = mio && mio.anio === anio ? mio.materias : []
-    const err = await Packs.guardar(anio, pack, materias)
+    // cambiar el número no borra tus materias ni sus clases; cambiar de año sí (son de otro año)
+    const mismoAnio = mio !== null && mio.anio === anio
+    const materias = mismoAnio ? mio.materias : []
+    const err = await Packs.guardar(anio, pack, materias, mismoAnio ? mio.clases : {})
     setEnviando(false)
     if (err) return setError(err)
     Analytics.evento('pack_elegido')
