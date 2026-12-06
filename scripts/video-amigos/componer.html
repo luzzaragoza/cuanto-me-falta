@@ -350,20 +350,72 @@
 
       /** Pone en el contexto la transformación del celular: desde ahí se dibuja en
        *  píxeles de la pantalla del celular. Devuelve la escala total. */
+      /** El acercamiento en el instante t: cuánto (k), hacia qué punto de la
+       *  pantalla del celular (f) y cuánto se lleva ese punto al centro (m). Entra
+       *  y sale suave; si un acercamiento sigue a otro, la cámara pasa de uno al otro. */
+      const ENTRA = 0.45
+      let ZK = null
+      function clavesZoom() {
+        const K = [{ t: 0, k: 1, f: [195, 333], m: 0 }]
+        const zs = G.zooms
+        zs.forEach((z, i) => {
+          const prev = K[K.length - 1]
+          if (prev.k === 1) K.push({ t: z.t0, k: 1, f: z.foco, m: 0 })
+          K.push({ t: z.t0 + ENTRA, k: z.k, f: z.foco, m: 1 })
+          const sig = zs[i + 1]
+          if (sig && sig.t0 <= z.t1 + 0.05) {
+            K.push({ t: sig.t0, k: z.k, f: z.foco, m: 1 }) // sigue en el siguiente
+            return
+          }
+          if (z.seco) {
+            K.push({ t: z.t1 - 0.001, k: z.k, f: z.foco, m: 1 }, { t: z.t1, k: 1, f: z.foco, m: 0, corte: true })
+          } else {
+            K.push({ t: z.t1 - ENTRA, k: z.k, f: z.foco, m: 1 }, { t: z.t1, k: 1, f: z.foco, m: 0 })
+          }
+        })
+        return K
+      }
+      function zoomEn(t) {
+        ZK ??= clavesZoom()
+        let i = 0
+        while (i + 1 < ZK.length && ZK[i + 1].t <= t) i++
+        const a = ZK[i]
+        const b = ZK[i + 1]
+        if (!b || b.corte) return a
+        const p = suave((t - a.t) / Math.max(1e-6, b.t - a.t))
+        return {
+          k: a.k + (b.k - a.k) * p,
+          f: [a.f[0] + (b.f[0] - a.f[0]) * p, a.f[1] + (b.f[1] - a.f[1]) * p],
+          m: a.m + (b.m - a.m) * p,
+        }
+      }
+      /** A dónde se lleva el punto enfocado: el centro de lo que TikTok deja libre. */
+      const CENTRO_ZOOM = [520, 800]
+
+      /** Pone en el contexto la transformación del celular: desde ahí se dibuja en
+       *  píxeles de la pantalla del celular. Devuelve la escala total. */
       function aplicarCamara(ctx, t) {
         const cam = G.camara.claves[0]
         const W = G.pantalla.width
         const H = G.pantalla.height
         const m = movimiento(t)
+        const z = zoomEn(t)
         const cx = cam.tx + (cam.k * W) / 2
         const cy = cam.ty + (cam.k * H) / 2
+        // dónde cae el foco sin acercamiento (con la deriva mínima del plano)
+        const fx = cx + (cam.tx + z.f[0] * cam.k - cx) * m.s
+        const fy = cy + (cam.ty + z.f[1] * cam.k - cy) * m.s
         ctx.setTransform(1, 0, 0, 1, 0, 0)
-        ctx.translate(cx + m.dx, cy + m.dy)
-        ctx.rotate((m.giro * Math.PI) / 180)
+        // el acercamiento: escala alrededor del foco y lo lleva al centro
+        ctx.translate(fx + (CENTRO_ZOOM[0] - fx) * z.m, fy + (CENTRO_ZOOM[1] - fy) * z.m)
+        ctx.scale(z.k, z.k)
+        ctx.translate(-fx, -fy)
+        // el encuadre base, con la deriva mínima del plano
+        ctx.translate(cx, cy)
         ctx.scale(m.s, m.s)
         ctx.translate(-cx, -cy)
         ctx.transform(cam.k, 0, 0, cam.k, cam.tx, cam.ty)
-        return { escala: cam.k * m.s, m }
+        return { escala: cam.k * m.s * z.k, m: { ...m, z: r(z.k), fx: r(z.f[0]), mm: r(z.m) } }
       }
 
       /** El celular, con lo poco que pasa sobre su pantalla. */
@@ -375,7 +427,7 @@
         const W = G.pantalla.width
         const H = G.pantalla.height
         const { escala, m } = aplicarCamara(ctx, t)
-        firma.push(toma, r(m.dx), r(m.dy), r(m.giro), r(m.s))
+        firma.push(toma, r(m.s), m.z, m.fx, m.mm)
         const cuerpo = () => (ctx.beginPath(), ctx.roundRect(0, 0, W, H, 26))
         ctx.save()
         ctx.shadowColor = 'rgba(35, 32, 25, 0.22)'

@@ -21,6 +21,15 @@ export function guionCompleto() {
   const cap = JSON.parse(readFileSync(join(TMP, 'capturas.json'), 'utf8'))
   g.toques = g.toques.map((q) => ({ ...q, ...cap.toques[q.id] }))
   g.cajas = cap.cajas ?? {}
+  // el foco de cada acercamiento, en píxeles de la pantalla del celular
+  g.zooms = (g.zooms ?? []).map((z) => {
+    let f = z.foco
+    if (typeof f === 'string') {
+      const c = g.cajas[f]
+      f = c ? [c.x + c.w / 2, c.y + c.h / 2] : [cap.toques[f].x, cap.toques[f].y]
+    }
+    return { ...z, foco: f }
+  })
   g.escala = ESCALA
   g.T = T
   g.camara = construirCamara(g)

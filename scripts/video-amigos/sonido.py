@@ -8,7 +8,7 @@ con ninguna canción:
   · toque    el dedo sobre la pantalla: un clic
   · tecla    una letra tipeada: un clic chiquito
   · whoosh   un corte de plano: aire que pasa
-  · abre     se abre o se cierra un panel: aire corto
+  · abre     se abre o se cierra un panel, o la cámara se acerca: aire corto
   · aprobar  el año entero en verde: una ráfaga de tics, uno por materia
 
 Todo sale de senos y ruido con numpy.

@@ -79,82 +79,87 @@ export function construirGuion() {
   sonido.push({ t: gancho.puntos.t, tipo: 'aprobar', cuantas: gancho.puntos.cuantos })
   for (const c of gancho.dos.chips) sonido.push({ t: c.t, tipo: 'pop' })
 
+  // ── Acercamientos ──
+  // Lo que se está haciendo lo cuenta la cámara: se acerca al lugar del toque,
+  // muestra el resultado y vuelve. foco = un toque (por su id), una caja de la
+  // captura (por su nombre) o un punto [x, y] de la pantalla del celular.
+  // `seco`: termina en un corte (no se aleja, salta). Si uno empieza justo cuando
+  // termina el anterior, la cámara pasa de uno al otro sin alejarse.
+  const zooms = []
+  const zoom = (t0, t1, foco, k, op = {}) => {
+    zooms.push({ t0: r3(t0), t1: r3(t1), foco, k, ...op })
+  }
+
   // ── 1 · El arranque, sin volver arriba: una materia con el selector de estado,
   // el año entero de un toque, y bajar a lo disponible ──
   corre = EXTRA_PRESENTACION
   const app = T(2)
   corte(app)
   toma(app, 'inicio')
-  frase(T(2, 0.25), T(4, 1.5), 'Marcá lo que aprobaste')
   recorrido(T(2, 0.75), 'baja1')
+  zoom(T(2, 2.25), T(3, 2), [190, 225], 1.6) //     la materia y su selector de estado
   toque(T(2, 3), 'materia')
   toma(T(2, 3) + 0.1, 'selector') // Pendiente · Cursando · Pendiente de final · Aprobada
   sonido.push({ t: T(2, 3) + 0.1, tipo: 'abre' })
   toque(T(3, 1), 'aprobada')
   toma(T(3, 1) + 0.1, 'materia-ok')
+  zoom(T(3, 2), T(4, 0.75), [215, 150], 1.45) //   y el año entero, de un toque
   const aprobar = T(3, 3)
   toque(aprobar, 'aprobar')
   toma(aprobar + 0.1, 'anio1')
   sonido.push({ t: aprobar + 0.1, tipo: 'aprobar', cuantas: 10 })
   recorrido(T(4, 1), 'baja2')
-  frase(T(4, 1.5), T(5, 2), 'Lo que ya podés cursar')
+  frase(T(4, 2), T(5, 2), 'Lo que ya podés cursar')
 
   // De acá en adelante, todo en sus compases de siempre, corrido.
   corre = EXTRA_PRESENTACION + EXTRA_ARRANQUE
 
   // ── 2 · El árbol de correlativas ──
+  zoom(T(4, 1.25), T(5, 2) + 0.1, [205, 500], 1.6, { seco: true }) // qué necesita y qué habilita
   toque(T(4, 2), 'corr')
   toma(T(4, 2) + 0.1, 'corr')
-  frase(T(4, 2), T(5, 2), 'Qué necesita y qué habilita')
   toque(T(5, 2), 'verArbol')
   const arbol = T(5, 2) + 0.1
   toma(arbol, cuadro('arbol', 0))
   corte(arbol)
-  recorrido(T(5, 3), 'arbol') // la cadena de Cálculo I, de 2° a 4° año
-  frase(T(5, 2), T(6, 3), 'Todo el árbol de correlativas')
+  recorrido(T(5, 3), 'arbol') // la cadena de Cálculo I, de 2° a 4° año (a lo ancho)
   // la interacción: se toca otra materia y el árbol muestra su cadena
+  zoom(T(6, 2), T(7, 0.5), 'otra', 1.45) //         se acerca a la materia que se toca
   toque(T(6, 3), 'otra')
   toma(T(6, 3) + 0.1, cuadro('otra', 0))
   recorrido(T(7, 0.5), 'otra')
-  frase(T(6, 3), T(8, 2), 'Tocás otra y ves su cadena')
+  zoom(T(7, 3), T(8, 2), [195, 622], 1.55, { seco: true }) // su ficha: necesita 2
 
-  // ── 3 · Amigos: los circulitos, con lupa ──
-  const lupas = [] // { t0, t1, img, caja, y }: un detalle ampliado que salta encima
-  const lupa = (t0, t1, img, caja, y) => {
-    lupas.push({ t0, t1, img, caja, y })
-    sonido.push({ t: t0, tipo: 'pop' })
-  }
+  // ── 3 · Amigos: los circulitos ──
   corte(T(8, 2))
   toma(T(8, 2), 'circulitos')
-  frase(T(8, 2), T(10), 'Qué amigos pueden cursarla')
+  frase(T(8, 2), T(10), 'Quién puede cursarla con vos')
+  zoom(T(8, 3), T(9, 3.5), [255, 150], 1.8) //       los circulitos, y sus nombres
   toque(T(9), 'comp')
   toma(T(9) + 0.1, 'circulitos-tip') // tocando los circulitos, los nombres
-  lupa(T(9, 0.75), T(10) - 0.15, 'circulitos-tip', 'circulitos', 1010)
 
   // ── 4 · Una solicitud de amistad, y la aceptás ──
   toque(T(10), 'amigos')
   toma(T(10) + 0.1, 'solicitud')
   sonido.push({ t: T(10) + 0.1, tipo: 'abre' })
-  frase(T(10), T(11), 'Agregate con tus compañeros')
-  lupa(T(10, 0.75), T(10, 3.4), 'solicitud', 'solicitud', 1020)
+  frase(T(10), T(12, 1.5), 'Agregate con tus compañeros')
+  zoom(T(10, 0.5), T(12, 1.75), 'solicitud', 1.6) //  la solicitud, y después las tarjetas
   toque(T(11), 'aceptar')
   toma(T(11) + 0.1, 'aceptada')
-  frase(T(11), T(12, 2), 'Cuántas materias comparten')
-  lupa(T(11, 1), T(12, 1.6), 'aceptada', 'tarjetas', 1040)
 
   // ── 5 · Un grupo: lo creás, invitás, y ven qué pueden cursar todos ──
   toque(T(12, 2), 'grupos')
   toma(T(12, 2) + 0.1, 'grupos')
-  frase(T(12, 2), T(14, 1), 'Armá un grupo de cursada')
   toque(T(13), 'crear')
   toma(T(13) + 0.1, cuadro('tipeo', 0))
+  zoom(T(13, 0.25), T(14, 0.5), [205, 150], 1.7) //   el nombre, tipeándose
   TIPEO.split('').forEach((_, i) => {
     const t = T(13, 1) + i * 0.12
     toma(t, cuadro('tipeo', i + 1))
     sonido.push({ t: r3(t), tipo: 'tecla' })
   })
   recorrido(T(13, 3), 'form')
-  frase(T(14, 1), T(15, 2), 'Invitá a tus amigos')
+  zoom(T(14, 0.5), T(15, 0.5), [210, 250], 1.4) //    a quién invitás
   ;[T(14, 1), T(14, 1.75), T(14, 2.5)].forEach((t, i) => {
     toque(t, `tilde${i + 1}`)
     toma(t + 0.08, `tilde-${i + 1}`)
@@ -165,8 +170,8 @@ export function construirGuion() {
   // Corte: aceptaron (en la app real, cada uno desde su pestaña Grupos).
   corte(T(15, 2))
   toma(T(15, 2), 'grupo')
-  frase(T(15, 2), T(18), 'Y ven qué pueden cursar todos')
   recorrido(T(16, 2), 'grupo')
+  zoom(T(17, 1), T(18) - 0.1, [195, 170], 1.45) //     lo que pueden cursar todos
 
   // ── 6 · Notas ──
   // (Sin la pestaña Inscripción: "anotate con un toque" parecía inscribirte de
@@ -177,7 +182,8 @@ export function construirGuion() {
   toque(T(18, 0.75), 'notas')
   toma(T(18, 0.75) + 0.1, 'notas')
   sonido.push({ t: T(18, 0.75) + 0.1, tipo: 'abre' })
-  frase(T(18, 0.75), T(19, 2), 'Y tu promedio, al día')
+  zoom(T(18, 1.5), T(19, 2), [195, 160], 1.75, { seco: true }) // el promedio
+  const lupas = []
 
   // ── 7 · El cierre ──
   const C0 = T(19, 2)
@@ -206,13 +212,13 @@ export function construirGuion() {
     { momento: 'Árbol', t: T(5), nota: 'qué necesita y qué habilita' },
     { momento: 'Árbol', t: T(6, 2), nota: 'la cadena de Cálculo I' },
     { momento: 'Árbol', t: T(8), nota: 'otra materia, su cadena' },
-    { momento: 'Amigos', t: T(9, 2.5), nota: 'circulitos, con lupa' },
-    { momento: 'Compañeros', t: T(10, 2), nota: 'la solicitud, con lupa' },
-    { momento: 'Amigos', t: T(12), nota: 'tarjetas, con lupa' },
+    { momento: 'Amigos', t: T(9, 2.5), nota: 'circulitos' },
+    { momento: 'Compañeros', t: T(10, 2), nota: 'la solicitud' },
+    { momento: 'Amigos', t: T(12), nota: 'tarjetas' },
     { momento: 'Grupo', t: T(13, 3.2), nota: 'el nombre' },
     { momento: 'Grupo', t: T(14, 2.9), nota: 'a quién invitás' },
     { momento: 'Grupo', t: T(17, 2), nota: 'qué pueden cursar todos' },
-    { momento: 'Notas', t: T(19) },
+    { momento: 'Notas', t: T(19, 1) },
     { momento: 'Cierre', t: DUR - 1.2 },
   ]
 
@@ -228,6 +234,7 @@ export function construirGuion() {
     tomas,
     titulos,
     lupas,
+    zooms,
     toques,
     gancho,
     cierre,
