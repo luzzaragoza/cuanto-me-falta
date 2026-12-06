@@ -121,7 +121,7 @@ Estos requerimientos pertenecen a la administración (`#admin`), que es un módu
 
 ## 2.6 Datos académicos
 
-Los planes viven en el backend y se cargan desde la administración (RF-23 a RF-32). Los cuatro planes originales viajan además en el bundle como **snapshot de arranque** (ADR-11), y están protegidos por tests de integridad automáticos (§6.3).
+Los planes viven en el backend y se cargan desde la administración (RF-23 a RF-32). Los planes del repo viajan además en el bundle como **snapshot de arranque** (ADR-11), y están protegidos por tests de integridad automáticos (§6.3).
 
 | Plan | Código | Materias | Correlativas | Optativas | Especiales | Títulos |
 |---|---|---|---|---|---|---|
@@ -129,5 +129,8 @@ Los planes viven en el backend y se cargan desde la administración (RF-23 a RF-
 | Lic. en Gestión de Tecnología de la Información (UADE) | 13121 | 41 | 20 | 4 | 0 | Licenciado en Gestión de TI (4.º) |
 | Tecnicatura Universitaria en Desarrollo de Software (UADE) | 1121 | 20 | 11 | 2 | 0 | Técnico Universitario en Desarrollo de Software (3.º) |
 | Lic. en Inteligencia Artificial y Ciencia de Datos (UADE) | 107425 | 39 | 23 | 3 | 0 | Técnico Universitario en Ciencia de Datos (3.º, 1.er cuatrimestre) · Licenciado en IA y Ciencia de Datos (4.º) |
+| Lic. en Administración de Empresas (UADE) | 424 | 41 | 22 | 5 | 4 | Técnico Universitario en Administración de Empresas (3.º, 1.er cuatrimestre) · Licenciado en Administración de Empresas (4.º) |
+| Lic. en Marketing (UADE) | 22224 | 41 | 26 | 5 | 2 | Técnico Universitario en Marketing (3.º, 1.er cuatrimestre) · Licenciado en Marketing (4.º) |
+| Lic. en Comercio Internacional (UADE) | 1924 | 41 | 26 | 4 | 2 | Técnico Universitario en Comercio Internacional (3.º, 1.er cuatrimestre) · Licenciado en Comercio Internacional (4.º) |
 
-En total: **152 materias** y **89 relaciones de correlatividad** verificadas.
+En total: **275 materias** y **163 relaciones de correlatividad** verificadas. En los planes de Ciencias Económicas, las materias que piden una cantidad de materias aprobadas (Consultoría, el Trabajo Integrador Final y, en Administración, Análisis Estratégico de Datos y Desarrollo Empresarial) se cargan como **especiales** (RN-05).

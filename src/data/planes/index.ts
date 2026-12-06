@@ -4,6 +4,9 @@ import { ingInformatica } from './ing-informatica'
 import { gestionTecnologia } from './gestion-tecnologia'
 import { desarrolloSoftware } from './desarrollo-software'
 import { iaCienciaDatos } from './ia-ciencia-datos'
+import { administracion } from './administracion'
+import { marketing } from './marketing'
+import { comercioInternacional } from './comercio-internacional'
 
 // Registro de datos académicos.
 //
@@ -28,6 +31,9 @@ export const PLANES_BUNDLE: PlanDef[] = [
   gestionTecnologia,
   desarrolloSoftware,
   iaCienciaDatos,
+  administracion,
+  marketing,
+  comercioInternacional,
 ].map((j) => PlanDef.exigir(j))
 
 const registro = Registro.inicial(new Registro(UNIVERSIDADES_BUNDLE, PLANES_BUNDLE))

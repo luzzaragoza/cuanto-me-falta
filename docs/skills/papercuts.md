@@ -50,3 +50,12 @@ Cada uno tiene un número (PC-NNN, el siguiente al último), la skill y su versi
 - Qué pasó: las fixtures estaban fijas (sin invitaciones); habría que editar `fixtures.mjs` para un solo caso.
 - Qué lo arreglaría: un módulo opcional que reciba `db` y lo modifique antes de abrir la app.
 - Cómo lo esquivé: no hizo falta; se agregó en el momento.
+
+### PC-006 · probar-pantallas@2 · Cambiar de carrera vuelve siempre a Informática
+- Fecha: 2026-12-06
+- Estado: arreglado (PR de las carreras de Económicas) → `fixtures.mjs` siembra la carrera solo si no hay una elegida.
+- Qué intenté: capturar las carreras nuevas eligiéndolas en el selector.
+- Qué esperaba: ver el plan de la carrera elegida.
+- Qué pasó: elegir carrera recarga la página, y el script de arranque de las fixtures volvía a guardar `uade-ing-informatica` en cada carga.
+- Qué lo arreglaría: sembrar `cmf-plan-activo` solo cuando no existe, como ya se hacía con el avance.
+- Cómo lo esquivé: no hizo falta; se arregló en el momento.

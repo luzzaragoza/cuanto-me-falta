@@ -6,17 +6,17 @@ La aplicación maneja el dato más sensible de un estudiante — su avance real 
 
 | Nivel | Herramienta | Qué protege | Cantidad |
 |---|---|---|---|
-| Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 403 tests |
-| Integridad de datos | Vitest | Que los planes **reales** del repo pasen el validador sin errores | 10 tests |
+| Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 432 tests |
+| Integridad de datos | Vitest | Que los planes **reales** del repo pasen el validador sin errores | 16 tests |
 | End-to-end | Playwright (Chromium) | Los flujos reales del usuario en el navegador, en escritorio y en teléfono | 26 escenarios |
 | Estático | TypeScript estricto + oxlint | Tipos y errores de código antes de ejecutar | — |
 | Skills de los agentes | `npm run lint:skills` | Que cada skill de `.claude/skills` tenga cuándo usarla, pasos numerados, tabla "Si algo falla", spec y evals ([11-skills](11-skills.md)) | 3 skills |
 
-En total, **447 tests automatizados** (421 de Vitest y 26 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
+En total, **474 tests automatizados** (448 de Vitest y 26 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
 
 > El comando que chequea los tipos es **`tsc -b`**, no `tsc --noEmit`: el `tsconfig.json` raíz es *solution-style* (`"files": []` + referencias), así que `--noEmit` sale en cero **sin mirar una línea**. Es el que corre `npm run build`.
 
-## 6.2 Tests unitarios (403)
+## 6.2 Tests unitarios (432)
 
 Gracias a que el dominio es TypeScript puro y orientado a objetos (ADR-03 y ADR-13), se testea sin navegador y en milisegundos:
 
@@ -43,11 +43,11 @@ Gracias a que el dominio es TypeScript puro y orientado a objetos (ADR-03 y ADR-
 - **Optativas (5, `optativas.test.ts`):** la lista de UADE de cada carrera (Anexo I RD 89/25): hay una para cada plan con optativas y ninguna de un plan que no existe, las cantidades son las del PDF sin los nombres repetidos, cada una con código válido y nombre sin quedar en mayúsculas ni pasarse del largo, el orden alfabético castellano (la Á va con la A) y el buscador (sin tildes ni mayúsculas, por palabras o por código).
 - **`Analytics` (5):** la decisión de la medición de retención (`decidirSesion`) para una app "de mirar", donde el valor es volver aunque no se edite nada: el día activo se cuenta una vez por jornada, y el `regreso` (volver otro día habiendo armado el plan) una sola vez en la vida — quien nunca marcó una materia no cuenta como regreso.
 
-## 6.3 Tests de integridad de datos académicos (10)
+## 6.3 Tests de integridad de datos académicos (16)
 
 Los planes se cargan a mano; estos tests convierten cada error de carga en un build rojo. Las **reglas** viven en `src/lib/validarPlan.ts` (ADR-11) porque las comparten tres lugares: el CI, el editor de planes (un plan con errores no se puede publicar) y el arranque de la app (un plan que llega del backend roto se descarta antes de dibujarse). Que cada regla salte cuando corresponde se prueba en `validarPlan.test.ts` con planes roto a propósito; acá se verifica lo otro: que **los planes reales del repo estén limpios**.
 
-Dos verificaciones cubren el registro completo (los ids de plan son únicos; el plan por defecto existe) y, para cada uno de los cuatro planes (2 × 4 = 8):
+Dos verificaciones cubren el registro completo (los ids de plan son únicos; el plan por defecto existe) y, para cada uno de los siete planes (2 × 7 = 14):
 
 1. **`validarPlan` no reporta ningún error** — cubre de una las trece reglas: sin códigos duplicados, sin materias vacías o con cuatrimestre inválido, cada correlativa apunta a materias que existen, ninguna es correlativa de sí misma, sin correlativas duplicadas, **sin ciclos** (un ciclo haría la carrera imposible de cursar), **toda correlativa a un cuatrimestre anterior** (invariante del árbol: una fila por cuatrimestre → toda flecha fluye hacia abajo), ninguna optativa en el grafo (RN-05), y títulos que apuntan a años y cuatrimestres existentes. Cuando falla, el mensaje dice qué regla y en qué materias.
 2. **Ningún aviso inesperado** — los avisos no bloquean, pero uno nuevo (fuera de "nombres repetidos", "sin títulos" y "año salteado") significa que un dato cambió y hay que decidir si está bien.
@@ -94,7 +94,7 @@ Cada push a `main` dispara el pipeline en GitHub Actions. El **gate de calidad**
 %% svg:pipeline
 flowchart LR
     P["push a main"] --> L["lint · oxlint"]
-    L --> U["unit + integridad · vitest · 421"]
+    L --> U["unit + integridad · vitest · 448"]
     U --> E["end-to-end · Playwright · 26"]
     E --> B["build · tsc + Vite"]
     B --> D["deploy · GitHub Pages"]
