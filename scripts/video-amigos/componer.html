@@ -111,18 +111,36 @@
         border-radius: 8px;
         padding: 0 8px;
       }
+      /* La presentación de la app: sola, centrada y grande, cuando se va el gancho. */
+      #g-pregunta,
+      #g-marca {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 150px 160px 110px;
+      }
       #g-marca svg {
         transform-origin: 50% 50%;
+        filter: drop-shadow(0 14px 30px rgba(35, 32, 25, 0.18));
       }
-      #g-marca {
-        margin-top: 70px;
-        display: flex;
-        align-items: center;
-        gap: 22px;
+      #g-nombre {
+        margin-top: 44px;
         font-family: 'Fraunces', serif;
-        font-size: 64px;
-        line-height: 72px;
-        font-weight: 800;
+        font-size: 112px;
+        line-height: 118px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+      #g-lema {
+        margin-top: 30px;
+        font-size: 46px;
+        line-height: 56px;
+        font-weight: 600;
+        color: var(--marca);
       }
       #c-marca {
         display: flex;
@@ -179,14 +197,17 @@
       <canvas id="lupas" width="1080" height="1920"></canvas>
       <div id="titulo"><span></span></div>
       <div id="gancho" class="pantalla">
-        <div id="g-uno"></div>
-        <div id="g-dos"></div>
+        <div id="g-pregunta">
+          <div id="g-uno"></div>
+          <div id="g-dos"></div>
+        </div>
         <div id="g-marca">
-          <svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="230" height="230" aria-hidden="true">
             <rect x="4" y="4" width="92" height="92" rx="22" fill="#ffe45c" />
             <path class="trazo" transform="translate(21.95 64.73) scale(0.083)" fill="#24388a" />
           </svg>
-          <span></span>
+          <div id="g-nombre"></div>
+          <div id="g-lema"></div>
         </div>
       </div>
       <div id="cierre" class="pantalla">
@@ -262,7 +283,8 @@
           dos = dos.replace(new RegExp(`${c.texto}([,?]?( y)?)`), `<span class="g-chip" data-i="${i}" style="white-space:nowrap"><b>${c.texto}</b>$1</span>`)
         })
         $('#g-dos').innerHTML = dos
-        $('#g-marca span').textContent = g.marca.texto
+        $('#g-nombre').textContent = g.marca.texto
+        $('#g-lema').textContent = g.lema.texto
         const C = G.cierre
         $('#c-marca span').textContent = C.marca.texto
         $('#c-gratis').textContent = C.gratis.texto
@@ -404,13 +426,19 @@
           grupo.style.opacity = t < c.t ? 0 : r(clamp((t - c.t) / 0.08))
           return popup(grupo.querySelector('b'), t, c.t, 0.2, 0.38)
         })
-        // el logo salta girando, y el nombre lo sigue
+        // se va la pregunta (sube y se desvanece) y entra la app: el logo salta,
+        // el nombre lo sigue y la línea de abajo aparece después
         const dM = t - g.marca.t
-        const giro = dM < 0 ? -25 : r(-25 * (1 - sale(dM / 0.5)))
-        const eM = popup($('#g-marca svg'), t, g.marca.t, 0.2, 0.5, `rotate(${giro}deg)`)
-        const eN = popup($('#g-marca span'), t, g.marca.t + 0.1, 0.6, 0.4)
+        const sale_ = clamp(dM / 0.25)
+        $('#g-pregunta').style.opacity = r(1 - sale_)
+        $('#g-pregunta').style.transform = `translateY(${r(-40 * sale(sale_))}px)`
+        const eM = popup($('#g-marca svg'), t, g.marca.t + 0.1, 0.3, 0.5)
+        const eN = popup($('#g-nombre'), t, g.marca.t + 0.3, 0.7, 0.45)
+        const vL = vida(t, g.lema.t, fin + 1, 0.3, 0.2, 14)
+        pon($('#g-lema'), vL)
         $('#g-marca').style.opacity = dM < 0 ? 0 : 1
-        firma.push('g', o, e1, v2.o, v2.y, ...chips, eM, eN, giro)
+        const giro = r(sale_)
+        firma.push('g', o, e1, v2.o, v2.y, ...chips, eM, eN, giro, vL.o, vL.y)
       }
 
       /** La lupa: un detalle de la pantalla, ampliado, que salta encima del celular.

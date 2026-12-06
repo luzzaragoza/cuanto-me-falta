@@ -47,19 +47,22 @@ export function construirGuion() {
   const frase = (t0, t1, texto) => titulos.push({ t0, t1: t1 - 0.12, texto })
 
   // ── 0 · El gancho: todo entra "saltando" (pop-up con rebote), cada cosa con su pop ──
+  // Dos tiempos: la pregunta (el gancho) y, sola en la pantalla, la app.
   const gancho = {
     uno: { t: T(0, 0.25), texto: '¿Vas a la UADE?' },
     dos: {
-      t: T(0, 2),
+      t: T(0, 1.75),
       texto: '¿Te perdés con el plan, las correlativas y con quién cursar?',
       // lo resaltado salta de a uno
       chips: [
-        { texto: 'el plan', t: T(0, 2.75) },
-        { texto: 'las correlativas', t: T(0, 3.5) },
-        { texto: 'con quién cursar', t: T(1, 0.25) },
+        { texto: 'el plan', t: T(0, 2.5) },
+        { texto: 'las correlativas', t: T(0, 3.1) },
+        { texto: 'con quién cursar', t: T(0, 3.7) },
       ],
     },
-    marca: { t: T(1, 1.75), texto: '¿Cuánto me falta?' },
+    // la presentación: el gancho se va y entra la app, en grande
+    marca: { t: T(1, 0.75), texto: '¿Cuánto me falta?' },
+    lema: { t: T(1, 1.75), texto: 'Todo tu plan de UADE, en una app' },
   }
   sonido.push({ t: gancho.uno.t, tipo: 'golpe' }, { t: gancho.marca.t, tipo: 'marca' })
   for (const c of gancho.dos.chips) sonido.push({ t: c.t, tipo: 'pop' })
