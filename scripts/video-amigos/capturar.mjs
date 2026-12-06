@@ -14,6 +14,8 @@ import { createServer } from 'vite'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { simularBackend, ENV, YO } from './simulado.mjs'
+import { hacerAvatares } from './avatares.mjs'
+import { readFileSync } from 'node:fs'
 import { CUADROS, PANTALLA, TIPEO } from './guion.mjs'
 import { ROOT, TMP, CHROMIUM } from './rutas.mjs'
 
@@ -25,12 +27,12 @@ const NOTAS = {
   '3.3.121': 8, '3.2.178': 7, '3.4.072': 7, '3.1.024': 8, '3.1.051': 7,
 }
 
-function sembrar(nombre) {
-  localStorage.setItem('plan-uade-v3', JSON.stringify({ states: {}, notas: {}, optNames: {}, custom: [], profile: { name: nombre, photo: '' } }))
+function sembrar([nombre, foto]) {
+  localStorage.setItem('plan-uade-v3', JSON.stringify({ states: {}, notas: {}, optNames: {}, custom: [], profile: { name: nombre, photo: foto } }))
   localStorage.setItem('cmf-plan-activo', 'uade-ing-informatica')
   // los Términos ya aceptados (versión vigente): sin el modal de consentimiento
-  localStorage.setItem('cmf-consent', JSON.stringify({ version: '2026-12-03', fecha: '2026-12-01T00:00:00Z' }))
-  localStorage.setItem('cmf-privacidad-avisada', '2026-12-03')
+  localStorage.setItem('cmf-consent', JSON.stringify({ version: '2026-12-06', fecha: '2026-12-01T00:00:00Z' }))
+  localStorage.setItem('cmf-privacidad-avisada', '2026-12-06')
   for (const k of ['cmf-tour-visto', 'cmf-aviso-sync', 'cmf-aviso-ios']) localStorage.setItem(k, '1')
 }
 
@@ -44,8 +46,11 @@ export async function capturar() {
   const ctx = await browser.newContext({ viewport: PANTALLA, deviceScaleFactor: 3, isMobile: true, hasTouch: true })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.error('app:', e.message))
-  await page.addInitScript(sembrar, YO.nombre)
-  const base = await simularBackend(page)
+  // las fotos de perfil: animales; la propia (el panda) va en el perfil como data URL
+  const fotos = await hacerAvatares(join(TMP, 'avatares'))
+  const miFoto = `data:image/png;base64,${readFileSync(fotos.juli).toString('base64')}`
+  await page.addInitScript(sembrar, [YO.nombre, miFoto])
+  const base = await simularBackend(page, { fotos })
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
   await page.locator('.hero').waitFor()
   await page.evaluate(() => document.fonts.ready)
@@ -201,6 +206,18 @@ export async function capturar() {
   await page.waitForTimeout(800)
   await foto('circulitos')
   const prog2 = page.locator('[id="mat-3.4.074"]')
+  // Te anotás en Programación II: el selector de estado, "Cursando".
+  toques.prog = await centro(prog2.locator('.info'))
+  await prog2.locator('.info').click()
+  await page.locator('.spop').waitFor()
+  await page.waitForTimeout(450)
+  await foto('prog-selector')
+  const opCursando = page.locator('.spop .sp-opt', { hasText: /^Cursando/ })
+  toques.cursando = await centro(opCursando)
+  await opCursando.click()
+  await page.locator('.spop').waitFor({ state: 'detached' })
+  await page.waitForTimeout(500)
+  await foto('prog-cursando')
   const comp = prog2.locator('.comp')
   toques.comp = await centro(comp)
   await comp.click()
@@ -229,17 +246,6 @@ export async function capturar() {
   await page.waitForTimeout(900)
   await foto('aceptada')
   textos.amigos = await page.locator('.am-grid > li').allInnerTexts()
-  {
-    // Las dos primeras tarjetas, hasta el "en común" (el pack queda afuera de la lupa).
-    const tarjetas = page.locator('.am-grid > li')
-    const t1 = await tarjetas.nth(0).boundingBox()
-    const t2 = await tarjetas.nth(1).boundingBox()
-    const pill = await tarjetas.nth(0).locator('.gr-pill').boundingBox()
-    const caja = union([t1, t2])
-    caja.h = +(pill.y + pill.height + 3 - caja.y).toFixed(1) // justo debajo: el chip del pack queda afuera
-    cajas.tarjetas = caja
-  }
-
   const cuerpo = page.locator('.drawer-body')
   const scrollCuerpo = (y) => cuerpo.evaluate((c, top) => c.scrollTo({ top, behavior: 'instant' }), y)
   /** Hasta dónde scrollear el panel para que `loc` quede a `y` píxeles del borde de arriba del panel. */
@@ -315,6 +321,14 @@ export async function capturar() {
   await page.waitForTimeout(1000)
   await foto('notas')
   textos.promedio = (await page.locator('.np-num').innerText()).trim()
+
+  // ── 9. El inicio, para el cierre: cuánto te falta ──
+  await page.locator('.drawer button[aria-label="Cerrar"]').first().click({ force: true })
+  await page.waitForTimeout(800)
+  await ventana(0)
+  await page.waitForTimeout(900)
+  textos.hero = (await page.locator('.hero').innerText()).replace(/\s+/g, ' ').slice(0, 120)
+  await foto('hero')
 
   await browser.close()
   await server.close()

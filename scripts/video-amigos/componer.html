@@ -177,6 +177,29 @@
         font-weight: 600;
         color: var(--marca);
       }
+      /* el final: debajo del celular achicado */
+      #cierre {
+        justify-content: flex-start;
+        padding-top: 915px;
+      }
+      #c-titulo {
+        font-family: 'Fraunces', serif;
+        font-size: 74px;
+        line-height: 90px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        text-align: center;
+        white-space: nowrap;
+      }
+      #c-titulo span {
+        display: inline-block;
+      }
+      #c-titulo b {
+        display: inline-block;
+        padding: 0 14px 6px;
+        border-radius: 12px;
+        background: linear-gradient(var(--resalta), var(--resalta)) no-repeat left center;
+      }
       #c-marca {
         display: flex;
         flex-direction: column;
@@ -240,7 +263,7 @@
         background-clip: text;
       }
       #c-url {
-        margin-top: 30px;
+        margin-top: 24px;
       }
       #c-url b {
         display: inline-block;
@@ -294,13 +317,7 @@
         </div>
       </div>
       <div id="cierre" class="pantalla">
-        <div id="c-marca">
-          <svg viewBox="0 0 100 100" width="160" height="160" aria-hidden="true">
-            <rect x="4" y="4" width="92" height="92" rx="22" fill="#ffe45c" />
-            <path class="trazo" transform="translate(21.95 64.73) scale(0.083)" fill="#24388a" />
-          </svg>
-          <span></span>
-        </div>
+        <div id="c-titulo"></div>
         <div id="c-url"><b></b></div>
         <div id="c-boton">
           <span></span>
@@ -309,7 +326,6 @@
         <div id="c-pedido"></div>
         <div id="c-chico"></div>
       </div>
-      <div id="remate"><div id="r-uno"></div><div id="r-dos"></div></div>
     </div>
 
     <script>
@@ -375,10 +391,15 @@
         $('#g-lema').innerHTML = `${g.lema.texto}<b>${g.lema.resalta}</b>`
         $('#g-puntos').innerHTML = '<i></i>'.repeat(g.puntos.cuantos)
         const C = G.cierre
-        $('#c-marca span').textContent = C.marca.texto
+        // la pregunta: una línea por renglón, palabra por palabra; "a vos" resaltado
+        $('#c-titulo').innerHTML = C.titulo.lineas
+          .map((l) => {
+            const [antes] = l.split(C.titulo.resalta)
+            const palabras = (x) => x.trim().split(' ').map((w) => `<span>${w}</span>`).join(' ')
+            return `<div>${palabras(antes)} <b>${palabras(C.titulo.resalta)}</b></div>`
+          })
+          .join('')
         $('#c-boton span').textContent = C.boton.texto
-        $('#r-uno').textContent = G.remate.uno.texto
-        $('#r-dos').innerHTML = `<b><span>${G.remate.dos.texto}</span></b>`
         $('#c-url b').textContent = C.url.texto
         $('#c-pedido').textContent = C.pedido.texto
         $('#c-chico').textContent = C.chico.texto
@@ -400,72 +421,39 @@
 
       /** Pone en el contexto la transformación del celular: desde ahí se dibuja en
        *  píxeles de la pantalla del celular. Devuelve la escala total. */
-      /** El acercamiento en el instante t: cuánto (k), hacia qué punto de la
-       *  pantalla del celular (f) y cuánto se lleva ese punto al centro (m). Entra
-       *  y sale suave; si un acercamiento sigue a otro, la cámara pasa de uno al otro. */
-      const ENTRA = 0.45
-      let ZK = null
-      function clavesZoom() {
-        const K = [{ t: 0, k: 1, f: [195, 333], m: 0 }]
-        const zs = G.zooms
-        zs.forEach((z, i) => {
-          const prev = K[K.length - 1]
-          if (prev.k === 1) K.push({ t: z.t0, k: 1, f: z.foco, m: 0 })
-          K.push({ t: z.t0 + ENTRA, k: z.k, f: z.foco, m: 1 })
-          const sig = zs[i + 1]
-          if (sig && sig.t0 <= z.t1 + 0.05) {
-            K.push({ t: sig.t0, k: z.k, f: z.foco, m: 1 }) // sigue en el siguiente
-            return
-          }
-          if (z.seco) {
-            K.push({ t: z.t1 - 0.001, k: z.k, f: z.foco, m: 1 }, { t: z.t1, k: 1, f: z.foco, m: 0, corte: true })
-          } else {
-            K.push({ t: z.t1 - ENTRA, k: z.k, f: z.foco, m: 1 }, { t: z.t1, k: 1, f: z.foco, m: 0 })
-          }
-        })
-        return K
-      }
-      function zoomEn(t) {
-        ZK ??= clavesZoom()
+      /** La cámara: el encuadre en el instante t. Cada encuadre lleva un punto de
+       *  la pantalla del celular (f) a un punto del cuadro (en), con un acercamiento
+       *  (k, relativo al celular entero). Entre uno y otro la cámara se mueve suave,
+       *  sin pasar por el plano general; en un corte, salta. */
+      const CENTRO_ZOOM = [520, 800]
+      function encuadre(t) {
+        const E = G.encuadres
+        const estado = (e) => ({ k: e.k, f: e.foco, en: e.en ?? CENTRO_ZOOM })
+        if (!E.length || t < E[0].t) return E.length ? estado(E[0]) : { k: 1, f: [195, 333], en: CENTRO_ZOOM }
         let i = 0
-        while (i + 1 < ZK.length && ZK[i + 1].t <= t) i++
-        const a = ZK[i]
-        const b = ZK[i + 1]
-        if (!b || b.corte) return a
-        const p = suave((t - a.t) / Math.max(1e-6, b.t - a.t))
+        while (i + 1 < E.length && E[i + 1].t <= t) i++
+        const b = E[i]
+        const B = estado(b)
+        if (i === 0 || b.seco) return B
+        // desde dónde venía: el encuadre anterior (o donde estaba si no había llegado)
+        const A = encuadre(b.t - 1e-4)
+        const p = suave((t - b.t) / (b.dur ?? 0.55))
+        const mix = (x, y) => x + (y - x) * p
         return {
-          k: a.k + (b.k - a.k) * p,
-          f: [a.f[0] + (b.f[0] - a.f[0]) * p, a.f[1] + (b.f[1] - a.f[1]) * p],
-          m: a.m + (b.m - a.m) * p,
+          k: mix(A.k, B.k),
+          f: [mix(A.f[0], B.f[0]), mix(A.f[1], B.f[1])],
+          en: [mix(A.en[0], B.en[0]), mix(A.en[1], B.en[1])],
         }
       }
-      /** A dónde se lleva el punto enfocado: el centro de lo que TikTok deja libre. */
-      const CENTRO_ZOOM = [520, 800]
 
       /** Pone en el contexto la transformación del celular: desde ahí se dibuja en
        *  píxeles de la pantalla del celular. Devuelve la escala total. */
       function aplicarCamara(ctx, t) {
         const cam = G.camara.claves[0]
-        const W = G.pantalla.width
-        const H = G.pantalla.height
-        const m = movimiento(t)
-        const z = zoomEn(t)
-        const cx = cam.tx + (cam.k * W) / 2
-        const cy = cam.ty + (cam.k * H) / 2
-        // dónde cae el foco sin acercamiento (con la deriva mínima del plano)
-        const fx = cx + (cam.tx + z.f[0] * cam.k - cx) * m.s
-        const fy = cy + (cam.ty + z.f[1] * cam.k - cy) * m.s
-        ctx.setTransform(1, 0, 0, 1, 0, 0)
-        // el acercamiento: escala alrededor del foco y lo lleva al centro
-        ctx.translate(fx + (CENTRO_ZOOM[0] - fx) * z.m, fy + (CENTRO_ZOOM[1] - fy) * z.m)
-        ctx.scale(z.k, z.k)
-        ctx.translate(-fx, -fy)
-        // el encuadre base, con la deriva mínima del plano
-        ctx.translate(cx, cy)
-        ctx.scale(m.s, m.s)
-        ctx.translate(-cx, -cy)
-        ctx.transform(cam.k, 0, 0, cam.k, cam.tx, cam.ty)
-        return { escala: cam.k * m.s * z.k, m: { ...m, z: r(z.k), fx: r(z.f[0]), mm: r(z.m) } }
+        const e = encuadre(t)
+        const k = cam.k * e.k
+        ctx.setTransform(k, 0, 0, k, e.en[0] - e.f[0] * k, e.en[1] - e.f[1] * k)
+        return { escala: k, m: { z: r(e.k), fx: r(e.f[0]), mm: r(e.f[1]), en: r(e.en[1]) } }
       }
 
       /** El celular, con lo poco que pasa sobre su pantalla. */
@@ -477,7 +465,7 @@
         const W = G.pantalla.width
         const H = G.pantalla.height
         const { escala, m } = aplicarCamara(ctx, t)
-        firma.push(toma, r(m.s), m.z, m.fx, m.mm)
+        firma.push(toma, m.z, m.fx, m.mm, m.en)
         const cuerpo = () => (ctx.beginPath(), ctx.roundRect(0, 0, W, H, 26))
         ctx.save()
         ctx.shadowColor = 'rgba(35, 32, 25, 0.22)'
@@ -672,40 +660,33 @@
 
       function dibujarCierre(t, firma) {
         const C = G.cierre
-        // el remate: negro de golpe; después se corre hacia arriba y deja la placa
-        const R = G.remate
-        const corrido = sale((t - C.venta) / 0.5)
-        const enRemate = t >= R.t0 && corrido < 1
-        $('#remate').style.display = enRemate ? 'flex' : 'none'
-        if (enRemate) {
-          $('#remate').style.transform = `translateY(${r(-1920 * corrido)}px)`
-          const e1 = popup($('#r-uno'), t, R.uno.t, 0.6, 0.4)
-          const e2 = popup($('#r-dos'), t, R.dos.t, 0.5, 0.45)
-          const trazo = r(100 * suave((t - R.dos.t - 0.25) / 0.45))
-          $('#r-dos b').style.backgroundSize = `${trazo}% 100%`
-          $('#r-dos b span').style.backgroundImage = `linear-gradient(90deg, #1d1a15 ${trazo}%, #f7f3ea ${trazo}%)`
-          firma.push('r', r(corrido), e1, e2, trazo)
-        }
-        const oC = t >= C.venta ? 1 : 0
-        $('#cierre').style.opacity = oC
-        $('#cierre').style.display = oC ? 'flex' : 'none'
-        if (!oC) return
+        const on = t >= C.t0
+        $('#cierre').style.display = on ? 'flex' : 'none'
+        if (!on) return
         const fin = G.dur + 1
-        const partes = [
-          ['#c-marca', C.marca.t],
-          ['#c-url', C.url.t],
-          ['#c-pedido', C.pedido.t],
-          ['#c-chico', C.chico.t],
-        ]
-        for (const [sel, t0] of partes) {
-          const v = vida(t, t0, fin, 0.32, 0.2, 16)
-          pon($(sel), v)
-          firma.push(v.o, v.y)
-        }
-        const trazo = r(100 * suave((t - C.url.t - 0.05) / 0.5))
-        $('#c-url b').style.backgroundSize = `${trazo}% 100%`
+        // la pregunta: palabra por palabra, y el resaltador sobre "a vos"
+        const palabras = [...document.querySelectorAll('#c-titulo span')]
+        const ps = palabras.map((el, i) => {
+          const t0 = C.titulo.t + i * 0.12
+          el.style.opacity = t < t0 ? 0 : r(clamp((t - t0) / 0.12))
+          const dy = t < t0 ? 34 : r(34 * (1 - sale((t - t0) / 0.32)))
+          el.style.transform = `translateY(${dy}px)`
+          return dy
+        })
+        const tR = C.titulo.t + palabras.length * 0.12 + 0.1
+        const trazo = r(100 * suave((t - tR) / 0.4))
+        const res = $('#c-titulo b')
+        if (res) res.style.backgroundSize = `${trazo}% 100%`
+        const vU = vida(t, C.url.t, fin, 0.3, 0.2, 16)
+        pon($('#c-url'), vU)
+        const trazoU = r(100 * suave((t - C.url.t - 0.05) / 0.5))
+        $('#c-url b').style.backgroundSize = `${trazoU}% 100%`
         const eB = popup($('#c-boton'), t, C.boton.t, 0.6, 0.45)
-        firma.push('c', oC, trazo, eB)
+        const vP = vida(t, C.pedido.t, fin, 0.3, 0.2, 14)
+        pon($('#c-pedido'), vP)
+        const vC = vida(t, C.chico.t, fin, 0.3, 0.2, 12)
+        pon($('#c-chico'), vC)
+        firma.push('c', ...ps, trazo, vU.o, vU.y, trazoU, eB, vP.o, vP.y, vC.o, vC.y)
       }
 
       /** Dibuja el instante `t`. Devuelve una firma: si no cambia, el cuadro es igual. */
@@ -715,7 +696,7 @@
         for (const x of G.tomas) if (x.t <= t + 1e-6) toma = x.img
         dibujarFondo(t)
         firma.push(r(t)) // el fondo se mueve siempre: cada cuadro es distinto
-        const enApp = toma && t >= G.marcas.app && t < G.cierre.t0
+        const enApp = toma && t >= G.marcas.app
         await dibujarCelular(t, enApp ? toma : null, firma)
         await dibujarLupas(t, firma)
         const ti = G.titulos.find((x) => t >= x.t0 && t < x.t1)

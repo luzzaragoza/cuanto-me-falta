@@ -22,14 +22,14 @@ export function guionCompleto() {
   g.toques = g.toques.map((q) => ({ ...q, ...cap.toques[q.id] }))
   g.cajas = cap.cajas ?? {}
   // el foco de cada acercamiento, en píxeles de la pantalla del celular
-  g.zooms = (g.zooms ?? []).map((z) => {
-    let f = z.foco
-    if (typeof f === 'string') {
-      const c = g.cajas[f]
-      f = c ? [c.x + c.w / 2, c.y + c.h / 2] : [cap.toques[f].x, cap.toques[f].y]
-    }
-    return { ...z, foco: f }
-  })
+  // el foco de cada encuadre, en píxeles de la pantalla del celular
+  const foco = (f) => {
+    if (typeof f !== 'string') return f
+    const c = g.cajas[f]
+    return c ? [c.x + c.w / 2, c.y + c.h / 2] : [cap.toques[f].x, cap.toques[f].y]
+  }
+  g.encuadres = (g.encuadres ?? []).map((e) => ({ ...e, foco: foco(e.foco) }))
+
   g.escala = ESCALA
   g.T = T
   g.camara = construirCamara(g)

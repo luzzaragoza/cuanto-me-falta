@@ -8,10 +8,13 @@
 // La "base" tiene estado: si en la grabación se acepta una solicitud o se toca
 // "Anotarme al mismo", lo que se lee después ya lo incluye.
 //
-// Las personas son inventadas y van sin foto (con sus iniciales): no se usa la
-// cara de nadie.
+// Las personas son inventadas, y su foto de perfil es un animal (avatares.mjs):
+// no se usa la cara de nadie. Las fotos se sirven acá mismo, desde FOTOS.
 
 export const SUPABASE = 'https://fbrlgqwejleriephhovd.supabase.co'
+/** De dónde "vienen" las fotos de perfil (no existe: la simulación las sirve). */
+export const FOTOS = 'https://fotos.simuladas.test'
+const foto = (quien) => `${FOTOS}/${quien}.png`
 /** Para que la app arranque con la cuenta habilitada (el dev server no lee .env.production). */
 export const ENV = { VITE_SUPABASE_URL: SUPABASE, VITE_SUPABASE_ANON_KEY: 'sb_publishable_simulada' }
 
@@ -38,19 +41,21 @@ export const YO = { id: 'u-juli', nombre: 'Juli', email: 'juli@ejemplo.com' }
 function amigosIniciales() {
   return [
     {
-      user_id: 'u-sofi', estado: 'amigo', nombre: 'Sofi', email: 'sofi@ejemplo.com', foto: null,
+      user_id: 'u-sofi', estado: 'amigo', nombre: 'Sofi', email: 'sofi@ejemplo.com', foto: foto('sofi'),
       carreras: 'Ingeniería en Informática',
-      disponibles: [M.prog2, M.si2, M.fis1, M.calc1, M.poo, M.datos1],
+      // Sofi ya cursa Programación II y Cálculo I: en el plan aparece con el aro violeta ("La cursa")
+      disponibles: [M.si2, M.fis1, M.poo, M.datos1],
+      cursando: [M.prog2, M.calc1],
       actualizado_at: haceMinutos(12),
     },
     {
-      user_id: 'u-mati', estado: 'amigo', nombre: 'Mati', email: 'mati@ejemplo.com', foto: null,
+      user_id: 'u-mati', estado: 'amigo', nombre: 'Mati', email: 'mati@ejemplo.com', foto: foto('mati'),
       carreras: 'Ingeniería en Informática',
       disponibles: [M.prog2, M.calc1, M.poo, M.tele],
       actualizado_at: haceMinutos(40),
     },
     {
-      user_id: 'u-cami', estado: 'amigo', nombre: 'Cami', email: 'cami@ejemplo.com', foto: null,
+      user_id: 'u-cami', estado: 'amigo', nombre: 'Cami', email: 'cami@ejemplo.com', foto: foto('cami'),
       carreras: 'Lic. en Gestión de Tecnología de la Información',
       disponibles: [M.si2, M.so, M.poo, M.datos1],
       actualizado_at: haceMinutos(95),
@@ -59,7 +64,7 @@ function amigosIniciales() {
 }
 /** Quien te manda una solicitud: está desde el principio, esperando que la aceptes. */
 const NICO = {
-  user_id: 'u-nico', estado: 'recibida', nombre: 'Nico', email: 'nico@ejemplo.com', foto: null,
+  user_id: 'u-nico', estado: 'recibida', nombre: 'Nico', email: 'nico@ejemplo.com', foto: foto('nico'),
   carreras: 'Ingeniería en Informática',
   disponibles: [M.prog2, M.si2, M.fis1, M.poo],
   actualizado_at: haceMinutos(1),
@@ -105,7 +110,11 @@ function sesion() {
  * Prepara la página: siembra la sesión y contesta Supabase con la base de mentira.
  * Devuelve la base, para poder cambiarla durante la grabación (`base.aceptanInvitaciones()`).
  */
-export async function simularBackend(page, { log = false } = {}) {
+export async function simularBackend(page, { log = false, fotos = {} } = {}) {
+  await page.route(`${FOTOS}/**`, (r) => {
+    const quien = new URL(r.request().url()).pathname.replace(/^\//, '').replace(/\.png$/, '')
+    return fotos[quien] ? r.fulfill({ path: fotos[quien], contentType: 'image/png' }) : r.fulfill({ status: 404 })
+  })
   const base = {
     amigos: [...amigosIniciales(), { ...NICO }], // Nico te mandó una solicitud
     packs: packsIniciales(),
@@ -199,7 +208,11 @@ export async function simularBackend(page, { log = false } = {}) {
       return json(base.miembros)
     }
     if (p === '/rest/v1/grupo_invitacion') return json(base.invitaciones.map((x) => ({ grupo_id: x.grupo_id, para: x.para })))
-    if (p === '/rest/v1/rpc/fotos_de_mis_grupos' || p === '/rest/v1/rpc/mis_invitaciones_grupo') return json([])
+    if (p === '/rest/v1/rpc/fotos_de_mis_grupos') {
+      const fotos = base.amigos.filter((a) => a.foto).map((a) => ({ user_id: a.user_id, foto: a.foto }))
+      return json([...fotos, { user_id: YO.id, foto: foto('juli') }])
+    }
+    if (p === '/rest/v1/rpc/mis_invitaciones_grupo') return json([])
     // ── el resto: progreso, planes publicados… vacío y sin errores ──
     if (metodo === 'POST' || metodo === 'PATCH') return json([], 201)
     return json([])
