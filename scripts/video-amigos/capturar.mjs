@@ -98,6 +98,20 @@ export async function capturar() {
   await foto('inicio')
   const primero = page.locator('#plan .year').nth(0)
   await bajarVentana('baja1', await topDe(primero, 10))
+  // Una materia: se toca, se abre el selector de estado y se elige "Aprobada".
+  const fila = page.locator('[id="mat-3.4.069"]') // Fundamentos de Informática
+  toques.materia = await centro(fila)
+  await fila.click()
+  await page.locator('.spop').waitFor()
+  await page.waitForTimeout(450)
+  await foto('selector')
+  const opAprobada = page.locator('.spop .sp-opt', { hasText: 'Aprobada' })
+  toques.aprobada = await centro(opAprobada)
+  await opAprobada.click()
+  await page.locator('.spop').waitFor({ state: 'detached' })
+  await page.waitForTimeout(450)
+  await foto('materia-ok')
+  // Y el año entero, de un toque.
   const boton = primero.locator('.ybtn')
   toques.aprobar = await centro(boton)
   await boton.click()
@@ -159,6 +173,21 @@ export async function capturar() {
     const desde = await lienzo.evaluate((el) => el.scrollLeft)
     const hasta = desde + derecha - (l.x + l.width) + 24
     await recorrer('arbol', (p) => lienzo.evaluate((el, x) => el.scrollTo({ left: x, behavior: 'instant' }), desde + (hasta - desde) * p))
+  }
+  // Otra materia: se toca Ciencia de Datos y el árbol se corre a mostrar su cadena.
+  const otra = nodo('Ciencia de Datos')
+  toques.otra = await centro(otra)
+  await otra.click()
+  await page.waitForTimeout(700)
+  await foto('otra-000')
+  textos.otra = await page.locator('.tv-ficha').innerText().catch(() => '')
+  {
+    const previas = (await Promise.all(['Ingeniería de Datos II', 'Probabilidad y Estadística'].map((n) => nodo(n).boundingBox()))).filter(Boolean)
+    const l = await lienzo.boundingBox()
+    const minX = Math.min(...previas.map((b) => b.x))
+    const desde = await lienzo.evaluate((el) => el.scrollLeft)
+    const hasta = Math.max(0, desde - (l.x + 16 - minX))
+    await recorrer('otra', (p) => lienzo.evaluate((el, x) => el.scrollTo({ left: x, behavior: 'instant' }), desde + (hasta - desde) * p))
   }
   await page.locator('.tv-volver').click()
   await page.locator('.treeview').waitFor({ state: 'detached' })
