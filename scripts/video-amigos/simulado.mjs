@@ -67,10 +67,13 @@ const NICO = {
 
 /** Los packs de los amigos para el ciclo que viene. */
 function packsIniciales() {
+  // Sin materias: la ficha de un amigo no muestra "Se inscribió en…" (el video no
+  // muestra la inscripción, que se hace en el webcampus). El número queda como
+  // un detalle chico en la tarjeta.
   return [
-    { user_id: 'u-sofi', plan_id: PLAN, ciclo: CICLO, anio: 2, pack: '1478', materias: [M.prog2.c, M.si2.c, M.fis1.c, M.calc1.c, M.poo.c] },
-    { user_id: 'u-mati', plan_id: PLAN, ciclo: CICLO, anio: 2, pack: '1478', materias: [M.prog2.c, M.calc1.c, M.poo.c] },
-    { user_id: 'u-cami', plan_id: GESTION, ciclo: CICLO, anio: 2, pack: '2210', materias: [M.si2.c, M.so.c, M.poo.c] },
+    { user_id: 'u-sofi', plan_id: PLAN, ciclo: CICLO, anio: 2, pack: '1478', materias: [] },
+    { user_id: 'u-mati', plan_id: PLAN, ciclo: CICLO, anio: 2, pack: '1478', materias: [] },
+    { user_id: 'u-cami', plan_id: GESTION, ciclo: CICLO, anio: 2, pack: '2210', materias: [] },
   ]
 }
 /** Los números que cargó gente de tu carrera (sin nombres): llenan la lista del campo Pack. */

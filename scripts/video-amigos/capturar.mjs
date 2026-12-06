@@ -51,11 +51,20 @@ export async function capturar() {
   await page.waitForTimeout(1500)
 
   const toques = {}
+  const cajas = {} // de dónde sale cada lupa (en píxeles del celular)
   const textos = {} // lo que dice la app en cada toma, para comprobarlo
   const quieto = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
   const foto = async (nombre) => {
     await quieto()
     await page.screenshot({ path: join(OUT, `${nombre}.png`), animations: 'disabled' })
+  }
+  /** La caja que envuelve a varias (cada una, un boundingBox). */
+  const union = (bs) => {
+    const x = Math.min(...bs.map((b) => b.x))
+    const y = Math.min(...bs.map((b) => b.y))
+    const w = Math.max(...bs.map((b) => b.x + b.width)) - x
+    const h = Math.max(...bs.map((b) => b.y + b.height)) - y
+    return { x: +x.toFixed(1), y: +y.toFixed(1), w: +w.toFixed(1), h: +h.toFixed(1) }
   }
   const centro = async (loc) => {
     const b = await loc.boundingBox()
@@ -167,6 +176,18 @@ export async function capturar() {
   await ventana(y2) // un poco para arriba: vuelve la barra de Notas y Amigos
   await page.waitForTimeout(800)
   await foto('circulitos')
+  // Tocando los circulitos se ven los nombres.
+  const prog2 = page.locator('[id="mat-3.4.074"]')
+  const comp = prog2.locator('.comp')
+  toques.comp = await centro(comp)
+  await comp.click()
+  await page.waitForTimeout(500)
+  await foto('circulitos-tip')
+  const tip = await prog2.locator('.comp-tip').boundingBox()
+  const fila1 = await prog2.boundingBox()
+  const fila2 = await page.locator('[id="mat-3.4.207"]').boundingBox()
+  cajas.circulitos = union([fila1, fila2, ...(tip ? [tip] : [])])
+  textos.tip = await prog2.locator('.comp-tip').innerText()
   const tab = page.locator('.lat-tab-der')
   toques.amigos = await centro(tab)
   await tab.click({ force: true })
@@ -174,6 +195,34 @@ export async function capturar() {
   await page.waitForTimeout(1100)
   await foto('amigos')
   textos.amigos = await page.locator('.am-grid > li').allInnerTexts()
+  {
+    // Las dos primeras tarjetas, hasta el "en común" (el pack queda afuera de la lupa).
+    const tarjetas = page.locator('.am-grid > li')
+    const t1 = await tarjetas.nth(0).boundingBox()
+    const t2 = await tarjetas.nth(1).boundingBox()
+    const pill = await tarjetas.nth(0).locator('.gr-pill').boundingBox()
+    const caja = union([t1, t2])
+    caja.h = +(pill.y + pill.height + 3 - caja.y).toFixed(1) // justo debajo: el chip del pack queda afuera
+    cajas.tarjetas = caja
+  }
+  // La ficha de Sofi: lo que pueden cursar juntos.
+  const sofi = page.locator('.am-grid > li').first()
+  toques.sofi = await centro(sofi)
+  await sofi.locator('button').click({ force: true })
+  await page.locator('.am-hero').waitFor()
+  await page.waitForTimeout(900)
+  await foto('sofi')
+  textos.sofi = await page.locator('.am-stats').innerText()
+  {
+    const cuerpo = page.locator('.drawer-body')
+    const juntos = page.locator('.drawer-body h3, .drawer-body .gr-sub', { hasText: /cursar juntos/i }).first()
+    const hasta = await juntos.evaluate((el) => {
+      const c = document.querySelector('.drawer-body')
+      return Math.min(c.scrollHeight - c.clientHeight, c.scrollTop + el.getBoundingClientRect().top - c.getBoundingClientRect().top - 10)
+    })
+    await recorrer('sofi', (p) => cuerpo.evaluate((c, y) => c.scrollTo({ top: y, behavior: 'instant' }), hasta * p))
+    textos.juntos = await page.locator('.drawer-body').innerText().then((t) => t.match(/Pueden cursar juntos[^\n]*\n?\d*/i)?.[0] ?? '')
+  }
 
   // ── 6. Las notas ──
   await page.locator('.drawer button[aria-label="Cerrar"]').first().click({ force: true })
@@ -189,7 +238,7 @@ export async function capturar() {
 
   await browser.close()
   await server.close()
-  writeFileSync(join(TMP, 'capturas.json'), JSON.stringify({ toques, textos }, null, 1))
+  writeFileSync(join(TMP, 'capturas.json'), JSON.stringify({ toques, cajas, textos }, null, 1))
   console.log('✓ app grabada:', JSON.stringify(textos).replace(/\\n/g, ' ').slice(0, 900))
   return { toques, textos }
 }

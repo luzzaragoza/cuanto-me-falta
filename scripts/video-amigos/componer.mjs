@@ -20,6 +20,7 @@ export function guionCompleto() {
   const g = construirGuion()
   const cap = JSON.parse(readFileSync(join(TMP, 'capturas.json'), 'utf8'))
   g.toques = g.toques.map((q) => ({ ...q, ...cap.toques[q.id] }))
+  g.cajas = cap.cajas ?? {}
   g.escala = ESCALA
   g.T = T
   g.camara = construirCamara(g)

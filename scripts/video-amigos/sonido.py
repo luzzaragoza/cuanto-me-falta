@@ -3,7 +3,8 @@ en TikTok, así que acá van solo sonidos cortos y casi sin tono, para no chocar
 con ninguna canción:
 
   · golpe    cada frase del gancho: un golpe grave y suave
-  · marca    aparece el nombre de la app: un "pop"
+  · marca    aparece el nombre de la app: un "pop" con golpe
+  · pop      un pop-up (lo resaltado del gancho, una lupa)
   · toque    el dedo sobre la pantalla: un clic
   · whoosh   un corte de plano: aire que pasa
   · abre     se abre o se cierra un panel: aire corto
@@ -102,7 +103,10 @@ for e in guion["sonido"]:
     if tipo == "golpe":
         poner(golpe(), t, 0.7)
     elif tipo == "marca":
-        poner(pop(), t, 0.5)
+        poner(pop(), t, 0.55)
+        poner(golpe(), t, 0.35)
+    elif tipo == "pop":  # un pop-up (lo resaltado del gancho, una lupa)
+        poner(pop(), t, 0.42)
     elif tipo == "toque":
         poner(clic(), t, 0.45)
     elif tipo == "whoosh":
