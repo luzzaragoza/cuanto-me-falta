@@ -2,25 +2,27 @@
 
 ## 5.1 Identidad
 
-El nombre es la pregunta que todo estudiante se hace — **¿Cuánto me falta?** — y la aplicación entera está diseñada para responderla de un vistazo. La identidad visual se llama **Libreta** (noviembre de 2026): el plan de estudios como una libreta bien impresa. **Papel claro, tinta azul marino y un resaltador amarillo** — las tres cosas que cualquier estudiante tiene en la mochila. El tono de la interfaz es rioplatense e informal ("Marcá tus materias", "¿Cuánto me falta?"), porque le habla a estudiantes, de igual a igual; lo que la mantiene seria es la estructura: una grilla clara, jerarquía tipográfica y nada decorativo.
+El nombre es la pregunta que todo estudiante se hace — **¿Cuánto me falta?** — y la aplicación entera está diseñada para responderla de un vistazo. La identidad es la **original**, la de julio de 2026, que volvió en diciembre como identidad propia: **papel crema, tinta marrón casi negra, el dorado como color de la marca y la serif Fraunces** en los títulos y los números, con formas redondeadas. El tono de la interfaz es rioplatense e informal ("Marcá tus materias", "¿Cuánto me falta?"), porque le habla a estudiantes, de igual a igual; lo que la mantiene seria es la estructura: una grilla clara, jerarquía tipográfica y nada decorativo.
 
 Tres decisiones ordenan todo lo demás:
 
-1. **El amarillo es el resaltador, y no hace otra cosa.** Marca lo que importa *ahora*: cuánto llevás y lo que ya se puede cursar. Siempre es un fondo con tinta encima (en el titular, un trazo de resaltador debajo del número) —sobre el papel da 1,3:1, no se lee como texto ni como trazo—, y por eso el foco, los links y los botones son de tinta.
-2. **La materia es un casillero.** La misma forma —un cuadrado con la esquina apenas redondeada— es la casilla de cada fila, la celda del mapa de la carrera, el glifo de la leyenda y el ícono de la app. Lo único redondo es el avatar, porque es una persona y no una materia.
+1. **El dorado es la marca; el resaltador marca lo de ahora.** El dorado (`--oro`) es el número de cada año, el avatar y lo que se puede cursar. El resaltador (`--resalta`) es una pasada debajo del número del titular: siempre un fondo con tinta encima, nunca texto ni trazo. El foco, los links y los botones son de tinta.
+2. **Cada estado tiene una forma, y la materia es un punto.** En el mapa de la carrera y en la leyenda, cada materia es un círculo, y la forma dice el estado igual que el color (lleno, mitad, punto, vacío). Las filas del plan llevan a la izquierda la barra del color de su estado.
 3. **Los estados conservan su familia de color** (verde, naranja, violeta): quien ya usaba la aplicación no tuvo que aprender nada de nuevo.
 
-Libreta reemplaza a *Organic* (septiembre de 2026: crema, terracota, una serif de fantasía hasta en los botones y todo en forma de píldora), que se leía como una plantilla genérica y no como una herramienta.
+**La historia, en corto.** Julio: la identidad original. Septiembre: *Organic* (crema, terracota, una serif de fantasía hasta en los botones, todo en píldoras), que se leía como una plantilla genérica. Noviembre: *Libreta* (papel claro, tinta azul marino, resaltador amarillo, una sola familia tipográfica, ADR-17). Diciembre: vuelve la original (ADR-24), pero se queda con la estructura que se mejoró en el medio.
 
-### En transición: vuelve la identidad original (diciembre de 2026)
+### Cómo volvió la identidad original (diciembre de 2026)
 
-Una respuesta de la encuesta pidió volver "a la UI anterior: la fuente, los colores, las formas". La decisión fue recuperar la identidad **de julio** —la primera— como identidad propia de la app, sin perder lo que se mejoró después. Se aplica como un **tema** (`data-tema="original"` en `<html>`, en `src/styles/tema-original.css`), que es también la base de un futuro selector de temas, y se extiende de a una pantalla:
+Una respuesta de la encuesta pidió volver "a la UI anterior: la fuente, los colores, las formas". La decisión fue recuperar la identidad **de julio** —la primera— como identidad propia de la app, sin perder lo que se mejoró después. Se aplica como un **tema** (`data-tema="original"` en `<html>`, en `src/styles/tema-original.css`), que es también la base de un futuro selector de temas, y se extendió de a una pantalla hasta cubrir toda la app:
 
 - **Vuelve:** la serif **Fraunces** en los títulos y los números (el nombre, el avance, el "1°" dorado de cada año); el papel crema, la tinta marrón casi negra y el **dorado** como color de la marca en lugar del azul marino; lo disponible con borde punteado dorado y etiqueta en píldora; formas redondeadas (puntos en el mapa, glifo circular, leyenda en píldoras) y la barra de color a la izquierda de cada fila; los rótulos en versalitas espaciadas.
 - **Se queda:** la estructura de hoy (el titular "Llevás X de N", el mapa por año, el árbol destacado, los botones de Notas y Amigos, el interruptor del año) y **los colores de estado** (cursando violeta, final naranja), que son los medidos en `paleta.test.ts` y los que la gente ya aprendió. Tampoco vuelve la "pared pastel": las aprobadas llevan un verde apenas visible para que lo que está pasando hoy siga saltando a la vista.
-- **Alcance hoy:** toda la app: la parte del estudiante —inicio, Notas, Amigos y grupos, el árbol completo, la bienvenida, el tutorial, el perfil, el resumen en PDF y las páginas legales— y la administración. Los colores y las fuentes se redefinen sobre `:root`; el resto del archivo son las piezas que cambian de forma. Vos, sin foto, sos un círculo dorado; tus amigos sin foto, uno tostado con la inicial en tinta.
+- **Alcance:** toda la app: la parte del estudiante —inicio, Notas, Amigos y grupos, el árbol completo, la bienvenida, el tutorial, el perfil, el resumen en PDF y las páginas legales— y la administración. Los colores y las fuentes se redefinen sobre `:root`; el resto del archivo son las piezas que cambian de forma. Vos, sin foto, sos un círculo dorado; tus amigos sin foto, uno tostado con la inicial en tinta.
 - **La administración también (5-dic):** el tema lo pone `Root`, arriba de las dos pantallas. Cabecera con la regla de tinta, la universidad y cada carrera en Fraunces, cada plan con la barra de su estado a la izquierda (verde publicado, dorado con cambios sin publicar, gris sin publicar), etiquetas en píldora y versalitas, «+ Plan nuevo» en dorado punteado, cada año del editor con su número dorado, y el cupo de planes en puntos dorados.
 - **El logo no cambia:** el casillero amarillo con el ¿ azul marino es la personalidad de la app y queda así en cualquier tema. Tiene sus propios colores (`--logo-fondo`, `--logo-trazo`), que no dependen de la tinta ni del resaltador de la interfaz.
+- **La imagen de compartir también (6-dic):** el preview que aparece al mandar el link por WhatsApp (`public/og.png`) es el tablero de la app con su CSS real: `scripts/gen-icons.mjs` carga `global.css` y `tema-original.css` y arma el mismo markup. Si cambia el diseño, se vuelve a correr el script y la imagen lo sigue.
+- **El nombre instalado va sin signos:** la app instalada se llama «Cuánto me falta» (`manifest.webmanifest`). Windows no admite «?» en el nombre de un acceso directo y lo borraba, así que quedaba «¿Cuánto me falta». La pregunta con sus dos signos sigue en el título de la página y en el preview.
 - **El resumen en PDF habla igual:** papel blanco (es para imprimir; el crema va en las tarjetas), el nombre y los números en Fraunces, el avance con la pasada de resaltador dorado, los títulos del plan en dorado (son el premio), cada año con su número dorado y «AÑO» en versalitas, círculos en la leyenda y, arriba a la derecha, el logo de verdad: el casillero con el ¿ y el nombre en tinta. Sigue entrando en una carilla (lo mide el e2e).
 
 ![Pantalla principal](captura-app.png)
@@ -29,28 +31,31 @@ Una respuesta de la encuesta pidió volver "a la UI anterior: la fuente, los col
 
 | Fuente | Rol | Uso |
 |---|---|---|
-| **Archivo** (sans, variable) | Toda la interfaz | Texto, botones y formularios en su ancho normal; títulos y números grandes en negrita y un 8 % más ancha |
+| **Fraunces** (serif, variable) | La voz | Títulos, el nombre, el avance y los números grandes (`--display`) |
+| **Archivo** (sans, variable) | Toda la interfaz | Texto, botones, formularios, etiquetas y versalitas |
 | **Chivo Mono** (mono) | Datos técnicos | Códigos de materia (ej. `3.4.069`), versión de la app |
 
-Las dos son de **Omnibus-Type**, una fundidora argentina, y se cargan desde Google Fonts con `display=swap` para no bloquear el renderizado. Que sea **una sola familia** es deliberado: la voz de los títulos no es otra fuente sino la misma, más pesada y más ancha (`--display-ancho`). Los botones usan siempre la tipografía de texto: un botón dice qué hace, no hace de título.
+Archivo y Chivo Mono son de **Omnibus-Type**, una fundidora argentina; las tres se cargan desde Google Fonts con `display=swap` para no bloquear el renderizado. La serif va solo donde la app **habla** (títulos y números); todo lo que se toca o se lee de corrido es Archivo. Los botones usan siempre la tipografía de texto: un botón dice qué hace, no hace de título. (Con Libreta la voz era la misma Archivo, más pesada y más ancha: `--display-ancho` sigue existiendo y el tema la deja en `normal`.)
 
 El signo **¿** del ícono no es texto: es el contorno real del glifo de Archivo ExtraBold convertido a trazo (`src/components/Logo.tsx`), para que el logo sea idéntico en la app, en el favicon y en el ícono instalado, donde no hay ninguna fuente cargada.
 
 ## 5.3 Design tokens
 
-Todo el sistema vive como variables CSS al principio de `src/styles/global.css`, la única fuente de verdad: colores, tipografías, radios y sombras, con **cero colores literales** en el cuerpo del archivo (ADR-16). Ningún componente —tampoco los que dibujan el árbol o el logo desde TypeScript— escribe un color a mano; la única excepción es el logo de Google, que es una marca ajena.
+Todo el sistema vive como variables CSS: al principio de `src/styles/global.css` están los tokens base, y **`src/styles/tema-original.css` los redefine** sobre `:root[data-tema='original']`, que es el tema que usa hoy toda la app. Las tablas muestran el valor que se ve (el del tema) y, si cambia, el de la base: colores, tipografías, radios y sombras, con **cero colores literales** en el cuerpo del archivo (ADR-16). Ningún componente —tampoco los que dibujan el árbol o el logo desde TypeScript— escribe un color a mano; la única excepción es el logo de Google, que es una marca ajena.
 
 **Base**
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--paper` | `#f6f5f1` | Fondo general; también `theme-color` de la PWA |
+| `--paper` | `#f5f3ee` (base `#f6f5f1`) | Fondo general, crema; también `theme-color` de la PWA |
 | `--card` | `#ffffff` | Tarjetas, filas y superficies |
-| `--ink` | `#151b33` | Texto principal (15,6:1 sobre el papel) |
-| `--soft` | `#5b6173` | Texto secundario (5,7:1) |
-| `--line` | `#e3e1da` | Líneas y bordes suaves |
-| `--tinta` | `#24388a` | **Color de marca**: botones primarios, foco, links, lo elegido (10,5:1 sobre blanco) |
-| `--resalta` | `#ffe45c` | **El resaltador**: solo como fondo, con `--ink` encima (13,4:1) |
+| `--ink` | `#232019` (base `#151b33`) | Texto principal, tinta marrón casi negra |
+| `--soft` | `#6b655b` (base `#5b6173`) | Texto secundario |
+| `--line` | `#e4dfd4` (base `#e3e1da`) | Líneas y bordes suaves |
+| `--tinta` | `#2f2a22` (base `#24388a`) | Botones primarios, foco, links, lo elegido |
+| `--oro` / `--oro-tx` / `--oro-bg` | `#c39200` / `#8a6800` / `#fdf8ea` | **Color de la marca**: el número de cada año, el avatar, lo disponible |
+| `--resalta` | `#f1d27a` (base `#ffe45c`) | **El resaltador**: solo como fondo, con `--ink` encima |
+| `--logo-fondo` / `--logo-trazo` | `#ffe45c` / `#24388a` | El logo, igual en cualquier tema |
 
 **Estados y relaciones** — cada concepto tiene una terna `color / fondo / texto` para usarse en glifos, fondos y tipografía con contraste correcto:
 
@@ -66,13 +71,13 @@ Todo el sistema vive como variables CSS al principio de `src/styles/global.css`,
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--r-xs` | 4px | Celdas del mapa, etiquetas |
-| `--r-sm` | 6px | Chips, casilleros de nota |
-| `--r-md` | 10px | Botones, campos, filas de materia |
-| `--r-lg` | 14px | Tarjetas, menús, modales |
+| `--r-xs` | 4px | Lo que sigue siendo casillero |
+| `--r-sm` | 8px (base 6px) | Chips, casilleros de nota |
+| `--r-md` | 12px (base 10px) | Botones, campos, filas de materia |
+| `--r-lg` | 18px (base 14px) | Tarjetas, menús, modales |
 | `--sombra-1` / `--sombra-pop` | — | Dos sombras cortas: lo que apenas se despega del papel y lo que flota (menús, hojas) |
 
-No hay píldoras: `999px` queda solo para lo que es una barra o un riel.
+Las píldoras (`999px`) volvieron con el tema para las etiquetas y la leyenda del tablero; el resto de las formas usa los cuatro radios.
 
 **Derivados** — el resto son familias: neutros de superficie (`--sunk`, `--line-fuerte`, `--card-hover`), la familia de la tinta (`--tinta-tx`, `--tinta-fuerte` y sus tres tintes), el **rojo de peligro** (el único de la aplicación), el ámbar de los avisos de la administración, los avisos flotantes y los tintes de cada sentido de correlativa. Tres detalles que conviene no volver a mezclar:
 
@@ -89,7 +94,7 @@ La decisión de diseño central: **el color codifica significado de manera consi
 **Dos reglas que hereda cualquier paleta futura**, y que `src/styles/paleta.test.ts` mide leyendo los tokens reales (ΔE2000 con vista normal, protanopia y deuteranopia, y contraste WCAG):
 
 - **Ningún estado se distingue por el color solo.** Siempre lo acompaña una forma: casilla vacía (pendiente), punto (cursando), mitad llena (final), tilde (aprobada). Los glifos se dibujan —un trazo SVG y formas de CSS—, no son caracteres: "✓" y "•" no están en la tipografía y cada sistema los resolvía con una fuente distinta.
-- **Un color, un trabajo.** Violeta es *cursando* y no aparece como acento de nada más; el rojo está reservado para lo destructivo; el amarillo es solo el resaltador.
+- **Un color, un trabajo.** Violeta es *cursando* y no aparece como acento de nada más; el rojo está reservado para lo destructivo; el dorado es la marca y el resaltador solo resalta.
 
 **Qué se pinta y qué no.** La fila de una materia no se tiñe entera por estado, salvo cuando la materia está "viva" (cursando o con el final pendiente). Lo aprobado queda en blanco con su tilde y lo que todavía no se puede cursar se apaga un paso: en el plan de alguien avanzado, lo que salta a la vista es lo de este cuatrimestre y no una pared de verde.
 

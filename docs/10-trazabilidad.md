@@ -48,7 +48,7 @@ La trazabilidad conecta cada requerimiento con su historia de usuario, sus casos
 |---|---|---|---|---|---|
 | RF-23 | Acceso a la administración por rol y habilitaciones | HU-21 | CU-17 | RN-16 | Unit `SesionAdmin` (los 5 estados de acceso) · E2E 22 · SQL `003` |
 | RF-24 | Lista de planes con versión, cambios sin publicar y cupo | HU-21 | CU-17 | RN-17, RN-20 | Unit `PlanAdmin` + `Cupo` + `RepositorioPlanes` (la consulta) |
-| RF-25 | Crear un plan pegando el listado (y una universidad, el superadmin) | HU-22 | CU-18 | RN-17, RN-23 | Unit `altaPlan` (lectura de materias y correlativas) + `PlanNuevo` + `UniversidadNueva` · SQL (`limite_ok`) · Manual (navegador contra Supabase simulado) |
+| RF-25 | Crear un plan pegando el listado (y una universidad, el superadmin) | HU-22 | CU-18 | RN-17, RN-23 | Unit `altaPlan` (lectura de materias y correlativas) + `PlanNuevo` + `UniversidadNueva` + `facultad` (elegir o reconocer una existente) · SQL (`025`: FK compuesta, RLS de `facultad`) · SQL (`limite_ok`) · Manual (navegador contra Supabase simulado) |
 | RF-26 | Editar la estructura sobre la grilla | HU-22 | CU-19 | RN-19 | Unit `Borrador` (mover avisa qué rompe · quitar limpia los dos sentidos · renombrar arrastra el grafo) |
 | RF-27 | Correlativas sobre el árbol | HU-23 | CU-20 | RN-05, RN-19 | Unit `Borrador` (elegibles en los dos sentidos, por qué no se puede conectar) |
 | RF-28 | Títulos del plan | HU-22 | CU-21 | RN-09 | Unit `Borrador` · `Validacion` (título a un año inexistente = error) |

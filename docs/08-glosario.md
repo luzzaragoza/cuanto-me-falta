@@ -5,6 +5,7 @@
 | Término | Definición |
 |---|---|
 | **Plan de estudios** | Conjunto ordenado de materias, correlatividades y títulos que define una carrera en una versión concreta (ej.: Plan 1621 de Ingeniería en Informática, UADE, vigente desde 2021). |
+| **Facultad** | Unidad académica de una universidad que ofrece carreras (ej.: Ingeniería y Ciencias Exactas, Ciencias Económicas). Cada plan pertenece a una, y el selector de carrera agrupa por eso (tabla `facultad`). |
 | **Materia** | Asignatura del plan, identificada por un código (ej. `3.4.069`), ubicada en un año y cuatrimestre. |
 | **Cuatrimestre ("cuatri")** | Período lectivo de medio año académico. Cada año del plan tiene dos. |
 | **Correlativa** | Materia que se exige antes de otra. "A es correlativa de B" significa que para cursar B hay que tener A (al menos cursada; para rendir el final de B, aprobada). |
