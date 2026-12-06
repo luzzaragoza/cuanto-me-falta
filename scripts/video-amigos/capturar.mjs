@@ -1,9 +1,10 @@
 // Graba la app REAL, cuadro por cuadro, para el video "¿Vas a la UADE?".
 //
 // El recorrido muestra todo lo que resuelve la app, en el orden en que lo vive
-// quien estudia: marcar lo aprobado y ver cuánto falta, qué se puede cursar, el
-// árbol de correlativas, qué amigos pueden cursar cada materia y el promedio.
-// Amigos viene de una base simulada (simulado.mjs).
+// quien estudia: marcar lo aprobado, qué se puede cursar, el árbol de
+// correlativas, qué amigos pueden cursar cada materia, una solicitud de amistad,
+// un grupo y el promedio. Amigos y grupos vienen de una base simulada
+// (simulado.mjs).
 //
 // La pantalla es la de un celular chico (390×667, como un iPhone SE): así el
 // celular entra entero en la parte del video que TikTok no tapa, con su barra de
@@ -285,15 +286,6 @@ export async function capturar() {
   await page.waitForTimeout(1000)
   await foto('notas')
   textos.promedio = (await page.locator('.np-num').innerText()).trim()
-
-  // ── 9. Y cuánto falta: el titular (se muestra por corte, sin volver arriba) ──
-  await page.locator('.drawer button[aria-label="Cerrar"]').first().click({ force: true })
-  await page.waitForTimeout(800)
-  await ventana(0)
-  await page.waitForTimeout(900)
-  textos.hero = await titular()
-  textos.falta = (await page.locator('.hero').innerText()).match(/Te faltan? \d+[^\n]*/)?.[0] ?? ''
-  await foto('hero')
 
   await browser.close()
   await server.close()

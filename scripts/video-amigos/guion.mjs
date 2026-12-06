@@ -16,7 +16,7 @@ export const FPS = 30
 export const COMPAS = 2.4 // segundos (cuatro tiempos de 0,6)
 /** El instante en que empieza un compás (y, si se pide, uno de sus cuatro tiempos). */
 export const T = (compas, tiempo = 0) => Math.round((compas * COMPAS + tiempo * (COMPAS / 4)) * 1000) / 1000
-export const DUR = T(24)
+export const DUR = T(22, 2)
 
 /** La pantalla del celular que se graba: chica, para que entre entera en el video. */
 export const PANTALLA = { width: 390, height: 667 }
@@ -149,21 +149,23 @@ export function construirGuion() {
   sonido.push({ t: T(18, 0.75) + 0.1, tipo: 'abre' })
   frase(T(18, 0.75), T(19, 2), 'Y tu promedio, al día')
 
-  // ── 7 · Y cuánto te falta: el titular, por corte (sin volver arriba con scroll) ──
-  corte(T(19, 2))
-  toma(T(19, 2), 'hero')
-  frase(T(19, 2), T(21), 'Y siempre sabés cuánto te falta')
-
-  // ── 8 · El cierre ──
+  // ── 7 · El cierre ──
+  const C0 = T(19, 2)
   const cierre = {
-    t0: T(21),
-    marca: { t: T(21, 0.25), texto: '¿Cuánto me falta?' },
-    gratis: { t: T(21, 1.5), texto: 'Gratis. Para tu carrera de UADE.' },
-    url: { t: T(21, 2.5), texto: 'cuantomefalta.app' },
-    carreras: { t: T(22, 1.5), texto: ['Ing. en Informática · Desarrollo de Software', 'Gestión de TI · IA y Ciencia de Datos'] },
-    pedido: { t: T(22, 3), texto: '¿No está tu carrera? Comentá cuál.' },
-    chico: { t: T(23, 1), texto: 'Hecha por una estudiante de UADE · no es oficial de UADE' },
+    t0: C0,
+    marca: { t: C0 + 0.15, texto: '¿Cuánto me falta?' },
+    gratis: { t: C0 + 0.9, texto: 'Gratis. Para tu carrera de UADE.' },
+    url: { t: C0 + 1.5, texto: 'cuantomefalta.app' },
+    carreras: { t: C0 + 3.3, texto: ['Ing. en Informática · Desarrollo de Software', 'Gestión de TI · IA y Ciencia de Datos'] },
+    pedido: { t: C0 + 4.2, texto: '¿No está tu carrera? Comentá cuál.' },
+    chico: { t: C0 + 5.1, texto: 'Hecha por una estudiante de UADE · no es oficial de UADE' },
   }
+  corte(C0)
+
+  // Los planos: en cada corte el celular entra deslizándose apenas desde un costado
+  // y queda un poquito inclinado (alternando); dentro de cada plano se acerca muy
+  // de a poco. Ver camara.mjs.
+  const planos = [app, arbol, T(8, 2), T(15, 2), T(18)]
 
   // Un cuadro por momento para la hoja de revisión.
   const hoja = [
@@ -180,7 +182,6 @@ export function construirGuion() {
     { momento: 'Grupo', t: T(15, 1.5), nota: 'invitaciones' },
     { momento: 'Grupo', t: T(17, 2), nota: 'qué pueden cursar todos' },
     { momento: 'Notas', t: T(19, 1) },
-    { momento: 'Cuánto falta', t: T(20, 2) },
     { momento: 'Cierre', t: DUR - 1.2 },
   ]
 
@@ -192,6 +193,7 @@ export function construirGuion() {
     compas: COMPAS,
     pantalla: PANTALLA,
     marcas: { app, aprobar, arbol, cierre: cierre.t0 },
+    planos,
     tomas,
     titulos,
     lupas,
