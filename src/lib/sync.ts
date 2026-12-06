@@ -21,8 +21,12 @@ export class Consentimiento {
    *
    * 2026-12-03: las estadísticas anónimas para universidades. Solo entran las cuentas que
    * aceptaron ESTA versión o una posterior — quien no acepta, no cuenta.
+   * 2026-12-06: tus amigos ven qué materias estás cursando (028). Solo se sube si
+   * aceptaste esta versión o una posterior (`aceptoDesde`), y la base lo vuelve a mirar.
    */
-  static readonly VERSION = '2026-12-03'
+  static readonly VERSION = '2026-12-06'
+  /** Desde qué versión tus amigos ven lo que estás cursando. */
+  static readonly DESDE_CURSANDO = '2026-12-06'
   private static readonly KEY = 'cmf-consent'
   /** Qué versión ya se le avisó en este dispositivo (aceptada o no). */
   private static readonly KEY_AVISO = 'cmf-privacidad-avisada'
@@ -98,6 +102,14 @@ export class Consentimiento {
     } catch {
       /* modo incógnito, etc. */
     }
+  }
+
+  /**
+   * ¿Aceptaste esa versión o una posterior? Las versiones son fechas (`2026-12-06`; las
+   * viejas, `2026-07`), así que se comparan como texto.
+   */
+  static aceptoDesde(version: string, c: Consentimiento | null = Consentimiento.leer()): boolean {
+    return c !== null && c.version >= version
   }
 
   /** ¿Cubre la versión que rige hoy? */

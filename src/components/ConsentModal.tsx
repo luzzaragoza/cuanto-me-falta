@@ -1,4 +1,5 @@
 import { Sync } from '../state/sync'
+import { Amigos } from '../state/amigos'
 
 const base = import.meta.env.BASE_URL
 
@@ -28,7 +29,10 @@ export function ConsentModal() {
           sigan en el celu y en la compu. Solo los ve tu cuenta.
         </p>
 
-        <button className="btn cs-si" type="button" onClick={() => Sync.aceptarConsentimiento()}>
+        <button className="btn cs-si" type="button" onClick={() => {
+            Sync.aceptarConsentimiento()
+            void Amigos.publicar()
+          }}>
           Aceptar y sincronizar
         </button>
         <button className="lnk cs-no" type="button" onClick={() => Sync.rechazarConsentimiento()}>

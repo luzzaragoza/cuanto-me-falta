@@ -86,18 +86,22 @@ sigue ahí: el mismo botón lo cierra. Mientras bajás por el plan se esconde y 
   Hasta que no aceptes, no ve nada tuyo. Las que mandaste vos dicen «esperando».
 - **Nadie te encuentra sin tu código.** No hay buscador ni lista de gente: la app sigue siendo
   entre ustedes.
-- Cada amigo es una tarjeta con su foto, su carrera, cuántas materias tienen **en común** y su
-  pack. Tocalo y ves **qué pueden cursar juntos**, cada materia en el año y cuatrimestre
-  de **tu** plan, con el botón del árbol.
-- **Qué ve un amigo de vos:** tu nombre, tu mail, tu foto de Google, tu carrera y tus
-  materias disponibles. Nada más.
+- Cada amigo es una tarjeta con su foto y su carrera. La franja de arriba dice de un vistazo
+  qué tienen: **violeta** si están **cursando juntos** alguna materia ahora (y dice cuál),
+  **dorada** si hay materias **para cursar juntos** (las tienen disponibles los dos), y
+  tostada si por ahora nada. Primero van los amigos con los que cursás. Tocalo y ves
+  **Cursan juntos ahora**, **Pueden cursar juntos** (cada materia en el año y cuatrimestre
+  de **tu** plan, con el botón del árbol), su pack y lo que **también está cursando**.
+- **Qué ve un amigo de vos:** tu nombre, tu mail, tu foto de Google, tu carrera, tus
+  materias disponibles y, si aceptaste la Privacidad del 6 de diciembre, las que estás
+  cursando. Nada más. Los grupos no ven las que estás cursando.
 - **Quitar de amigos** (al pie) corta todo en los dos sentidos. **Cambiar mi código** hace que
   el link viejo deje de andar (los amigos que ya tenés siguen).
 
 ### Inscripción: a qué pack se anotan y en qué materias quedaron
 
 El pack es **anual**. Cuando se abre la inscripción, en la pestaña **Inscripción** ves a qué
-pack se anota cada amigo. Si querés el mismo pack que un amigo, tocá **Anotarme al mismo** en su
+pack se anota cada amigo. Si querés el mismo pack que un amigo, tocá **Guardar como mi pack** en su
 tarjeta y listo. Si no, tocá el campo **Pack**: se abre una lista con los números que ya cargó
 gente de tu carrera para ese año (sin nombres ni cuántos; los de tus amigos dicen quién), y se
 va filtrando mientras escribís. Elegí uno o escribí el número que te da la universidad (por
@@ -129,10 +133,16 @@ el número del pack.
 
 ### En tu plan
 
-Al lado de cada materia **disponible** aparecen unos circulitos con la foto (o la inicial) de
-tus **amigos** que también la pueden cursar (solo amigos aceptados: alguien de un grupo que
-todavía no te aceptó no aparece acá, aunque en el grupo sí lo veas). Pasá el mouse (o tocalos
-en el celu) y ves los nombres completos.
+Al lado de cada materia **disponible** (o que estás cursando) aparecen unos circulitos con la
+foto (o la inicial) de tus **amigos** (solo amigos aceptados: alguien de un grupo que todavía
+no te aceptó no aparece acá, aunque en el grupo sí lo veas):
+
+- con **anillo violeta**, los que **ya la están cursando** (van primero);
+- sin anillo, los que **pueden inscribirse**.
+
+Pasá el mouse (o tocalos en el celu) y ves los nombres completos, separados en «La cursa» y
+«Puede inscribirse». Un amigo aparece como «La cursa» solo si aceptó la Privacidad del 6 de
+diciembre.
 
 ### Grupos
 
@@ -143,7 +153,9 @@ en el celu) y ves los nombres completos.
   cuántas personas hay: entra solo si toca **Aceptar**. Hasta entonces, el grupo no ve nada suyo.
 - Adentro del grupo ves las materias que tienen **disponibles para cursar dos o más
   personas**: primero las que puede **todo el grupo**, después las que podés vos con alguien
-  más (resaltadas, con quiénes), y al final las que comparten otras personas del grupo.
+  más (resaltadas, con quiénes), y al final **Otros del grupo, sin vos**: las que pueden
+  cursar otros y vos no tenés disponibles. Cada lista dice en una línea qué es. En la
+  pestaña Grupos, cada grupo dice cuántas materias podés cursar con alguien de ahí.
   Cada materia dice **de qué año y cuatrimestre es en tu plan** (si en la carrera de otra
   persona cae en otro lado, igual ves dónde la tenés vos). Con el botón del **árbol** al
   lado de cada una la ves en el árbol de correlativas, y al volver seguís en el grupo.

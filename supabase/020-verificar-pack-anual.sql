@@ -1,12 +1,13 @@
 -- ┌──────────────────────────────────────────────────────────────────────────┐
--- │ 020 · Verificación del pack anual, materias, clases y fotos (016-027)    │
+-- │ 020 · Verificación de packs, clases, fotos y cursando (016-028)         │
 -- └──────────────────────────────────────────────────────────────────────────┘
 --
 -- Cómo correrlo: Supabase → SQL Editor (Role: postgres) → pegar TODO → Run.
--- Requiere la 012, la 014, la 016, la 019 y la 027. Devuelve UNA TABLA de 37 filas +
--- un TOTAL (mirá la última). Reemplaza a la 017, que pedía la columna `periodo` que la
+-- Requiere la 012, la 014, la 016, la 019, la 027 y la 028. Devuelve UNA TABLA de 43
+-- filas + un TOTAL (mirá la última). Reemplaza a la 017, que pedía la columna `periodo` que la
 -- 019 sacó: son sus mismos chequeos, sin cuatrimestre, más los de las materias y (desde
--- la 027) los del número de clase de cada materia.
+-- la 027) los del número de clase de cada materia y (desde la 028) los de las materias
+-- que cada uno está cursando.
 --
 -- NO DEJA NADA, igual que la 003: todo pasa dentro de un savepoint que se deshace
 -- antes de devolver el resultado (también las fotos de prueba). Se puede correr
@@ -227,7 +228,34 @@ begin
       jsonb_build_object('n', 37, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'ERROR',
         'desc', 'algo que no es un objeto (una lista) no entra',
         'sql', $q$update public.pack_eleccion set clases = '["1234"]'
-                  where user_id = '{ana}' and plan_id = 'prueba-020'$q$)
+                  where user_id = '{ana}' and plan_id = 'prueba-020'$q$),
+
+      -- ═══ LO QUE ESTÁS CURSANDO, PARA TUS AMIGOS (028) ═══
+      jsonb_build_object('n', 38, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'ana sube las materias que está cursando',
+        'sql', $q$update public.amigo_lista
+                  set cursando = '[{"u": "uade", "c": "3.4.071", "n": "Programación I"}]'
+                  where user_id = '{ana}'$q$),
+      jsonb_build_object('n', 39, 'actor', 'bea', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'ana aceptó una Privacidad anterior a la 2026-12-06: bea todavía no lo ve',
+        'sql', $q$select 1 from public.mis_amigos()
+                  where user_id = '{ana}' and jsonb_array_length(cursando) > 0$q$),
+      jsonb_build_object('n', 40, 'actor', 'postgres', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'ana acepta la Privacidad 2026-12-06…',
+        'sql', $q$update public.progreso
+                  set data = '{"consentimiento": {"version": "2026-12-06"}}'
+                  where user_id = '{ana}'$q$),
+      jsonb_build_object('n', 41, 'actor', 'bea', 'tipo', 'cuenta', 'esperado', 'CUENTA:1',
+        'desc', '…y bea, su amiga, ve qué está cursando',
+        'sql', $q$select 1 from public.mis_amigos()
+                  where user_id = '{ana}' and cursando->0->>'c' = '3.4.071'$q$),
+      jsonb_build_object('n', 42, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'caro, con la solicitud todavía pendiente, no lo ve',
+        'sql', $q$select 1 from public.mis_amigos() where jsonb_array_length(cursando) > 0$q$),
+      jsonb_build_object('n', 43, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'ERROR',
+        'desc', 'algo que no es una lista no entra',
+        'sql', $q$update public.amigo_lista set cursando = '{"c": "3.4.071"}'
+                  where user_id = '{ana}'$q$)
     );
 
     for caso in select * from jsonb_array_elements(casos) loop
@@ -292,7 +320,7 @@ begin
     union all
     select 99,
            'TOTAL',
-           '37 ✓',
+           '43 ✓',
            (count(*) filter (where x->>'estado' = '✓'))::text || ' de ' || count(*)::text,
            case when count(*) filter (where x->>'estado' <> '✓') = 0
                 then '✓✓✓  TODO BIEN'

@@ -6,6 +6,7 @@ import {
   enComun,
   formatoCodigo,
   haceCuanto,
+  cursandoParaCompartir,
   listaParaCompartir,
   mismaLista,
   normalizarCodigo,
@@ -34,6 +35,17 @@ function plan(
 }
 const db = (states: Record<string, Estado> = {}) => new DB(states, {})
 const cods = (l: { disponibles: MateriaCompartida[] }) => l.disponibles.map((d) => d.c).sort()
+
+describe('cursandoParaCompartir · lo que ven tus amigos que estás cursando', () => {
+  const ing = plan('ing', [['A'], ['B'], ['C'], ['OPT', true]], [['B', 'A'], ['C', 'B']])
+  it('solo lo que está en «cursando», sin optativas', () => {
+    const l = cursandoParaCompartir([ing], { ing: db({ A: 'aprobada', B: 'cursando', OPT: 'cursando' }) }, 'ing')
+    expect(l.map((d) => d.c)).toEqual(['B'])
+  })
+  it('nada cursando, lista vacía', () => {
+    expect(cursandoParaCompartir([ing], { ing: db({ A: 'aprobada' }) }, 'ing')).toEqual([])
+  })
+})
 
 describe('listaParaCompartir · qué ve el grupo de vos', () => {
   // A sin previas · B necesita A · C necesita B · OPT optativa

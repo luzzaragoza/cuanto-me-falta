@@ -22,6 +22,8 @@ export class Amigo {
   readonly carreras: string
   readonly disponibles: readonly MateriaCompartida[]
   readonly actualizadoAt: string
+  /** Lo que está cursando (028). Vacío si no aceptó la Privacidad que lo comparte. */
+  readonly cursando: readonly MateriaCompartida[]
 
   constructor(
     userId: string,
@@ -32,6 +34,7 @@ export class Amigo {
     carreras: string,
     disponibles: MateriaCompartida[],
     actualizadoAt: string,
+    cursando: MateriaCompartida[] = [],
   ) {
     this.userId = userId
     this.estado = estado
@@ -41,6 +44,7 @@ export class Amigo {
     this.carreras = carreras
     this.disponibles = disponibles
     this.actualizadoAt = actualizadoAt
+    this.cursando = cursando
   }
 
   /** Dato de red: entra por acá y no por un cast. Lo que no tiene forma, se descarta. */
@@ -49,16 +53,17 @@ export class Amigo {
     const o = j as Record<string, unknown>
     if (typeof o.user_id !== 'string' || typeof o.nombre !== 'string') return null
     if (o.estado !== 'amigo' && o.estado !== 'recibida' && o.estado !== 'enviada') return null
-    const disponibles = Array.isArray(o.disponibles)
-      ? o.disponibles.filter(
-          (d): d is MateriaCompartida =>
-            typeof d === 'object' &&
-            d !== null &&
-            typeof (d as MateriaCompartida).u === 'string' &&
-            typeof (d as MateriaCompartida).c === 'string' &&
-            typeof (d as MateriaCompartida).n === 'string',
-        )
-      : []
+    const materias = (x: unknown): MateriaCompartida[] =>
+      Array.isArray(x)
+        ? x.filter(
+            (d): d is MateriaCompartida =>
+              typeof d === 'object' &&
+              d !== null &&
+              typeof (d as MateriaCompartida).u === 'string' &&
+              typeof (d as MateriaCompartida).c === 'string' &&
+              typeof (d as MateriaCompartida).n === 'string',
+          )
+        : []
     return new Amigo(
       o.user_id,
       o.estado,
@@ -66,8 +71,10 @@ export class Amigo {
       typeof o.email === 'string' && o.email ? o.email : null,
       fotoValida(o.foto),
       typeof o.carreras === 'string' ? o.carreras : '',
-      disponibles,
+      materias(o.disponibles),
       typeof o.actualizado_at === 'string' ? o.actualizado_at : '',
+      // solo de un amigo aceptado (la base ya lo filtra: acá, por las dudas)
+      o.estado === 'amigo' ? materias(o.cursando) : [],
     )
   }
 }
@@ -77,11 +84,13 @@ export function fotoValida(x: unknown): string | null {
   return typeof x === 'string' && /^https:\/\/[^\s"'<>]+$/.test(x) ? x : null
 }
 
-/** Alguien que puede cursar una materia con vos. */
+/** Alguien que puede cursar una materia con vos, o que ya la está cursando. */
 export interface Companero {
   userId: string
   nombre: string
   foto?: string | null
+  /** true: ya la está cursando · false/ausente: la tiene disponible (puede inscribirse) */
+  cursa?: boolean
 }
 
 /** Lo mínimo para cruzar listas: sirve tanto para un `Amigo` como para un `Miembro` de grupo. */
@@ -90,12 +99,15 @@ interface ConLista {
   nombre: string
   foto?: string | null
   disponibles: readonly MateriaCompartida[]
+  /** lo que está cursando (solo amigos que aceptaron compartirlo) */
+  cursando?: readonly MateriaCompartida[]
 }
 
 /**
  * Por cada materia (`universidad:código`), quiénes de tus amigos y tus grupos la tienen
- * disponible. Sin vos, y cada persona una sola vez aunque esté en tres grupos y además
- * sea tu amiga: manda el primer nombre que aparece (pasá los amigos primero).
+ * disponible (pueden inscribirse) o ya la están cursando (`cursa`). Sin vos, y cada
+ * persona una sola vez aunque esté en tres grupos y además sea tu amiga: manda el primer
+ * nombre que aparece (pasá los amigos primero). Primero quienes la cursan.
  */
 export function companerosPorMateria(
   personas: readonly ConLista[],
@@ -109,15 +121,21 @@ export function companerosPorMateria(
   for (const p of personas) {
     if (p.userId === yo || vistos.has(p.userId)) continue
     vistos.add(p.userId)
-    for (const d of p.disponibles) {
+    const suyas = new Set<string>()
+    const sumar = (d: MateriaCompartida, cursa: boolean): void => {
       const k = `${d.u}:${d.c}`
+      // una persona, una vez por materia (si viniera en las dos listas, manda "la cursa")
+      if (suyas.has(k)) return
+      suyas.add(k)
       const lista = porMateria.get(k) ?? []
-      lista.push({ userId: p.userId, nombre: p.nombre, foto: fotos.get(p.userId) ?? null })
+      lista.push({ userId: p.userId, nombre: p.nombre, foto: fotos.get(p.userId) ?? null, cursa })
       porMateria.set(k, lista)
     }
+    for (const d of p.cursando ?? []) sumar(d, true)
+    for (const d of p.disponibles) sumar(d, false)
   }
   for (const lista of porMateria.values()) {
-    lista.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+    lista.sort((a, b) => Number(!!b.cursa) - Number(!!a.cursa) || a.nombre.localeCompare(b.nombre, 'es'))
   }
   return porMateria
 }
