@@ -156,9 +156,9 @@ export function construirGuion() {
     marca: { t: C0 + 0.15, texto: '¿Cuánto me falta?' },
     gratis: { t: C0 + 0.9, texto: 'Gratis. Para tu carrera de UADE.' },
     url: { t: C0 + 1.5, texto: 'cuantomefalta.app' },
-    carreras: { t: C0 + 3.3, texto: ['Ing. en Informática · Desarrollo de Software', 'Gestión de TI · IA y Ciencia de Datos'] },
-    pedido: { t: C0 + 4.2, texto: '¿No está tu carrera? Comentá cuál.' },
-    chico: { t: C0 + 5.1, texto: 'Hecha por una estudiante de UADE · no es oficial de UADE' },
+    // (sin la lista de carreras: se van a ir sumando)
+    pedido: { t: C0 + 3.0, texto: '¿No está tu carrera? Comentá cuál.' },
+    chico: { t: C0 + 3.9, texto: 'Hecha por una estudiante de UADE · no es oficial de UADE' },
   }
   corte(C0)
 

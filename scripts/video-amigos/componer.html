@@ -156,14 +156,6 @@
         font-stretch: 108%;
         letter-spacing: -0.025em;
       }
-      #c-carreras {
-        margin-top: 46px;
-        font-size: 33px;
-        line-height: 46px;
-        font-weight: 600;
-        color: var(--marca);
-        text-wrap: balance;
-      }
       #c-pedido {
         margin-top: 22px;
         font-size: 36px;
@@ -207,7 +199,6 @@
         </div>
         <div id="c-gratis"></div>
         <div id="c-url"><b></b></div>
-        <div id="c-carreras"></div>
         <div id="c-pedido"></div>
         <div id="c-chico"></div>
       </div>
@@ -276,8 +267,6 @@
         $('#c-marca span').textContent = C.marca.texto
         $('#c-gratis').textContent = C.gratis.texto
         $('#c-url b').textContent = C.url.texto
-        // un renglón por línea: así no se parte en cualquier lado
-        $('#c-carreras').innerHTML = C.carreras.texto.map((l) => `<div>${l}</div>`).join('')
         $('#c-pedido').textContent = C.pedido.texto
         $('#c-chico').textContent = C.chico.texto
         for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 40px Archivo`)
@@ -495,7 +484,6 @@
           ['#c-marca', C.marca.t],
           ['#c-gratis', C.gratis.t],
           ['#c-url', C.url.t],
-          ['#c-carreras', C.carreras.t],
           ['#c-pedido', C.pedido.t],
           ['#c-chico', C.chico.t],
         ]
