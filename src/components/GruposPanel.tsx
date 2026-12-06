@@ -14,7 +14,7 @@ import { Amigos, useAmigos } from '../state/amigos'
 import { compararConAmigo, linkDeAmistad, mensajeDeAmistad, type Amigo, type FilaAmigo } from '../lib/amigos'
 import type { MateriaCompartida } from '../lib/grupos'
 import { Packs, nombreDeMateria, usePacks } from '../state/packs'
-import { materiasEnComun, mismaClase, type PackElegido } from '../lib/packs'
+import { cursanJuntos, materiasEnComun, mismaClase, type PackElegido } from '../lib/packs'
 import { FotoPersona } from './FotoPersona'
 import { PackBloque } from './PackBloque'
 import { useDB } from '../state/store'
@@ -1595,7 +1595,10 @@ function FormAgregarAmigo({
  */
 function SusMaterias({ pack, mio }: { pack: PackElegido; mio: PackElegido | null }) {
   const mismoPlan = mio !== null && mio.planId === pack.planId
-  const juntas = mismoPlan ? materiasEnComun(pack.materias, mio.materias) : []
+  // juntas = misma comisión (mismo pack o misma clase); la misma materia en otra comisión
+  // no es "con vos" (6-dic: Max, en otro pack, salía "con vos")
+  const juntas = mio ? cursanJuntos(pack, mio) : []
+  const tambien = mismoPlan ? materiasEnComun(pack.materias, mio.materias).filter((c) => !juntas.includes(c)) : []
   const mismas = mismoPlan ? mismaClase(pack, mio) : []
   const orden = [...juntas, ...pack.materias.filter((c) => !juntas.includes(c))]
   return (
@@ -1612,8 +1615,10 @@ function SusMaterias({ pack, mio }: { pack: PackElegido; mio: PackElegido | null
                 <span className="gr-mat-meta">
                   {mismas.includes(c) ? (
                     <span className="gr-vos">misma clase</span>
+                  ) : juntas.includes(c) ? (
+                    <span className="gr-vos">con vos</span>
                   ) : (
-                    juntas.includes(c) && <span className="gr-vos">con vos</span>
+                    tambien.includes(c) && <span className="gr-mat-otra">vos, en otra comisión</span>
                   )}
                   {pack.clase(c) && (
                     <span className="gr-mat-clase">
