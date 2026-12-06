@@ -12,6 +12,7 @@ import {
   cuatriDePregunta,
   juntarCuatris,
   materiasDelPack,
+  cursanJuntos,
   materiasEnComun,
   mismaClase,
   normalizarClase,
@@ -210,7 +211,9 @@ export function PackBloque({
               const a = nombres.get(p.userId) as Amigo
               const otraCarrera = p.planId !== PlanActivo.id()
               const juntos = !otraCarrera && mio?.pack === p.pack
-              const comunes = !otraCarrera && mio ? materiasEnComun(p.materias, mio.materias) : []
+              // "con vos" es cursar JUNTOS (mismo pack o misma clase), no solo la misma materia
+              const comunes = !otraCarrera && mio ? cursanJuntos(p, mio) : []
+              const mismaMateria = !otraCarrera && mio ? materiasEnComun(p.materias, mio.materias) : []
               const mismas = !otraCarrera && mio ? mismaClase(p, mio) : []
               return (
                 <li
@@ -258,6 +261,12 @@ export function PackBloque({
                       ) : (
                         <span>
                           Se inscribió en {p.materias.length} {plural(p.materias.length, 'materia', 'materias')}
+                          {mismaMateria.length > 0 &&
+                            (mismaMateria.length === p.materias.length
+                              ? mismaMateria.length === 1
+                                ? ', la misma que vos pero en otra comisión'
+                                : ', las mismas que vos pero en otra comisión'
+                              : `; ${mismaMateria.length} también ${plural(mismaMateria.length, 'la tenés', 'las tenés')} vos, en otra comisión`)}
                         </span>
                       )}
                     </p>
