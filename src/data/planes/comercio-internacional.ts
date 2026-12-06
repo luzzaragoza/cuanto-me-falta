@@ -1,0 +1,95 @@
+import type { PlanJSON } from '../json'
+
+// UADE · Plan 1924 (2024) · Licenciatura en Comercio Internacional.
+// Cargado a mano desde el plan oficial (capturas que pasó Luz el 6-dic-2026), con los
+// nombres cruzados contra el plan de estudios de uade.edu.ar. 4 años × 2 cuatrimestres.
+// Títulos: Técnico Universitario a mitad de 3° (después del 1er cuatrimestre) y
+// Licenciado al terminar 4°.
+// Especiales: Consultoría y el Trabajo Integrador Final ("cantidad de materias
+// aprobadas 30"). Acá Análisis Estratégico de Datos no pide nada (en Administración sí).
+export const comercioInternacional: PlanJSON = {
+  id: 'uade-lic-comercio-internacional',
+  universidad: 'uade',
+  codigo: '1924',
+  anio: 2024,
+  carrera: 'Lic. en Comercio Internacional',
+  titulos: [
+    { nombre: 'Técnico Universitario en Comercio Internacional', hastaAnio: 3, hastaCuatri: 1 },
+    { nombre: 'Licenciado en Comercio Internacional', hastaAnio: 4 },
+  ],
+  materias: [
+    // 1° año
+    { cod: '3.1.038', nom: 'Matemática Empresarial I', anio: 1, cuatri: 1 },
+    { cod: '1.1.083', nom: 'Administración Empresarial I', anio: 1, cuatri: 1 },
+    { cod: '4.7.001', nom: 'Introducción a los Negocios Internacionales', anio: 1, cuatri: 1 },
+    { cod: '2.3.001', nom: 'Introducción al Derecho', anio: 1, cuatri: 1 },
+    { cod: '1.2.001', nom: 'Marketing', anio: 1, cuatri: 1 },
+    { cod: '1.3.001', nom: 'Contabilidad I', anio: 1, cuatri: 2 },
+    { cod: '1.2.015', nom: 'Comercio Internacional I', anio: 1, cuatri: 2 },
+    { cod: '3.1.036', nom: 'Estadística Empresarial I', anio: 1, cuatri: 2 },
+    { cod: '2.1.174', nom: 'Escritura y Oralidad', anio: 1, cuatri: 2 },
+    { cod: '4.7.002', nom: 'Geografía Económica Mundial y Argentina', anio: 1, cuatri: 2 },
+    // 2° año
+    { cod: '1.2.017', nom: 'Logística Internacional I', anio: 2, cuatri: 1 },
+    { cod: '1.2.016', nom: 'Comercio Internacional II', anio: 2, cuatri: 1 },
+    { cod: '1.4.001', nom: 'Microeconomía', anio: 2, cuatri: 1 },
+    { cod: '2.3.003', nom: 'Obligaciones y Contratos', anio: 2, cuatri: 1 },
+    { cod: '1.2.098', nom: 'Investigación en Mercados Internacionales', anio: 2, cuatri: 1 },
+    { cod: '1.2.019', nom: 'Operativa del Comercio Internacional I', anio: 2, cuatri: 2 },
+    { cod: '1.2.018', nom: 'Logística Internacional II', anio: 2, cuatri: 2 },
+    { cod: '1.4.003', nom: 'Macroeconomía', anio: 2, cuatri: 2 },
+    { cod: '1.2.029', nom: 'Operativa Aduanera', anio: 2, cuatri: 2 },
+    { cod: '1.3.013', nom: 'Contabilidad Gerencial', anio: 2, cuatri: 2 },
+    // 3° año
+    { cod: '4.7.022', nom: 'Operativa del Comercio Internacional II', anio: 3, cuatri: 1 },
+    { cod: '1.3.076', nom: 'Sistemas de Costos', anio: 3, cuatri: 1 },
+    { cod: '2.3.007', nom: 'Derecho Internacional', anio: 3, cuatri: 1 },
+    { cod: '1.2.064', nom: 'Clasificación Arancelaria', anio: 3, cuatri: 1 },
+    { cod: '1.2.041', nom: 'Marketing Internacional', anio: 3, cuatri: 1 },
+    { cod: 'OPT1', nom: 'Optativa I', anio: 3, cuatri: 2, opt: true },
+    { cod: 'OPT2', nom: 'Optativa II', anio: 3, cuatri: 2, opt: true },
+    { cod: 'OPT3', nom: 'Optativa III', anio: 3, cuatri: 2, opt: true },
+    { cod: '1.4.139', nom: 'Economía Internacional', anio: 3, cuatri: 2 },
+    { cod: '1.4.140', nom: 'Matemática Financiera', anio: 3, cuatri: 2 },
+    // 4° año
+    { cod: 'OPT4', nom: 'Optativa IV', anio: 4, cuatri: 1, opt: true },
+    { cod: '1.2.099', nom: 'Integración y Cooperación Económica', anio: 4, cuatri: 1 },
+    { cod: '4.7.006', nom: 'Dirección Estratégica Internacional', anio: 4, cuatri: 1 },
+    { cod: '1.2.100', nom: 'Internacionalización de Servicios', anio: 4, cuatri: 1 },
+    { cod: '1.4.021', nom: 'Finanzas Corporativas I', anio: 4, cuatri: 1 },
+    { cod: '1.6.006', nom: 'Nuevas Tendencias en Negocios Internacionales', anio: 4, cuatri: 2 },
+    { cod: '1.6.003', nom: 'Análisis Estratégico de Datos', anio: 4, cuatri: 2 },
+    { cod: '1.6.007', nom: 'Sistemas de Gestión de Comercio Exterior', anio: 4, cuatri: 2 },
+    { cod: '1.1.146', nom: 'Consultoría', anio: 4, cuatri: 2, especial: true },
+    { cod: '1.2.101', nom: 'Trabajo Integrador Final en Comercio Internacional', anio: 4, cuatri: 2, especial: true },
+    { cod: '2.4.216', nom: 'Examen de Inglés', anio: 4, cuatri: 2 },
+  ],
+  correlativas: [
+    { cod: '1.2.016', requiere: '1.2.015' },
+    { cod: '2.3.003', requiere: '2.3.001' },
+    { cod: '1.2.098', requiere: '1.2.001' },
+    { cod: '1.2.098', requiere: '3.1.036' },
+    { cod: '1.2.019', requiere: '1.2.017' },
+    { cod: '1.2.019', requiere: '1.2.016' },
+    { cod: '1.2.018', requiere: '1.2.017' },
+    { cod: '1.2.029', requiere: '1.2.017' },
+    { cod: '1.2.029', requiere: '1.2.016' },
+    { cod: '1.3.013', requiere: '1.3.001' },
+    { cod: '4.7.022', requiere: '1.2.017' },
+    { cod: '4.7.022', requiere: '1.2.016' },
+    { cod: '1.3.076', requiere: '1.3.001' },
+    { cod: '2.3.007', requiere: '2.3.003' },
+    { cod: '1.2.064', requiere: '1.2.017' },
+    { cod: '1.2.064', requiere: '1.2.015' },
+    { cod: '1.2.041', requiere: '1.2.001' },
+    { cod: '1.2.041', requiere: '1.2.098' },
+    { cod: '1.4.139', requiere: '1.4.003' },
+    { cod: '1.4.140', requiere: '3.1.038' },
+    { cod: '4.7.006', requiere: '1.2.041' },
+    { cod: '1.2.100', requiere: '1.2.098' },
+    { cod: '1.4.021', requiere: '1.4.140' },
+    { cod: '1.6.006', requiere: '4.7.006' },
+    { cod: '1.6.007', requiere: '1.2.019' },
+    { cod: '1.6.007', requiere: '4.7.022' },
+  ],
+}

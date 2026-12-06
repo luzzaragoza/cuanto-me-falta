@@ -9,7 +9,7 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | # | Archivo | Qué hace | ¿Cuándo? |
 |---|---|---|---|
 | 1 | `001-datos-academicos.sql` | Crea `universidad`, `plan`, `materia`, `correlativa`, `titulo`, los triggers de "última edición", el RLS de **solo lectura** y la vista `plan_publicado` | una vez |
-| 2 | `seed-planes.sql` | Carga los 4 planes del repo (152 materias, 89 correlativas) | cada vez que cambien los planes del repo |
+| 2 | `seed-planes.sql` | Carga los 7 planes del repo (275 materias, 163 correlativas). **No los publica**: en una base nueva, después de la 004 hay que publicar los que falten (como hace la 024) | cada vez que cambien los planes del repo |
 | 3 | `002-perfiles-y-permisos.sql` | Crea `perfil`, `admin_uni` y `auditoria`, las funciones que deciden permisos y las políticas de **escritura** (con límite de planes por universidad) | una vez |
 | 4 | `003-verificar-permisos.sql` | **Prueba** las 22 reglas de permisos de hoy (tres roles, cupo por universidad) simulando tres usuarios. No deja nada. Reescrita el 4-dic: la versión vieja probaba el modelo de la 002 y frenaba desde la 011 | después de 018, y cada vez que se toque una política |
 | 5 | `004-versiones-de-plan.sql` | `plan_version` (las fotos), `publicar_plan()`, `revertir_plan()`, y la vista pasa a leer la foto publicada. Publica la versión 1 de los 4 planes ya cargados | una vez |
@@ -32,6 +32,7 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 22 | `021-grupos-entre-amigos.sql` | A un grupo se entra **invitado por un amigo** que ya está adentro, y el invitado acepta o no: `grupo_invitacion`, `invitar_a_grupo()`, `responder_invitacion_grupo()`, `cancelar_invitacion_grupo()`, `mis_invitaciones_grupo()`. Si dejan de ser amigos o quien invitó sale del grupo, la invitación se cae. **No toca `progreso`** | una vez · **antes del deploy** (la app nueva la usa) |
 | 23 | `022-verificar-grupos-entre-amigos.sql` | **Prueba** las 26 reglas de las invitaciones simulando **cuatro** cuentas. No deja nada | después de 021 |
 | 24 | `023-cerrar-codigo-de-grupo.sql` | Ya no se entra a un grupo con su código: `unirse_grupo()` queda sin permiso (el paso "contraer" de la 021). Desde acá el chequeo 12 de la 013 da error a propósito: para grupos, la que vale es la 022 | una vez · **DESPUÉS de deployar** el código de la 021 |
+| 25 | `024-carreras-de-economicas.sql` | Carga y **publica** (versión 1) Administración de Empresas (424), Marketing (22224) y Comercio Internacional (1924). No toca las otras cuatro carreras ni datos de estudiantes | una vez · **ANTES de mergear** el código que las suma al bundle (si sale primero, las nuevas aparecen y en la visita siguiente desaparecen) |
 
 ### Por qué la 006 y la 007 (y la 010 y la 011) están separadas
 
@@ -53,7 +54,7 @@ select id, carrera, jsonb_array_length(materias) as materias,
  order by orden;
 ```
 
-Tiene que devolver 4 filas:
+Tiene que devolver 7 filas:
 
 | carrera | materias | correlativas |
 |---|---|---|
@@ -61,6 +62,9 @@ Tiene que devolver 4 filas:
 | Lic. en Gestión de Tecnología de la Información | 41 | 20 |
 | Tecnicatura en Desarrollo de Software | 20 | 11 |
 | Lic. en Inteligencia Artificial y Ciencia de Datos | 39 | 23 |
+| Lic. en Administración de Empresas | 41 | 22 |
+| Lic. en Marketing | 41 | 26 |
+| Lic. en Comercio Internacional | 41 | 26 |
 
 Y en la app, con la consola abierta en `localhost:5173`, el mensaje del refresco pasa de
 `[planes] error: Could not find the table 'public.plan_publicado'` a nada (silencio =

@@ -45,7 +45,7 @@ flowchart TB
     subgraph DATA["Datos académicos — src/data"]
         MODEL["model.ts — PlanDef · MateriaPlan · Correlativa · TituloPlan"]
         JSONF["json.ts — la forma del JSON que entra y sale"]
-        PLANES["planes/*.ts — 4 planes UADE curados"]
+        PLANES["planes/*.ts — 7 planes UADE curados"]
     end
     subgraph PERS["Persistencia"]
         LS[("localStorage del navegador")]
@@ -210,7 +210,7 @@ cuanto-me-falta/
 │   │   ├── model.ts       #   PlanDef · MateriaPlan · Correlativa · TituloPlan · Universidad
 │   │   ├── json.ts        #   la FORMA del JSON que entra y sale (no es el dominio)
 │   │   ├── registro.ts    #   Registro — snapshot del bundle + caché del backend
-│   │   ├── planes/        #   Los 4 planes UADE como literales JSON
+│   │   ├── planes/        #   Los 7 planes UADE como literales JSON
 │   │   └── integrity.test.ts  # Los planes reales pasan el validador
 │   ├── state/             # Puente React + I/O: Store singleton, repositorios, sync, grupos, amigos, packs
 │   ├── lib/               # Borrador · Diff · Validacion · SesionAdmin · arbolPlano · RemoteData · grupos · amigos · packs · altaPlan …

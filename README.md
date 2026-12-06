@@ -19,7 +19,7 @@
 
 ## Qué podés hacer
 
-- 🎓 **Elegí tu carrera** — Ingeniería en Informática, Lic. en Gestión de Tecnología de la Información, Tecnicatura en Desarrollo de Software o Lic. en IA y Ciencia de Datos (y se vienen más).
+- 🎓 **Elegí tu carrera** — Ingeniería en Informática, Lic. en Gestión de Tecnología de la Información, Tecnicatura en Desarrollo de Software, Lic. en IA y Ciencia de Datos, Lic. en Administración de Empresas, Lic. en Marketing o Lic. en Comercio Internacional (y se vienen más).
 - ✅ **Marcá cada materia** — pendiente, cursando, pendiente de final o aprobada.
 - 🌳 **Mirá el árbol de correlativas** — qué necesitás antes y qué habilita cada materia.
 - 📊 **Seguí tu avance** — el % aprobado y cuánto te falta para cada título (Analista, Ingeniero, Técnico…).
@@ -55,7 +55,7 @@ desactualizados — ante la duda, verificá siempre con la información oficial 
 ## Sobre el proyecto
 
 Hecho con 💛 por **Marina Luz Zaragoza**. Nació para Ingeniería en Informática (UADE, Plan 1621),
-ya son cuatro carreras y está pensado para crecer a más universidades.
+ya son siete carreras y está pensado para crecer a más universidades.
 
 <sub>Construido con React, TypeScript y Vite.</sub>
 

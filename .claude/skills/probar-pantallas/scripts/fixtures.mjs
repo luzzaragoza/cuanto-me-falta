@@ -68,7 +68,8 @@ export async function montar(page, db, { sesion = true, consentimiento }) {
         states, notas: { '3.4.069': 8, '3.4.071': 9, '3.1.051': 7, '3.4.164': 10, '3.4.043': 8 }, optNames: {}, custom: [],
         profile: { name: 'Sofi', photo: '' },
       }))
-    localStorage.setItem('cmf-plan-activo', 'uade-ing-informatica')
+    // solo si no hay: cambiar de carrera recarga la página, y pisarlo la volvería a Informática
+    if (!localStorage.getItem('cmf-plan-activo')) localStorage.setItem('cmf-plan-activo', 'uade-ing-informatica')
     localStorage.setItem('cmf-tour-visto', '1')
     localStorage.setItem('cmf-instalar', 'nunca')
     localStorage.setItem('cmf-aviso-ios', '1')
