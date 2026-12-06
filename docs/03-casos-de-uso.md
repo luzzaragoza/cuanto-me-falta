@@ -336,7 +336,7 @@ La sesión se cierra; el progreso local queda intacto y la aplicación vuelve al
 
 **Flujo principal** — tres pasos; los ya hechos se pueden volver a abrir tocándolos.
 
-1. **La carrera.** El administrador completa la universidad, el nombre de la carrera, el código del plan, el año de vigencia y la duración. La aplicación **propone un identificador** derivado de esos datos, avisa si ya existe y muestra al costado la grilla vacía del plan.
+1. **La carrera.** El administrador completa la universidad, la **facultad** (una de las que ya tiene la universidad o una nueva: es obligatoria y agrupa la carrera en el selector de los estudiantes), el nombre de la carrera, el código del plan, el año de vigencia y la duración. La aplicación **propone un identificador** derivado de esos datos, avisa si ya existe y muestra al costado la grilla vacía del plan.
 2. **Las materias.** Pega la lista **copiada del PDF** de la facultad. La aplicación la lee en el momento y muestra al costado cuántas materias encontró, ya ubicadas en la grilla por año y cuatrimestre: reconoce los encabezados ("1° año — 2° cuatrimestre", "Segundo cuatrimestre"), el código adelante o entre paréntesis y las optativas por el nombre, y descarta el ruido (títulos, "Página 2 de 4", totales de horas), que lista aparte por si hace falta revisarlo.
 3. **Las correlativas.** Elige entre **pegar el listado** —una línea por materia, por ejemplo `Programación II: Programación I, Álgebra`, por código o por nombre, sin importar mayúsculas ni acentos— o **conectarlas después en el editor**.
 4. Crea el plan. La aplicación da de alta el plan, sus materias y, si se pegaron, sus correlativas, y abre el editor (CU-19).
@@ -345,6 +345,7 @@ La sesión se cierra; el progreso local queda intacto y la aplicación vuelve al
 
 - **1a. Cupo agotado:** la acción no se ofrece y la leyenda dice por qué. Aunque se forzara, **la política de inserción de la base la rechaza** (RN-17).
 - **1b. Universidad nueva (solo superadministrador):** en el paso 1 elige "+ Universidad nueva" y la da de alta junto con el plan. Es el primer paso de una carga en una universidad ajena.
+- **1c. Una facultad nueva:** elige "+ Otra facultad…" y escribe el nombre; se crea junto con el plan. Si el nombre ya existe con otras mayúsculas o sin tildes, se usa la existente.
 - **2a. Escribirlas a mano:** en vez de pegar, recorre los cuatrimestres con ← → y agrega cada materia con su nombre y, si tiene, su código.
 - **2b. Lo que no se pudo leer:** si la lista no trae encabezados de año, todo queda en 1.º año · 1.º cuatrimestre y la aplicación lo avisa; las materias sin código reciben uno (`M01`, `M02`…) y un código repetido entra una sola vez (RN-23).
 - **3a. Correlativas que no se pueden cargar:** las que no coinciden con ninguna materia y las **imposibles** —la previa está en el mismo cuatrimestre o después, o es optativa— se listan aparte y **no se cargan** (RN-23).

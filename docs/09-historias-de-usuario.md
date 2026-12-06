@@ -324,6 +324,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 6. **Dado** que estoy cargando hace una hora, **cuando** se me cierra la pestaña, **entonces** no pierdo nada: el borrador se guarda solo.
 7. **Dado** que la universidad llegó a su cupo de planes, **cuando** intento crear otro, **entonces** no puedo, y la pantalla dice por qué.
 8. **Dado** que elegí conectar las correlativas después, **cuando** se crea el plan, **entonces** el editor abre en la pestaña de correlativas mostrando las materias que todavía no tienen previas.
+9. **Dado** que cargo una carrera, **cuando** completo el primer paso, **entonces** tengo que elegir su facultad (o escribir una nueva) y no puedo seguir sin ella; después la puedo cambiar desde el editor y los alumnos la ven agrupada ahí sin que haya que publicar.
 
 ### HU-23 · Marcar las correlativas sin equivocarme
 

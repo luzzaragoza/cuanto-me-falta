@@ -6,8 +6,10 @@
 // El nombre del caché se sube cuando cambia algo que NO lleva hash en el nombre: los
 // íconos, el favicon y la imagen de compartir se sirven "caché primero", así que con el
 // mismo nombre un dispositivo que ya los tiene no los vuelve a pedir nunca. v2 = el
-// ícono nuevo (16-nov): al activarse, el worker borra el caché viejo entero.
-const CACHE = 'cmf-v2'
+// ícono nuevo (16-nov). v3 (6-dic) = el manifest con el nombre sin signos (Windows
+// borra el "?" del acceso directo y quedaba "¿Cuánto me falta") y la imagen de
+// compartir con la identidad original. Al activarse, el worker borra el caché viejo.
+const CACHE = 'cmf-v3'
 
 self.addEventListener('install', () => self.skipWaiting())
 
