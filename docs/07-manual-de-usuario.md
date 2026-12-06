@@ -107,7 +107,9 @@ viene.
 Casi nadie cursa el pack entero, así que después te pregunta **¿En qué materias te inscribiste?**,
 solo del **cuatrimestre que corre**: hasta junio, el 1°. Aparecen tildadas las de ese año y ese
 cuatrimestre que te faltan (las anuales van con el 1°). **Destildá** las del pack a las que no te anotaste y, con
-**Sumar otra materia**, agregá las que te anotaste a mano (de cualquier año). Si dejás tildado
+**Sumar otra materia**, agregá las que te anotaste a mano (de cualquier año). Al lado de cada
+una podés escribir su **N° de clase**, el que te dio la inscripción para esa materia: no es
+obligatorio, pero con eso tus amigos ven si quedaron en la misma clase. Si dejás tildado
 **Marcar como cursando las del 1° cuatrimestre**, esas pasan a «cursando» en tu plan (lo que ya
 aprobaste o tenés para final no se toca). El aviso tiene **Deshacer**. Lo podés cambiar cuando
 quieras con **Editar**.
@@ -118,11 +120,12 @@ Inscripción con las del 2° (lo que cargaste del 1° queda como estaba). Si no 
 con ✕: en ese dispositivo no vuelve a aparecer.
 
 En la tarjeta de cada amigo dice **Mismo pack** si eligieron el mismo, y **Con vos en N
-materias** con cuáles. Entrando a un amigo ves la lista completa de las suyas, con las que
-cursan juntos primero.
+materias** con cuáles; si cargaron el mismo número de clase, **Misma clase en** esa materia.
+Entrando a un amigo ves la lista completa de las suyas, con su clase y las que cursan juntos
+primero.
 
-Tus amigos ven tu pack y tus materias con tu nombre; el resto de tu carrera, solo el número
-del pack.
+Tus amigos ven tu pack, tus materias y tus clases con tu nombre; el resto de tu carrera, solo
+el número del pack.
 
 ### En tu plan
 

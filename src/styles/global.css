@@ -6176,6 +6176,55 @@ small.gr-mail {
   font-size: 12px;
   color: var(--soft);
 }
+/* La fila de una materia: el casillero y, si está tildada, su número de clase al lado. */
+.pk-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pk-fila .pk-check {
+  flex: 1;
+  min-width: 0;
+}
+.gr-input.pk-clase {
+  flex: none;
+  width: 7.5em;
+  height: 38px;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.gr-input.pk-clase::placeholder {
+  font-family: var(--sans);
+  letter-spacing: 0;
+}
+.gr-input.pk-clase.mal {
+  border-color: var(--fi-tx);
+  background: var(--fi-bg);
+}
+.pk-clase-tx,
+.gr-mat-clase {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pk-clase-tx > span,
+.gr-mat-clase > span {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.pk-clase-tx {
+  margin-left: 6px;
+  opacity: 0.8;
+}
+.gr-mat-clase {
+  color: var(--ink);
+}
+.pk-misma {
+  color: var(--ink);
+  font-weight: 600;
+}
 .pk-agregar {
   display: flex;
   flex-direction: column;

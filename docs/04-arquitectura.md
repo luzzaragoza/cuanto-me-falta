@@ -378,10 +378,11 @@ erDiagram
     PACK_ELECCION {
         uuid user_id PK "FK; RLS lo tuyo"
         text plan_id PK
-        smallint ciclo PK
-        smallint periodo PK "1 o 2"
+        smallint ciclo PK "el pack es anual (019)"
         smallint anio "anio academico del pack"
         text pack "solo digitos; el resto ve solo esto"
+        text_arr materias "codigos en los que quedo (019)"
+        jsonb clases "codigo a numero de clase (027)"
         timestamptz actualizado_at
     }
     AUTH_USERS {
@@ -587,6 +588,7 @@ sequenceDiagram
 *Alternativas descartadas:* (a) *contar personas por pack* — es justo lo que se pidió no mostrar, y en un pack de 12 vacantes un conteo dice mucho; (b) *guardar la descripción* (`3T1621B`) — no es lo que se dicen entre ellas; (c) *copiar la foto a nuestras tablas* — quedaría vieja y sería un dato más que borrar.
 *Consecuencias:* RN-21 sigue en pie: `progreso` no se tocó (la función de fotos lee de ahí solo la versión del consentimiento). Las comisiones por materia («Curso») esperan a tener la pantalla de inscripción a materias sueltas. 24 chequeos en `017-verificar-packs-y-fotos.sql`.
 *Revisión (5-dic, `019-pack-anual-y-materias.sql`):* el pack es **anual**, no por cuatrimestre: la fila pasa a ser una por cuenta, plan y **ciclo** (sale `periodo`; si alguien tenía dos, queda la del 1°), y `packs_conocidos(plan, ciclo)` pierde el período. Como casi nadie cursa el pack entero, la fila suma `materias`, los códigos en los que quedó ese año (hasta 30, con la forma de un código). Los amigos aceptados la ven por `packs_de_mis_amigos()`; `packs_conocidos()` sigue devolviendo solo año y número. Marcar «cursando» las del 1° cuatrimestre es una opción **del cliente** (`paraMarcarCursando`) que escribe en el plan como un toque a mano, con deshacer: la base no toca `progreso`. Una sola migración y no expandir → contraer: había una fila cargada. 30 chequeos en `020-verificar-pack-anual.sql`, que reemplaza a la 017.
+*Revisión (6-dic, `027-clase-por-materia.sql`):* «así como el pack tiene su código, el número de clase define a qué materia te inscribís». Llegan las comisiones que esta decisión había dejado para después: la fila suma `clases jsonb`, un objeto `{código de materia → número de clase}`, opcional por materia. Se eligió un objeto y no una lista paralela a `materias` porque así una versión vieja de la app, que guarda `materias` sin saber de clases, no choca con un chequeo de largos iguales (el upsert no manda la columna y no la pisa); que cada clave esté en `materias` lo cuida el cliente (`normalizarClases`), y la base, la forma (`clases_validas`: hasta 30, clave con forma de código, número de 1 a 12 letras, dígitos, `.` o `-`, porque no sabemos si en UADE es siempre un número). Quién ve qué no cambia: los amigos aceptados, por `packs_de_mis_amigos()`; `packs_conocidos()` sigue sin materias ni clases. En la tarjeta de un amigo, «Misma clase en …» (`mismaClase`: la materia en las dos listas y el mismo número). 37 chequeos en la 020 (el 22, que usaba el código de grupo cerrado por la 023, ahora suma a caro directo).
 
 **ADR-24 · La identidad vuelve a la original, como un tema.** *(Reemplaza la paleta y las tipografías de ADR-17; conserva su estructura.)*
 *Contexto:* una respuesta de la encuesta (5-dic-2026) pidió volver "a la UI anterior: la fuente, los colores, las formas", y Luz decidió que la identidad de julio es la propia de la app. Pero lo mejorado desde entonces (el titular en positivo, el mapa por año, el árbol en el medio, los colores de estado medidos) no tenía que volver atrás.

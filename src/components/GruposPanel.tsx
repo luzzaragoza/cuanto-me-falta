@@ -13,7 +13,7 @@ import { Grupos, useGrupos, type Grupo, type InvitacionGrupo } from '../state/gr
 import { Amigos, useAmigos } from '../state/amigos'
 import { compararConAmigo, linkDeAmistad, mensajeDeAmistad, type Amigo, type FilaAmigo } from '../lib/amigos'
 import { Packs, nombreDeMateria, usePacks } from '../state/packs'
-import { materiasEnComun, type PackElegido } from '../lib/packs'
+import { materiasEnComun, mismaClase, type PackElegido } from '../lib/packs'
 import { FotoPersona } from './FotoPersona'
 import { PackBloque } from './PackBloque'
 import { useDB } from '../state/store'
@@ -1510,10 +1510,14 @@ function FormAgregarAmigo({
   )
 }
 
-/** En qué materias se inscribió un amigo este año; las que cursan juntos, primero y marcadas. */
+/**
+ * En qué materias se inscribió un amigo este año, con su número de clase si lo cargó; las
+ * que cursan juntos, primero y marcadas ("misma clase" si además coincide el número).
+ */
 function SusMaterias({ pack, mio }: { pack: PackElegido; mio: PackElegido | null }) {
   const mismoPlan = mio !== null && mio.planId === pack.planId
   const juntas = mismoPlan ? materiasEnComun(pack.materias, mio.materias) : []
+  const mismas = mismoPlan ? mismaClase(pack, mio) : []
   const orden = [...juntas, ...pack.materias.filter((c) => !juntas.includes(c))]
   return (
     <section className="gr-sec">
@@ -1527,7 +1531,16 @@ function SusMaterias({ pack, mio }: { pack: PackElegido; mio: PackElegido | null
               <span className="gr-mat-tx">
                 <span className="gr-mat-nom">{nombreDeMateria(pack.planId, c)}</span>
                 <span className="gr-mat-meta">
-                  {juntas.includes(c) && <span className="gr-vos">con vos</span>}
+                  {mismas.includes(c) ? (
+                    <span className="gr-vos">misma clase</span>
+                  ) : (
+                    juntas.includes(c) && <span className="gr-vos">con vos</span>
+                  )}
+                  {pack.clase(c) && (
+                    <span className="gr-mat-clase">
+                      clase <span>{pack.clase(c)}</span>
+                    </span>
+                  )}
                   <code className="gr-mat-cod">{c}</code>
                 </span>
               </span>

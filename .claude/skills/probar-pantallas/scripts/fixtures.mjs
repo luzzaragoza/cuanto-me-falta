@@ -29,8 +29,11 @@ export function fixtures() {
     ],
     packs: [],
     amigosPacks: [
-      { user_id: 'ana', plan_id: 'uade-ing-informatica', ciclo: 2027, periodo: 1, anio: 3, pack: '1478' },
-      { user_id: 'bea', plan_id: 'uade-gestion-tecnologia', ciclo: 2027, periodo: 1, anio: 2, pack: '1390' },
+      // el pack es anual (019): sin `periodo`. Ana cargó materias y el número de clase de
+      // dos (027), para ver "Misma clase".
+      { user_id: 'ana', plan_id: 'uade-ing-informatica', ciclo: 2027, anio: 3, pack: '1478',
+        materias: ['3.4.210', '3.4.212', '3.1.049'], clases: { '3.4.210': '4521', '3.4.212': '4530' } },
+      { user_id: 'bea', plan_id: 'uade-gestion-tecnologia', ciclo: 2027, anio: 2, pack: '1390', materias: [], clases: {} },
     ],
     conocidos: [{ anio: 3, pack: '1477' }, { anio: 3, pack: '1478' }, { anio: 2, pack: '1402' }],
     // la última foto es un intento de inyección: la app la tiene que descartar
@@ -129,7 +132,7 @@ export async function montar(page, db, { sesion = true, consentimiento }) {
     if (p === '/rest/v1/rpc/packs_conocidos') { log.push(['conocidos', body()]); return json(db.conocidos) }
     if (p === '/rest/v1/pack_eleccion') {
       if (req.method() === 'GET') {
-        const r = db.packs.filter((x) => u.searchParams.get('ciclo') === 'eq.' + x.ciclo && u.searchParams.get('periodo') === 'eq.' + x.periodo)
+        const r = db.packs.filter((x) => u.searchParams.get('ciclo') === 'eq.' + x.ciclo)
         return (req.headers()['accept'] || '').includes('vnd.pgrst.object') ? (r.length ? json(r[0]) : json({ message: 'no rows' }, 406)) : json(r)
       }
       if (req.method() === 'POST') { const b = body(); log.push(['upsert', b]); db.packs = [b]; if (!db.conocidos.some((c) => c.pack === b.pack)) db.conocidos.push({ anio: b.anio, pack: b.pack }); return route.fulfill({ status: 201 }) }
