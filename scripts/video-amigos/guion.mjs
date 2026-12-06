@@ -20,7 +20,7 @@ export const T = (compas, tiempo = 0) => Math.round((compas * COMPAS + tiempo * 
  *  selector de estado le suman tiempo al principio). */
 const EXTRA_PRESENTACION = 1.2
 const EXTRA_ARRANQUE = 2.4
-export const DUR = T(22, 2) + EXTRA_PRESENTACION + EXTRA_ARRANQUE
+export const DUR = T(22, 2) + EXTRA_PRESENTACION + EXTRA_ARRANQUE + 1.2 // el remate suma 1,2 s
 const Tbase = T
 
 /** La pantalla del celular que se graba: chica, para que entre entera en el video. */
@@ -185,18 +185,29 @@ export function construirGuion() {
   zoom(T(18, 1.5), T(19, 2), [195, 160], 1.75, { seco: true }) // el promedio
   const lupas = []
 
-  // ── 7 · El cierre ──
+  // ── 7 · El final, en dos golpes ──
+  // El remate: corte seco a negro, un instante de silencio, y la pregunta (el
+  // nombre de la app) dada vuelta hacia quien mira.
   const C0 = T(19, 2)
-  const cierre = {
+  const remate = {
     t0: C0,
-    marca: { t: C0 + 0.15, texto: '¿Cuánto me falta?' },
-    gratis: { t: C0 + 0.9, texto: 'Gratis. Para tu carrera de UADE.' },
-    url: { t: C0 + 1.5, texto: 'cuantomefalta.app' },
-    // (sin la lista de carreras: se van a ir sumando)
-    pedido: { t: C0 + 3.0, texto: '¿No está tu carrera? Comentá cuál.' },
-    chico: { t: C0 + 3.9, texto: 'Hecha por una estudiante de UADE · no es oficial de UADE' },
+    uno: { t: r3(C0 + 0.55), texto: '¿Y a vos,' },
+    dos: { t: r3(C0 + 1.15), texto: 'cuánto te falta?' },
   }
-  corte(C0)
+  sonido.push({ t: remate.uno.t, tipo: 'golpe' }, { t: remate.dos.t, tipo: 'marca' })
+  // El cierre de venta: el negro se corre hacia arriba y aparece la placa.
+  const V = r3(C0 + 2.9)
+  const cierre = {
+    t0: C0, //   desde acá no se ve más el celular
+    venta: V, // desde acá, la placa
+    marca: { t: V + 0.2, texto: '¿Cuánto me falta?' },
+    url: { t: V + 0.75, texto: 'cuantomefalta.app' },
+    boton: { t: V + 1.45, texto: 'Entrá gratis · sin descargar nada' },
+    // (sin la lista de carreras: se van a ir sumando)
+    pedido: { t: V + 2.5, texto: '¿No está tu carrera? Comentá cuál.' },
+    chico: { t: V + 3.1, texto: 'Hecha por una estudiante de UADE · no es oficial de UADE' },
+  }
+  sonido.push({ t: V - 0.05, tipo: 'whoosh' }, { t: cierre.boton.t, tipo: 'pop' })
 
   // Los planos: dentro de cada uno el celular se acerca casi imperceptiblemente.
   // Ver camara.mjs.
@@ -219,6 +230,7 @@ export function construirGuion() {
     { momento: 'Grupo', t: T(14, 2.9), nota: 'a quién invitás' },
     { momento: 'Grupo', t: T(17, 2), nota: 'qué pueden cursar todos' },
     { momento: 'Notas', t: T(19, 1) },
+    { momento: 'Remate', t: C0 + 2.5 },
     { momento: 'Cierre', t: DUR - 1.2 },
   ]
 
@@ -237,6 +249,7 @@ export function construirGuion() {
     zooms,
     toques,
     gancho,
+    remate,
     cierre,
     sonido,
     hoja,
