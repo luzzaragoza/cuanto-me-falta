@@ -13,6 +13,7 @@ export const comercioInternacional: PlanJSON = {
   codigo: '1924',
   anio: 2024,
   carrera: 'Lic. en Comercio Internacional',
+  facultad: 'Ciencias Económicas',
   titulos: [
     { nombre: 'Técnico Universitario en Comercio Internacional', hastaAnio: 3, hastaCuatri: 1 },
     { nombre: 'Licenciado en Comercio Internacional', hastaAnio: 4 },

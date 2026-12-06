@@ -38,7 +38,7 @@ async function refrescar(): Promise<ResultadoRefresco> {
     const [rp, ru] = await Promise.all([
       supabase
         .from('plan_publicado')
-        .select('id,universidad,codigo,anio,carrera,materias,correlativas,titulos')
+        .select('id,universidad,codigo,anio,carrera,facultad,materias,correlativas,titulos')
         .order('orden')
         .order('carrera'),
       supabase.from('universidad').select('id,nombre').eq('activa', true).order('nombre'),

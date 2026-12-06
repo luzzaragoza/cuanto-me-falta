@@ -10,6 +10,7 @@ export const desarrolloSoftware: PlanJSON = {
   codigo: '1121',
   anio: 2021,
   carrera: 'Tecnicatura en Desarrollo de Software',
+  facultad: 'Ingeniería y Ciencias Exactas',
   titulos: [{ nombre: 'Técnico Universitario en Desarrollo de Software', hastaAnio: 3 }],
   materias: [
     // 1° año

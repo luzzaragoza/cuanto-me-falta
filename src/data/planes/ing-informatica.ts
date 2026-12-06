@@ -8,6 +8,7 @@ export const ingInformatica: PlanJSON = {
   codigo: '1621',
   anio: 2021,
   carrera: 'Ingeniería en Informática',
+  facultad: 'Ingeniería y Ciencias Exactas',
   titulos: [
     { nombre: 'Analista en Informática', hastaAnio: 3 },
     { nombre: 'Ingeniero en Informática', hastaAnio: 5 },

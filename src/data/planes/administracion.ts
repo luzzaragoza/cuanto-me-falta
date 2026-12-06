@@ -13,6 +13,7 @@ export const administracion: PlanJSON = {
   codigo: '424',
   anio: 2024,
   carrera: 'Lic. en Administración de Empresas',
+  facultad: 'Ciencias Económicas',
   titulos: [
     { nombre: 'Técnico Universitario en Administración de Empresas', hastaAnio: 3, hastaCuatri: 1 },
     { nombre: 'Licenciado en Administración de Empresas', hastaAnio: 4 },

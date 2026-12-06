@@ -9,7 +9,7 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | # | Archivo | Qué hace | ¿Cuándo? |
 |---|---|---|---|
 | 1 | `001-datos-academicos.sql` | Crea `universidad`, `plan`, `materia`, `correlativa`, `titulo`, los triggers de "última edición", el RLS de **solo lectura** y la vista `plan_publicado` | una vez |
-| 2 | `seed-planes.sql` | Carga los 7 planes del repo (275 materias, 163 correlativas). **No los publica**: en una base nueva, después de la 004 hay que publicar los que falten (como hace la 024) | cada vez que cambien los planes del repo |
+| 2 | `seed-planes.sql` | Carga los 7 planes del repo (275 materias, 163 correlativas) y sus facultades. **No los publica**: en una base nueva, después de la 004 hay que publicar los que falten (como hace la 024). Desde el 6-dic necesita la tabla `facultad`: en una base nueva va después de la 025 | cada vez que cambien los planes del repo |
 | 3 | `002-perfiles-y-permisos.sql` | Crea `perfil`, `admin_uni` y `auditoria`, las funciones que deciden permisos y las políticas de **escritura** (con límite de planes por universidad) | una vez |
 | 4 | `003-verificar-permisos.sql` | **Prueba** las 22 reglas de permisos de hoy (tres roles, cupo por universidad) simulando tres usuarios. No deja nada. Reescrita el 4-dic: la versión vieja probaba el modelo de la 002 y frenaba desde la 011 | después de 018, y cada vez que se toque una política |
 | 5 | `004-versiones-de-plan.sql` | `plan_version` (las fotos), `publicar_plan()`, `revertir_plan()`, y la vista pasa a leer la foto publicada. Publica la versión 1 de los 4 planes ya cargados | una vez |
@@ -33,6 +33,8 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 23 | `022-verificar-grupos-entre-amigos.sql` | **Prueba** las 26 reglas de las invitaciones simulando **cuatro** cuentas. No deja nada | después de 021 |
 | 24 | `023-cerrar-codigo-de-grupo.sql` | Ya no se entra a un grupo con su código: `unirse_grupo()` queda sin permiso (el paso "contraer" de la 021). Desde acá el chequeo 12 de la 013 da error a propósito: para grupos, la que vale es la 022 | una vez · **DESPUÉS de deployar** el código de la 021 |
 | 25 | `024-carreras-de-economicas.sql` | Carga y **publica** (versión 1) Administración de Empresas (424), Marketing (22224) y Comercio Internacional (1924). No toca las otras cuatro carreras ni datos de estudiantes | una vez · **ANTES de mergear** el código que las suma al bundle (si sale primero, las nuevas aparecen y en la visita siguiente desaparecen) |
+| 26 | `025-facultades.sql` | Crea `facultad` (universidad 1─N facultad 1─N plan), le pone a cada plan su `facultad_id` (FK compuesta con la universidad, así no se puede colgar de la facultad de otra), crea las dos de UADE con sus siete planes y suma `facultad` a `plan_publicado` (en vivo, no de la foto: cambiarla no pide republicar). `facultad_id` queda nullable | una vez · **ANTES de mergear** el código que la lee (si sale primero, el panel de administración no carga) |
+| 27 | `026-facultad-obligatoria.sql` | `facultad_id` pasa a `not null` (el "contraer" de la 025). Si algún plan no tiene facultad, para y dice cuál | una vez · **DESPUÉS de deployar** el código de la 025 (antes, el alta vieja falla porque no la manda) |
 
 ### Por qué la 006 y la 007 (y la 010 y la 011) están separadas
 
@@ -41,7 +43,7 @@ Patrón **expandir → contraer**. La 006 solo agrega: deja conviviendo `univers
 en producción sin romper nada. Una vez que el código nuevo está deployado y `#admin` muestra bien
 el cupo, la 007 borra la vieja. Si se hiciera todo junto habría una ventana —entre la migración y
 el deploy— en la que la base y el código no se entienden. La 010 y la 011 repiten el patrón con
-los permisos por acción de `admin_uni`.
+los permisos por acción de `admin_uni`, y la 025 y la 026 con la facultad de cada plan.
 
 Todos son **re-ejecutables**: correrlos dos veces deja la base igual.
 

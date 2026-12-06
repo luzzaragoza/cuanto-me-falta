@@ -44,6 +44,13 @@ export interface PlanJSON {
   codigo: string
   anio: number
   carrera: string
+  /**
+   * A qué facultad de su universidad pertenece. Agrupa el selector de carrera. En la
+   * base es la tabla `facultad` (025) y la vista la lee EN VIVO, no de la foto: por eso
+   * no está en `plan_json()`. Opcional: un caché viejo o un plan sin facultad caen en
+   * "Otras carreras".
+   */
+  facultad?: string
   materias: MateriaJSON[]
   correlativas: CorrelativaJSON[]
   titulos: TituloJSON[]

@@ -10,6 +10,7 @@ export const iaCienciaDatos: PlanJSON = {
   codigo: '107425',
   anio: 2025,
   carrera: 'Lic. en Inteligencia Artificial y Ciencia de Datos',
+  facultad: 'Ingeniería y Ciencias Exactas',
   titulos: [
     { nombre: 'Técnico Universitario en Ciencia de Datos', hastaAnio: 3, hastaCuatri: 1 },
     { nombre: 'Licenciado en Inteligencia Artificial y Ciencia de Datos', hastaAnio: 4 },

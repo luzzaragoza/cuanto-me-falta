@@ -13,6 +13,7 @@ export const marketing: PlanJSON = {
   codigo: '22224',
   anio: 2024,
   carrera: 'Lic. en Marketing',
+  facultad: 'Ciencias Económicas',
   titulos: [
     { nombre: 'Técnico Universitario en Marketing', hastaAnio: 3, hastaCuatri: 1 },
     { nombre: 'Licenciado en Marketing', hastaAnio: 4 },

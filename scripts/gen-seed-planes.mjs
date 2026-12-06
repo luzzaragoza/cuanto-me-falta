@@ -48,7 +48,7 @@ L.push('-- Seed de datos académicos — GENERADO por scripts/gen-seed-planes.mj
 L.push('-- No editar a mano: se regenera desde src/data/planes/*.ts')
 L.push(`-- ${planes.length} planes · ${universidades.length} universidad(es)`)
 L.push('--')
-L.push('-- Requiere 001-datos-academicos.sql corrido antes.')
+L.push('-- Requiere 001-datos-academicos.sql y 025-facultades.sql corridos antes.')
 L.push('')
 L.push('begin;')
 L.push('')
@@ -59,19 +59,35 @@ for (const u of universidades) {
 }
 L.push('')
 
+// Las facultades: una por (universidad, nombre) que aparezca en algún plan.
+const sinFacultad = planes.find((p) => !p.facultad)
+if (sinFacultad) {
+  console.error(`✗ ${sinFacultad.carrera} no dice su facultad (es obligatoria desde la 025)`)
+  process.exit(1)
+}
+const facultades = [...new Map(planes.map((p) => [`${p.universidad}|${p.facultad}`, p])).values()]
+L.push('insert into public.facultad (universidad_id, nombre) values')
+L.push(facultades.map((p) => `  (${s(p.universidad)}, ${s(p.facultad)})`).join(',\n'))
+L.push('  on conflict (universidad_id, nombre) do nothing;')
+L.push('')
+
 for (const [orden, p] of planes.entries()) {
   const materias = p.materias.length
   const correlativas = p.correlativas.length
   L.push(`-- ── ${p.carrera} (${p.codigo}) · ${materias} materias · ${correlativas} correlativas`)
   L.push(
-    `insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden)`,
+    `insert into public.plan (id, universidad_id, codigo, anio, carrera, estado, publicado_at, orden, facultad_id)`,
   )
   L.push(
-    `values (${s(p.id)}, ${s(p.universidad)}, ${s(p.codigo)}, ${n(p.anio)}, ${s(p.carrera)}, 'publicado', now(), ${orden})`,
+    `values (${s(p.id)}, ${s(p.universidad)}, ${s(p.codigo)}, ${n(p.anio)}, ${s(p.carrera)}, 'publicado', now(), ${orden},`,
+  )
+  L.push(
+    `        (select id from public.facultad where universidad_id = ${s(p.universidad)} and nombre = ${s(p.facultad)}))`,
   )
   L.push('  on conflict (id) do update set')
   L.push('    universidad_id = excluded.universidad_id, codigo = excluded.codigo,')
   L.push('    anio = excluded.anio, carrera = excluded.carrera, orden = excluded.orden,')
+  L.push('    facultad_id = excluded.facultad_id,')
   L.push("    estado = 'publicado', publicado_at = coalesce(public.plan.publicado_at, now());")
   L.push('')
   // orden de borrado: primero las que referencian materias

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { PLANES, nombreUniversidad } from '../data/planes'
+import { porFacultad } from '../data/facultades'
 
 const Chevron = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -26,6 +27,7 @@ export function CarreraSelect({
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const actual = PLANES.find((p) => p.id === value) ?? PLANES[0]
+  const grupos = porFacultad(PLANES)
 
   useEffect(() => {
     if (!open) return
@@ -63,30 +65,42 @@ export function CarreraSelect({
       </button>
       {open && (
         <ul className="cselect-list" role="listbox">
-          {PLANES.map((p) => (
-            <li key={p.id}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={p.id === value}
-                className={'cselect-opt' + (p.id === value ? ' sel' : '')}
-                onClick={() => {
-                  onChange(p.id)
-                  setOpen(false)
-                }}
-              >
-                <span className="cselect-opt-tx">
-                  <span className="cselect-opt-name">{p.carrera}</span>
-                  <span className="cselect-opt-meta">
-                    {nombreUniversidad(p.universidad)} · Plan {p.codigo} — {p.anio}
-                  </span>
-                </span>
-                {p.id === value && (
-                  <span className="cselect-opt-chk">
-                    <Check />
-                  </span>
-                )}
-              </button>
+          {grupos.map((g) => (
+            // con una sola facultad no hay nada que dividir: va la lista sola
+            <li key={g.facultad} role="group" aria-label={g.facultad} className="cselect-grp">
+              {grupos.length > 1 && (
+                <div className="cselect-grupo" aria-hidden="true">
+                  {g.facultad}
+                </div>
+              )}
+              <ul className="cselect-sub" role="presentation">
+                {g.planes.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={p.id === value}
+                      className={'cselect-opt' + (p.id === value ? ' sel' : '')}
+                      onClick={() => {
+                        onChange(p.id)
+                        setOpen(false)
+                      }}
+                    >
+                      <span className="cselect-opt-tx">
+                        <span className="cselect-opt-name">{p.carrera}</span>
+                        <span className="cselect-opt-meta">
+                          {nombreUniversidad(p.universidad)} · Plan {p.codigo} — {p.anio}
+                        </span>
+                      </span>
+                      {p.id === value && (
+                        <span className="cselect-opt-chk">
+                          <Check />
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
         </ul>
