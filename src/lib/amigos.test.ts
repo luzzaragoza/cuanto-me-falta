@@ -18,6 +18,14 @@ describe('Amigo.desde · el dato de red se desconfía', () => {
     expect(a?.disponibles).toEqual([mat('A')])
     expect(a?.email).toBe('ana@mail.com')
   })
+  it('lo que está cursando entra igual que la lista, y solo de un amigo aceptado', () => {
+    const amiga = Amigo.desde({ user_id: 'u1', estado: 'amigo', nombre: 'Ana', cursando: [mat('A'), 'basura'] })
+    expect(amiga?.cursando).toEqual([mat('A')])
+    const sinColumna = Amigo.desde({ user_id: 'u1', estado: 'amigo', nombre: 'Ana' })
+    expect(sinColumna?.cursando).toEqual([])
+    const recibida = Amigo.desde({ user_id: 'u1', estado: 'recibida', nombre: 'Ana', cursando: [mat('A')] })
+    expect(recibida?.cursando).toEqual([])
+  })
   it('una solicitud enviada llega sin mail ni lista', () => {
     const a = Amigo.desde({ user_id: 'u1', estado: 'enviada', nombre: 'Ana', email: null, disponibles: [] })
     expect(a?.email).toBeNull()
@@ -45,7 +53,26 @@ describe('companerosPorMateria · quién puede cursar cada materia con vos', () 
     const anaEnGrupo = { userId: 'ana', nombre: 'Anita', foto: 'https://f/ana', disponibles: [mat('A')] }
     const m = companerosPorMateria([ana, anaEnGrupo, anaEnGrupo], 'yo')
     // el nombre, el de amiga; la foto, la del grupo (como amiga no tenía)
-    expect(m.get('uade:A')).toEqual([{ userId: 'ana', nombre: 'Ana', foto: 'https://f/ana' }])
+    expect(m.get('uade:A')).toEqual([{ userId: 'ana', nombre: 'Ana', foto: 'https://f/ana', cursa: false }])
+  })
+
+  it('quien ya la está cursando va marcado y primero; quien la tiene disponible, después', () => {
+    const cami = { userId: 'cami', nombre: 'Cami', disponibles: [mat('B')], cursando: [mat('A')] }
+    const m = companerosPorMateria([bea, ana, cami], 'yo')
+    expect(m.get('uade:A')?.map((c) => [c.nombre, c.cursa])).toEqual([
+      ['Cami', true],
+      ['Ana', false],
+      ['Bea', false],
+    ])
+    expect(m.get('uade:B')?.map((c) => [c.nombre, c.cursa])).toEqual([
+      ['Ana', false],
+      ['Cami', false],
+    ])
+  })
+
+  it('si una materia viniera en las dos listas de la misma persona, cuenta una vez, como cursando', () => {
+    const rara = { userId: 'r', nombre: 'R', disponibles: [mat('A')], cursando: [mat('A')] }
+    expect(companerosPorMateria([rara], 'yo').get('uade:A')).toEqual([{ userId: 'r', nombre: 'R', foto: null, cursa: true }])
   })
 
   it('el mismo código en otra universidad es otra materia', () => {
@@ -103,7 +130,7 @@ describe('fotoValida · solo una foto de verdad entra a un <img>', () => {
   })
   it('los compañeros de cada materia llevan su foto', () => {
     const m = companerosPorMateria([{ userId: 'a', nombre: 'Ana', foto: 'https://f/a', disponibles: [mat('A')] }], 'yo')
-    expect(m.get('uade:A')).toEqual([{ userId: 'a', nombre: 'Ana', foto: 'https://f/a' }])
+    expect(m.get('uade:A')).toEqual([{ userId: 'a', nombre: 'Ana', foto: 'https://f/a', cursa: false }])
   })
 })
 

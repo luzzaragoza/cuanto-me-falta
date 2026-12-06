@@ -44,6 +44,28 @@ export class UniversidadAdmin {
   }
 }
 
+/** Una facultad de una universidad (tabla `facultad`, 025). Cada plan cuelga de una. */
+export class FacultadAdmin {
+  readonly id: number
+  readonly universidad: string
+  readonly nombre: string
+
+  constructor(id: number, universidad: string, nombre: string) {
+    this.id = id
+    this.universidad = universidad
+    this.nombre = nombre
+  }
+
+  static desde(j: unknown): FacultadAdmin | null {
+    if (typeof j !== 'object' || j === null) return null
+    const o = j as Record<string, unknown>
+    if (typeof o.id !== 'number' || typeof o.universidad_id !== 'string' || typeof o.nombre !== 'string') {
+      return null
+    }
+    return new FacultadAdmin(o.id, o.universidad_id, o.nombre)
+  }
+}
+
 /** Un admin habilitado en una universidad, tal como lo lista el superadmin. */
 export class AdminHabilitado {
   readonly user_id: string
@@ -171,6 +193,61 @@ export class RepositorioPlanes {
     return (data ?? [])
       .map((f) => UniversidadAdmin.desde(f))
       .filter((u): u is UniversidadAdmin => u !== null)
+  }
+
+  /** Las facultades de todas las universidades, por nombre. Son pocas y públicas. */
+  async cargarFacultades(): Promise<FacultadAdmin[]> {
+    if (!this.db) return []
+    const { data, error } = await this.db
+      .from('facultad')
+      .select('id, universidad_id, nombre')
+      .order('nombre')
+    if (error) throw new Error(error.message)
+    return (data ?? [])
+      .map((f) => FacultadAdmin.desde(f))
+      .filter((f): f is FacultadAdmin => f !== null)
+  }
+
+  /**
+   * Crea una facultad y devuelve su id. Si ya existe una con ese nombre en esa
+   * universidad (otra pestaña, o un alta que falló después de crearla), devuelve esa:
+   * reintentar el alta no tiene que chocar contra lo que dejó el intento anterior.
+   */
+  async crearFacultad(universidad: string, nombre: string): Promise<number> {
+    const db = this.exigir()
+    const ins = await db
+      .from('facultad')
+      .insert({ universidad_id: universidad, nombre })
+      .select('id')
+      .single()
+    if (!ins.error) return (ins.data as { id: number }).id
+    if (ins.error.code !== '23505') throw new Error(ins.error.message)
+    const ya = await db
+      .from('facultad')
+      .select('id')
+      .eq('universidad_id', universidad)
+      .eq('nombre', nombre)
+      .single()
+    if (ya.error) throw new Error(ya.error.message)
+    return (ya.data as { id: number }).id
+  }
+
+  /** A qué facultad pertenece un plan. */
+  async facultadDelPlan(planId: string): Promise<number | null> {
+    const db = this.exigir()
+    const { data, error } = await db.from('plan').select('facultad_id').eq('id', planId).single()
+    if (error) throw new Error(error.message)
+    return (data as { facultad_id: number | null }).facultad_id
+  }
+
+  /**
+   * Cambia la facultad de un plan. Se ve EN VIVO en el selector de los alumnos, sin
+   * publicar: es cómo se agrupa la lista, no el contenido del plan (ver 025).
+   */
+  async cambiarFacultad(planId: string, facultadId: number): Promise<void> {
+    const db = this.exigir()
+    const { error } = await db.from('plan').update({ facultad_id: facultadId }).eq('id', planId)
+    if (error) throw new Error(error.message)
   }
 
   /**
@@ -407,6 +484,8 @@ export class RepositorioPlanes {
     codigo: string
     anio: number
     carrera: string
+    /** Obligatoria desde la 025. */
+    facultad: number
   }): Promise<void> {
     const db = this.exigir()
     const { error } = await db.from('plan').insert({
@@ -415,6 +494,7 @@ export class RepositorioPlanes {
       codigo: datos.codigo,
       anio: datos.anio,
       carrera: datos.carrera,
+      facultad_id: datos.facultad,
     })
     if (error) throw new Error(error.message)
   }

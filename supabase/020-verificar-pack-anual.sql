@@ -1,11 +1,13 @@
 -- ┌──────────────────────────────────────────────────────────────────────────┐
--- │ 020 · Verificación del pack anual, las materias y las fotos (016 + 019)  │
+-- │ 020 · Verificación de packs, clases, fotos y cursando (016-028)         │
 -- └──────────────────────────────────────────────────────────────────────────┘
 --
 -- Cómo correrlo: Supabase → SQL Editor (Role: postgres) → pegar TODO → Run.
--- Requiere la 012, la 014, la 016 y la 019. Devuelve UNA TABLA de 30 filas + un
--- TOTAL (mirá la última). Reemplaza a la 017, que pedía la columna `periodo` que la
--- 019 sacó: son sus mismos chequeos, sin cuatrimestre, más los de las materias.
+-- Requiere la 012, la 014, la 016, la 019, la 027 y la 028. Devuelve UNA TABLA de 43
+-- filas + un TOTAL (mirá la última). Reemplaza a la 017, que pedía la columna `periodo` que la
+-- 019 sacó: son sus mismos chequeos, sin cuatrimestre, más los de las materias y (desde
+-- la 027) los del número de clase de cada materia y (desde la 028) los de las materias
+-- que cada uno está cursando.
 --
 -- NO DEJA NADA, igual que la 003: todo pasa dentro de un savepoint que se deshace
 -- antes de devolver el resultado (también las fotos de prueba). Se puede correr
@@ -159,9 +161,12 @@ begin
       jsonb_build_object('n', 21, 'actor', 'ana', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
         'desc', 'una "foto" que no es https (javascript:…) no se entrega',
         'sql', $q$select 1 from public.fotos_de_mis_grupos() where user_id = '{bea}'$q$),
-      jsonb_build_object('n', 22, 'actor', 'caro', 'tipo', 'exec', 'esperado', 'OK:1',
-        'desc', 'caro se suma al grupo con el código…',
-        'sql', $q$select public.unirse_grupo('PRUEBAPK', 'Caro')$q$),
+      -- desde la 023 a un grupo se entra invitada por una amiga (eso lo prueba la 022):
+      -- acá se la suma directo, como dueña de la base
+      jsonb_build_object('n', 22, 'actor', 'postgres', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'caro entra al grupo…',
+        'sql', $q$insert into public.grupo_miembro (grupo_id, user_id, nombre)
+                  values ('{grupo}', '{caro}', 'Caro')$q$),
       jsonb_build_object('n', 23, 'actor', 'bea', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
         'desc', '…pero aceptó una Privacidad anterior a las fotos: la suya no se muestra',
         'sql', $q$select 1 from public.fotos_de_mis_grupos() where user_id = '{caro}'$q$),
@@ -194,7 +199,63 @@ begin
         'desc', 'más de 30 materias no entran',
         'sql', $q$update public.pack_eleccion
                   set materias = array(select 'm' || g from generate_series(1, 31) g)
-                  where user_id = '{ana}' and plan_id = 'prueba-020'$q$)
+                  where user_id = '{ana}' and plan_id = 'prueba-020'$q$),
+
+      -- ═══ EL NÚMERO DE CLASE DE CADA MATERIA (027) ═══
+      jsonb_build_object('n', 31, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'ana dice en qué clase de una de sus materias quedó',
+        'sql', $q$update public.pack_eleccion set clases = '{"3.4.071": "1234"}'
+                  where user_id = '{ana}' and plan_id = 'prueba-020'$q$),
+      jsonb_build_object('n', 32, 'actor', 'bea', 'tipo', 'cuenta', 'esperado', 'CUENTA:1',
+        'desc', 'bea, amiga de ana, ve su clase',
+        'sql', $q$select 1 from public.packs_de_mis_amigos()
+                  where user_id = '{ana}' and clases->>'3.4.071' = '1234'$q$),
+      jsonb_build_object('n', 33, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'caro, que no es amiga, no ve la clase de nadie',
+        'sql', $q$select 1 from public.packs_de_mis_amigos() where clases <> '{}'::jsonb$q$),
+      jsonb_build_object('n', 34, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'los packs de la carrera NO devuelven clases (ninguna columna se llama así)',
+        'sql', $q$select 1 from pg_proc p, unnest(p.proargnames) a
+                  where p.proname = 'packs_conocidos' and a = 'clases'$q$),
+      jsonb_build_object('n', 35, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'ERROR',
+        'desc', 'una "clase" con cualquier cosa (<script>) no entra',
+        'sql', $q$update public.pack_eleccion set clases = '{"3.4.071": "<script>"}'
+                  where user_id = '{ana}' and plan_id = 'prueba-020'$q$),
+      jsonb_build_object('n', 36, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'ERROR',
+        'desc', 'una clave que no es un código de materia no entra',
+        'sql', $q$update public.pack_eleccion set clases = '{"no es un código": "1234"}'
+                  where user_id = '{ana}' and plan_id = 'prueba-020'$q$),
+      jsonb_build_object('n', 37, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'ERROR',
+        'desc', 'algo que no es un objeto (una lista) no entra',
+        'sql', $q$update public.pack_eleccion set clases = '["1234"]'
+                  where user_id = '{ana}' and plan_id = 'prueba-020'$q$),
+
+      -- ═══ LO QUE ESTÁS CURSANDO, PARA TUS AMIGOS (028) ═══
+      jsonb_build_object('n', 38, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'ana sube las materias que está cursando',
+        'sql', $q$update public.amigo_lista
+                  set cursando = '[{"u": "uade", "c": "3.4.071", "n": "Programación I"}]'
+                  where user_id = '{ana}'$q$),
+      jsonb_build_object('n', 39, 'actor', 'bea', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'ana aceptó una Privacidad anterior a la 2026-12-06: bea todavía no lo ve',
+        'sql', $q$select 1 from public.mis_amigos()
+                  where user_id = '{ana}' and jsonb_array_length(cursando) > 0$q$),
+      jsonb_build_object('n', 40, 'actor', 'postgres', 'tipo', 'exec', 'esperado', 'OK:1',
+        'desc', 'ana acepta la Privacidad 2026-12-06…',
+        'sql', $q$update public.progreso
+                  set data = '{"consentimiento": {"version": "2026-12-06"}}'
+                  where user_id = '{ana}'$q$),
+      jsonb_build_object('n', 41, 'actor', 'bea', 'tipo', 'cuenta', 'esperado', 'CUENTA:1',
+        'desc', '…y bea, su amiga, ve qué está cursando',
+        'sql', $q$select 1 from public.mis_amigos()
+                  where user_id = '{ana}' and cursando->0->>'c' = '3.4.071'$q$),
+      jsonb_build_object('n', 42, 'actor', 'caro', 'tipo', 'cuenta', 'esperado', 'CUENTA:0',
+        'desc', 'caro, con la solicitud todavía pendiente, no lo ve',
+        'sql', $q$select 1 from public.mis_amigos() where jsonb_array_length(cursando) > 0$q$),
+      jsonb_build_object('n', 43, 'actor', 'ana', 'tipo', 'exec', 'esperado', 'ERROR',
+        'desc', 'algo que no es una lista no entra',
+        'sql', $q$update public.amigo_lista set cursando = '{"c": "3.4.071"}'
+                  where user_id = '{ana}'$q$)
     );
 
     for caso in select * from jsonb_array_elements(casos) loop
@@ -206,7 +267,9 @@ begin
                 '{caro}',  v_caro::text);
 
       -- hacerse pasar por la usuaria: el claim `sub` es lo que lee auth.uid()
-      if actor = 'anon' then
+      if actor = 'postgres' then
+        perform set_config('request.jwt.claims', '', true);
+      elsif actor = 'anon' then
         perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
         execute 'set local role anon';
       else
@@ -257,7 +320,7 @@ begin
     union all
     select 99,
            'TOTAL',
-           '30 ✓',
+           '43 ✓',
            (count(*) filter (where x->>'estado' = '✓'))::text || ' de ' || count(*)::text,
            case when count(*) filter (where x->>'estado' <> '✓') = 0
                 then '✓✓✓  TODO BIEN'

@@ -1024,6 +1024,28 @@ mark {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Quien YA la cursa: aro violeta, el color de «cursando». Va por fuera del borde claro
+   que ya tiene cada círculo, así se separa de la foto aunque la foto sea violeta; el
+   margen deja ver el aro entero antes del círculo siguiente. */
+.comp-i.cursa {
+  box-shadow: 0 0 0 2px var(--cu);
+  margin-right: 3px;
+}
+.comp-tip-tit {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.comp-tip-tit:first-child {
+  margin-top: 0;
+}
+.comp-tip-tit.cursa {
+  color: var(--cu-bg);
+  opacity: 1;
+}
 .comp:hover .comp-tip,
 .comp:focus-visible .comp-tip,
 .comp.on .comp-tip {
@@ -2463,8 +2485,31 @@ mark {
 .w-planes {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 18px;
   margin: 22px 0 24px;
+}
+.w-fac {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* el nombre de la facultad, con una línea que lo separa de la anterior */
+.w-fac-tit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.w-fac-tit::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-fuerte);
 }
 .w-plan {
   width: 100%;
@@ -2905,6 +2950,29 @@ mark {
   border-radius: var(--r-lg);
   box-shadow: var(--sombra-pop);
   animation: velo 0.12s ease;
+  /* con varias facultades la lista crece: en el celu no puede pasarse de la pantalla */
+  max-height: min(72vh, 600px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Divisor por facultad: el nombre arriba y una línea entre una facultad y la otra */
+.cselect-grp + .cselect-grp {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.cselect-grupo {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.cselect-sub {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 .cselect-opt {
   width: 100%;
@@ -3693,12 +3761,49 @@ mark {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.lat-achicar svg {
-  display: block;
+/* Con la columna abierta, el botón se funde con ella: deja de flotar y es su PIE, del
+   mismo color que el panel, con una línea arriba, una cruz y "Cerrar". Ocupa el ancho de
+   la columna (que cubre el lugar del botón flotante: el segundo clic cae adentro). */
+.lat-barra.unido {
+  bottom: 0;
+  width: 300px;
+  height: 64px;
+  padding: 0 18px;
+  border: 0;
+  border-top: 1px solid var(--line-marca);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--card) 45%, var(--paper));
+  box-shadow: none;
+  color: var(--ink);
+  animation: lat-in-izq 0.32s cubic-bezier(0.2, 0.85, 0.3, 1);
 }
-/* lo último de la columna abierta no queda debajo de su botón */
+.lat-izq .lat-barra.unido {
+  left: 0;
+  border-right: 1px solid var(--line-marca);
+}
+.lat-der .lat-barra.unido {
+  right: 0;
+  width: 368px;
+  animation-name: lat-in-der;
+}
+.lat-barra.unido:hover {
+  transform: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--card) 25%, var(--paper));
+}
+.lat-barra.unido .lat-ico {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-marca);
+}
+.lat-barra.unido .lat-tx {
+  font-size: 15px;
+}
+/* lo último de la columna abierta no queda debajo de su pie */
 .lat.abierto .drawer.fijo .drawer-body {
-  padding-bottom: 92px;
+  padding-bottom: 80px;
 }
 @keyframes lat-aparece {
   from {
@@ -5763,12 +5868,15 @@ small.gr-mail {
 }
 /* Los packs de tus amigos: una tarjeta por amigo, con el número grande y, si no
    es el tuyo, el atajo para anotarte al mismo. */
+/* Una tarjeta por renglón: el panel mide ~330 px y en dos columnas cada tarjeta quedaba
+   de 160, con el botón del pack en dos líneas, los nombres de las materias en cinco y,
+   con un solo amigo, media pantalla vacía al lado. */
 .pk-amigos {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 .pk-amigo {
@@ -5819,8 +5927,9 @@ small.gr-mail {
   font-size: 12px;
 }
 .pk-mismo {
-  margin-top: auto;
+  align-self: flex-start;
   height: 36px;
+  padding: 0 16px;
   border: 1px solid var(--line-fuerte);
   border-radius: var(--r-sm);
   background: var(--card);
@@ -6092,6 +6201,55 @@ small.gr-mail {
 .pk-check-tx small {
   font-size: 12px;
   color: var(--soft);
+}
+/* La fila de una materia: el casillero y, si está tildada, su número de clase al lado. */
+.pk-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pk-fila .pk-check {
+  flex: 1;
+  min-width: 0;
+}
+.gr-input.pk-clase {
+  flex: none;
+  width: 7.5em;
+  height: 38px;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.gr-input.pk-clase::placeholder {
+  font-family: var(--sans);
+  letter-spacing: 0;
+}
+.gr-input.pk-clase.mal {
+  border-color: var(--fi-tx);
+  background: var(--fi-bg);
+}
+.pk-clase-tx,
+.gr-mat-clase {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pk-clase-tx > span,
+.gr-mat-clase > span {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.pk-clase-tx {
+  margin-left: 6px;
+  opacity: 0.8;
+}
+.gr-mat-clase {
+  color: var(--ink);
+}
+.pk-misma {
+  color: var(--ink);
+  font-weight: 600;
 }
 .pk-agregar {
   display: flex;
@@ -6381,7 +6539,8 @@ small.gr-mail {
   grid-column: 1 / -1;
 }
 .gr-llamado .gr-acciones .btn {
-  flex: 1 1 140px;
+  /* uno debajo del otro: lado a lado, en el panel angosto el texto se partía en dos líneas */
+  flex: 1 1 100%;
   height: 44px;
   min-height: 44px;
 }
@@ -6396,6 +6555,8 @@ small.gr-mail {
   gap: 10px;
 }
 .am-tile {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   height: 100%;
   display: flex;
@@ -6416,14 +6577,20 @@ small.gr-mail {
   box-shadow: var(--sombra-1);
 }
 .gr-ini.am-tile-foto {
+  position: relative;
   width: 64px;
   height: 64px;
   font-size: 22px;
   margin-bottom: 8px;
+  box-shadow: 0 0 0 3px var(--card);
 }
 .am-tile-nom {
+  position: relative;
   max-width: 100%;
-  font-size: 15px;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6445,6 +6612,132 @@ small.gr-mail {
   flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
+}
+
+/* ── La sazón de Amigos y grupos (6-dic: "es medio confuso… dale un poco más de sazón") ──
+   · Una BANDA arriba de cada persona, del color de lo que tienen con vos: violeta si
+     cursan juntos ahora, dorado si pueden cursar juntos, tostado si nada. Con una trama
+     de puntitos, como papel: es lo que le da carácter sin agregar texto.
+   · Lo que comparten se dice con palabras ("Cursan juntos", "para cursar juntos") y no
+     con un número suelto "en común", que no decía en qué. */
+.am-banda {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 50px;
+  background-color: var(--tinta-bg-2);
+  background-image: radial-gradient(rgba(var(--ink-rgb), 0.09) 1px, transparent 1.3px);
+  background-size: 9px 9px;
+}
+.juntos > .am-banda {
+  background-color: var(--resalta);
+}
+.cursa > .am-banda {
+  background-color: var(--cu-bg-2);
+  background-image: radial-gradient(rgba(124, 77, 201, 0.22) 1px, transparent 1.3px);
+}
+.am-tile.cursa {
+  border-color: var(--cu-line);
+}
+.am-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 4px;
+  max-width: 100%;
+  padding: 5px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.am-chip b {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 800;
+}
+.am-chip small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.am-chip.cursa {
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--r-sm);
+  background: var(--cu-bg);
+  color: var(--cu-tx);
+  box-shadow: inset 0 0 0 1px var(--cu-line);
+}
+.am-chip.juntos {
+  background: var(--resalta-suave);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--resalta-fuerte);
+}
+.am-chip.nada {
+  background: var(--sunk);
+  color: var(--soft);
+  font-weight: 500;
+}
+
+/* Lo que cursan juntos ahora: la marca y la franja en violeta, como «cursando» en el plan. */
+.gr-sec.cursa .gr-sec-marca {
+  background: var(--cu);
+}
+.gr-sec.juntos .gr-sec-marca {
+  background: var(--resalta);
+  box-shadow: inset 0 0 0 1.5px var(--resalta-fuerte);
+}
+.gr-mat.cursa {
+  background: var(--card);
+  box-shadow: inset 3px 0 0 var(--cu);
+}
+.gr-sec-ayuda {
+  margin: -4px 0 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.am-stat.cursa {
+  background: var(--cu-bg);
+  border-color: var(--cu-line);
+}
+.am-stat.cursa b {
+  color: var(--cu-tx);
+}
+.am-stat.cursa span {
+  color: var(--cu-tx);
+}
+
+/* El grupo: la flecha dice que se entra; lo que podés cursar con ellos, abajo. */
+.gr-gcard {
+  position: relative;
+}
+.gr-gcard.juntos {
+  box-shadow: inset 4px 0 0 var(--resalta-fuerte);
+}
+.gr-gcard.juntos:hover {
+  box-shadow: inset 4px 0 0 var(--resalta-fuerte), var(--sombra-1);
+}
+.gr-gcard .am-chip {
+  margin-top: 8px;
+}
+.gr-gcard-flecha {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 99px;
+  background: var(--sunk);
+  color: var(--ink);
+  font-size: 15px;
+  transition: transform 0.2s ease;
+}
+.gr-gcard:hover .gr-gcard-flecha {
+  transform: translateX(3px);
 }
 .am-tile-pack {
   padding: 4px 7px;
@@ -6491,19 +6784,31 @@ small.gr-mail {
 
 /* El detalle de un amigo: la foto grande y tres números. */
 .am-hero {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  margin: 0 0 16px;
+  margin: 0 0 12px;
+  padding: 26px 16px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
   text-align: center;
 }
+.am-hero > .am-banda {
+  height: 66px;
+}
 .gr-ini.am-hero-foto {
+  position: relative;
   width: 88px;
   height: 88px;
   font-size: 30px;
+  box-shadow: 0 0 0 4px var(--card);
 }
 .am-hero .am-meta {
+  position: relative;
   margin: 0;
 }
 .am-stats {
@@ -6561,6 +6866,16 @@ small.gr-mail {
   border-radius: var(--r-lg);
   box-shadow: var(--sombra-1);
   text-align: center;
+}
+.gr-portada {
+  position: relative;
+  overflow: hidden;
+}
+.gr-portada > .am-banda {
+  height: 50px;
+}
+.gr-portada > :not(.am-banda) {
+  position: relative;
 }
 .gr-caras.grande {
   padding-left: 12px;
@@ -7491,6 +7806,38 @@ small.gr-mail {
   font-weight: 800;
   font-size: 17px;
 }
+/* la facultad del plan, debajo del nombre: se cambia sin publicar (025) */
+.ed-fac {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ed-fac .cp-fac {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ed-fac .cp-in {
+  width: auto;
+  max-width: 280px;
+  padding-block: 4px;
+  font-size: 13px;
+}
+.ed-fac-acc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ed-fac-btn {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.ed-fac-tx {
+  font-size: 12px;
+  color: var(--soft);
+}
 .ed-estado {
   min-width: 150px;
   text-align: right;
@@ -8278,6 +8625,15 @@ small.gr-mail {
 .cp-uni-nueva .cp-in {
   width: 100%;
 }
+/* la facultad: el select de las que hay y, si se pide otra, el nombre debajo */
+.cp-fac {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cp-fac .cp-in {
+  width: 100%;
+}
 
 /* El id es lo único irreversible de la pantalla: va aparte, con su advertencia. */
 .cp-id {
@@ -8398,6 +8754,14 @@ small.gr-mail {
   min-width: 0;
   max-height: 560px;
   overflow: auto;
+}
+.alta-panel-fac {
+  margin-bottom: -8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soft);
 }
 .alta-panel-tit {
   font-weight: 700;

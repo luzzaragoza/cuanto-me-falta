@@ -4,8 +4,10 @@ CLAUDE.md
 # Plan comercial: documento interno, vive solo en la máquina (y en el artifact)
 docs/PLAN_COMERCIAL.md
 
-# Config local de Claude / editor
-.claude/
+# Config local de Claude / editor. Las skills SÍ van al repo (docs/11-skills.md):
+# son herramientas de trabajo del proyecto y así cualquier sesión las tiene.
+.claude/*
+!.claude/skills/
 
 # Dependencias y build (toolchain Vite)
 node_modules/

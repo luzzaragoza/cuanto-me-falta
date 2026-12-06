@@ -5,7 +5,7 @@
 **¿Cuánto me falta?** es una SPA **local-first**: toda la lógica corre en el navegador y el avance del estudiante vive en su dispositivo. Hay backend (Supabase) para tres cosas y ninguna más: **sincronizar** el avance entre los dispositivos de una misma persona, si ella lo elige; **servir los planes de estudio** que carga la administración; y **cruzar listas de materias disponibles** entre quienes arman un grupo (ADR-18). La app abre y funciona completa sin red, sin cuenta y sin backend configurado. La arquitectura se organiza alrededor de cuatro principios:
 
 1. **Dominio orientado a objetos y puro.** Las reglas del negocio —el grafo del plan, el avance del estudiante, las métricas, la validación, los permisos— viven en **clases** de TypeScript **sin ninguna dependencia de React ni del navegador**. Se testean aisladas y podrían reutilizarse tal cual en un servidor (ver ADR-13).
-2. **Datos académicos normalizados.** Universidad, plan, materia, correlativa y título son tablas en el backend y clases en el cliente, con el mismo modelo de un lado y del otro (ADR-11).
+2. **Datos académicos normalizados.** Universidad, facultad, plan, materia, correlativa y título son tablas en el backend y clases en el cliente, con el mismo modelo de un lado y del otro (ADR-11).
 3. **Una sola frontera para el dato que entra.** Todo lo que llega por JSON —el bundle, la vista de Supabase, el caché de `localStorage`— pasa por una factory `desde()` antes de ser un objeto. Fuera de esa frontera no existen datos crudos.
 4. **Una sola dirección de dependencias.** La interfaz depende del dominio; el dominio depende de los datos; nadie depende de la interfaz.
 
@@ -45,7 +45,7 @@ flowchart TB
     subgraph DATA["Datos académicos — src/data"]
         MODEL["model.ts — PlanDef · MateriaPlan · Correlativa · TituloPlan"]
         JSONF["json.ts — la forma del JSON que entra y sale"]
-        PLANES["planes/*.ts — 4 planes UADE curados"]
+        PLANES["planes/*.ts — 7 planes UADE curados"]
     end
     subgraph PERS["Persistencia"]
         LS[("localStorage del navegador")]
@@ -210,7 +210,7 @@ cuanto-me-falta/
 │   │   ├── model.ts       #   PlanDef · MateriaPlan · Correlativa · TituloPlan · Universidad
 │   │   ├── json.ts        #   la FORMA del JSON que entra y sale (no es el dominio)
 │   │   ├── registro.ts    #   Registro — snapshot del bundle + caché del backend
-│   │   ├── planes/        #   Los 4 planes UADE como literales JSON
+│   │   ├── planes/        #   Los 7 planes UADE como literales JSON
 │   │   └── integrity.test.ts  # Los planes reales pasan el validador
 │   ├── state/             # Puente React + I/O: Store singleton, repositorios, sync, grupos, amigos, packs
 │   ├── lib/               # Borrador · Diff · Validacion · SesionAdmin · arbolPlano · RemoteData · grupos · amigos · packs · altaPlan …
@@ -231,12 +231,13 @@ El modelo separa dos mundos que nunca se mezclan: los **datos académicos** (cur
 
 ### Las tablas
 
-Dieciséis tablas en cuatro zonas. Las académicas son de lectura pública; las de permisos deciden quién puede escribirlas; `progreso` —el avance del alumno— **no tiene una sola FK hacia ninguna de las otras**, con RLS `user_id = auth.uid()`: por construcción, ningún rol —ni el superadmin— puede leer el avance de nadie (verificado en `supabase/003-verificar-permisos.sql`). Y los **grupos** (`grupo`, `grupo_miembro`) guardan aparte lo único que un estudiante comparte con otros —su lista de disponibles—, legible solo para quienes están en el mismo grupo (ADR-18, verificado en `supabase/013-verificar-grupos.sql`). Los **amigos** (`amigo_lista`, `amigo_codigo`, `amistad`) siguen la misma idea de a dos: una lista aparte, legible solo para quien aceptó la amistad (ADR-22, verificado en `supabase/015-verificar-amigos.sql`). Y `pack_eleccion` guarda a qué pack se anota cada uno y en qué materias se inscribió: la leen sus amigos y, del resto, solo el número (ADR-23, verificado en `supabase/020-verificar-pack-anual.sql`).
+Diecisiete tablas en cuatro zonas. Las académicas son de lectura pública; las de permisos deciden quién puede escribirlas; `progreso` —el avance del alumno— **no tiene una sola FK hacia ninguna de las otras**, con RLS `user_id = auth.uid()`: por construcción, ningún rol —ni el superadmin— puede leer el avance de nadie (verificado en `supabase/003-verificar-permisos.sql`). Y los **grupos** (`grupo`, `grupo_miembro`) guardan aparte lo único que un estudiante comparte con otros —su lista de disponibles—, legible solo para quienes están en el mismo grupo (ADR-18, verificado en `supabase/013-verificar-grupos.sql`). Los **amigos** (`amigo_lista`, `amigo_codigo`, `amistad`) siguen la misma idea de a dos: una lista aparte, legible solo para quien aceptó la amistad (ADR-22, verificado en `supabase/015-verificar-amigos.sql`). Y `pack_eleccion` guarda a qué pack se anota cada uno y en qué materias se inscribió: la leen sus amigos y, del resto, solo el número (ADR-23, verificado en `supabase/020-verificar-pack-anual.sql`).
 
 ```mermaid
 %% svg:der
 erDiagram
-    UNIVERSIDAD  ||--o{ PLAN         : ofrece
+    UNIVERSIDAD  ||--o{ FACULTAD     : tiene
+    FACULTAD     ||--o{ PLAN         : ofrece
     UNIVERSIDAD  ||--o{ ADMIN_UNI    : "delimita el alcance de"
     PLAN         ||--o{ MATERIA      : contiene
     PLAN         ||--o{ TITULO       : otorga
@@ -262,9 +263,16 @@ erDiagram
         int limite_planes "cupo del contrato con la facultad"
         timestamptz creado_at
     }
+    FACULTAD {
+        bigint id PK
+        text universidad_id FK "UQ con nombre"
+        text nombre "el divisor del selector de carrera"
+        timestamptz creado_at
+    }
     PLAN {
         text id PK "slug; permanente: es la clave del progreso local"
         text universidad_id FK "UQ con codigo y anio"
+        bigint facultad_id FK "compuesta con universidad_id"
         text codigo "el de la facultad, ej. 1621"
         int anio "vigencia"
         text carrera
@@ -354,6 +362,7 @@ erDiagram
         text nombre
         text carreras
         jsonb disponibles "codigo y nombre; nunca notas ni estados"
+        jsonb cursando "lo que tiene en cursando; solo con la Privacidad 2026-12-06"
         timestamptz actualizado_at
     }
     AMIGO_CODIGO {
@@ -370,10 +379,11 @@ erDiagram
     PACK_ELECCION {
         uuid user_id PK "FK; RLS lo tuyo"
         text plan_id PK
-        smallint ciclo PK
-        smallint periodo PK "1 o 2"
+        smallint ciclo PK "el pack es anual (019)"
         smallint anio "anio academico del pack"
         text pack "solo digitos; el resto ve solo esto"
+        text_arr materias "codigos en los que quedo (019)"
+        jsonb clases "codigo a numero de clase (027)"
         timestamptz actualizado_at
     }
     AUTH_USERS {
@@ -390,7 +400,7 @@ erDiagram
 
 **Dos vistas hacen el trabajo de las consultas que no pueden equivocarse:** `plan_publicado` entrega el plan que ve el estudiante con la forma exacta de `PlanDef` (ADR-11), y `plan_editable` responde si un plan **tiene cambios sin publicar** comparando el borrador contra la foto **con el mismo armador de JSON que produjo la foto** (`plan_json`) — contenido contra contenido, nunca dos relojes (ADR-15, RN-20).
 
-Las cinco tablas académicas están en 3FN. Una auditoría del 11-ago-2026 encontró y corrigió cinco desvíos (migraciones `006` y `007`): `limite_planes` vivía en `admin_uni` cuando depende solo de la universidad —una dependencia parcial que hacía que el cupo real dependiera de qué admin apretara el botón—, `plan.version` había quedado muerta desde ADR-12, faltaba el índice de `correlativa (plan_id, requiere)` que usan sus FKs en cascada, sobraba un índice redundante con la PK de `plan_version`, y cada edición escribía dos filas de auditoría (una sin información). Las migraciones `010` y `011` sacaron después las columnas `crear`/`editar`/`eliminar` de `admin_uni`, que suponían un reparto de capacidades que en la práctica no existe (ADR-14).
+Las seis tablas académicas están en 3FN (la sexta, `facultad`, llegó con la 025: cada plan cuelga de una facultad de su universidad, con una FK compuesta `(universidad_id, facultad_id)` que impide colgarlo de la de otra). Una auditoría del 11-ago-2026 encontró y corrigió cinco desvíos (migraciones `006` y `007`): `limite_planes` vivía en `admin_uni` cuando depende solo de la universidad —una dependencia parcial que hacía que el cupo real dependiera de qué admin apretara el botón—, `plan.version` había quedado muerta desde ADR-12, faltaba el índice de `correlativa (plan_id, requiere)` que usan sus FKs en cascada, sobraba un índice redundante con la PK de `plan_version`, y cada edición escribía dos filas de auditoría (una sin información). Las migraciones `010` y `011` sacaron después las columnas `crear`/`editar`/`eliminar` de `admin_uni`, que suponían un reparto de capacidades que en la práctica no existe (ADR-14).
 
 **Las migraciones que borran algo van en dos tiempos: expandir y contraer.** El sitio se despliega de continuo y la base es una sola, así que una columna no se puede borrar mientras el código que está en producción todavía la pide. El patrón, usado dos veces sin cortar el servicio (`006`→`007` y `010`→`011`): primero una migración que **agrega lo nuevo y deja lo viejo en su lugar**, después el deploy del código que **suelta la columna vieja**, y recién entonces la migración que la **borra**. La trampa que enseñó la segunda pareja: no alcanza con dejar de *leer* la columna — `habilitar_admin` la **escribía**, así que borrarla sin tocar esa función habría roto habilitar gente. Primero se saca lo que lee y lo que escribe; el `drop column` es lo último.
 
@@ -538,7 +548,7 @@ sequenceDiagram
 *Decisión:* **83 tokens y cero literales en el cuerpo**, sin cambiar un solo color. La conversión destapó lo que estaba escondido: `#fff` aparecía 33 veces con **dos significados distintos** —superficie de tarjeta y tinta sobre un fondo saturado—, que ahora son `--card` y `--sobre-color` (es la diferencia que hace o rompe un tema oscuro: la superficie se oscurece, la tinta no); los `rgba()` eran tokens re-tipeados a mano, así que cambiar el token no los alcanzaba, y ahora hay un `--*-rgb` por color porque `rgba()` no acepta un `var()` de color; y `--gold-soft` directamente no existía —se usaba como `var(--gold-soft, rgba(…))` en tres lugares y lo que renderizaba era el *fallback*, encima con dos opacidades distintas—.
 *Consecuencias:* la paleta se cambia editando un bloque. Quedan tres literales **a propósito y comentados**: los colores del logo de Google (marca ajena) y el dorado de la insignia de bienvenida, que tiene que coincidir con el favicon y la imagen de Open Graph — imágenes generadas aparte, que no siguen a la paleta. Y queda escrita en el CSS la **restricción de diseño** que cualquier paleta futura tiene que sostener: acá el color no decora, codifica (violeta = necesitás antes · teal = habilita después), así que hacen falta **seis distinciones semánticas y dos rampas de cuatro pasos** que se lean ordenadas y no se confundan entre sí — con cuidado especial con verde y naranja, que son *aprobada* y *cursando* y se confunden con daltonismo (§5.4).
 
-**ADR-17 · La identidad visual se cambia entera, y el costo lo pagó ADR-16.** *(Reemplaza la paleta y las formas de Organic; no toca el dominio.)*
+**ADR-17 · La identidad visual se cambia entera, y el costo lo pagó ADR-16.** *(Reemplaza la paleta y las formas de Organic; no toca el dominio. Su paleta y sus tipografías las reemplazó ADR-24.)*
 *Contexto:* la identidad de septiembre (*Organic*: crema, terracota, una serif de fantasía hasta en los botones, todo en píldoras) se leía como una plantilla genérica. El problema no era un color: eran la tipografía, las formas y la composición del tablero a la vez.
 *Decisión:* el sistema **Libreta** (§5): tinta azul marino como color de marca, un amarillo que solo resalta, una sola familia tipográfica y cuatro radios como tokens. El token `--gold` pasó a llamarse `--tinta` —ya no era dorado desde Organic, y el nombre mentía—, y aparece `--resalta`, que a propósito **no** es el acento: sobre el papel da 1,3:1 y no sirve para texto, foco ni trazo. El glifo de estado y el logo pasaron a ser componentes (`Glifo`, `Logo`) dibujados con trazo, en lugar de caracteres y `<text>` que cada sistema resolvía con su propia fuente.
 *Alternativas descartadas:* (a) *recolorear Organic* — cambiaba el tono y dejaba intacto lo que lo hacía genérico; (b) *una capa de estilos encima* — deja el diseño anterior vivo debajo y cada regla nueva compite con una vieja.
@@ -572,6 +582,7 @@ sequenceDiagram
 *Decisión:* tres tablas aparte. `amigo_lista` es la foto de cada uno —la misma que comparte un grupo, armada por `listaParaCompartir`—, una sola por persona. `amigo_codigo` es su código personal, que solo ve su dueño. `amistad` es la relación de a dos (`de` pide, `para` acepta), `pendiente` o `aceptada`. Las tres tienen RLS de "lo tuyo"; **nadie lee la lista de otro con un `SELECT`**: lo que ves sale de `mis_amigos()`, una función `security definer` que decide por estado —de un amigo, nombre, mail, carrera y lista; de quien te pidió, nombre y mail; de a quien le pediste, solo el nombre—. El mail se lee en el momento de `auth.users`, no se copia: si la cuenta cambia de mail, cambia también acá. Pedir, responder, quitar y cambiar el código son funciones; si las dos se pidieron, la segunda acepta la primera. En el plan, `companerosPorMateria` junta amigos y grupos (cada persona una vez) y `Companeros` dibuja los círculos.
 *Alternativas descartadas:* (a) *buscar por mail o por nombre* — abre la puerta a encontrar a cualquiera, que es justo lo que no queremos; (b) *una lista por amistad* — duplicaría la foto por cada amigo y obligaría a subirla N veces; (c) *amigos como un grupo de dos* — los grupos no muestran el mail ni tienen solicitud que aceptar, y mezclarlos complicaría las dos reglas.
 *Consecuencias:* RN-21 sigue en pie: `progreso` no se tocó. Quitar a alguien borra la fila de `amistad` y con eso corta todo en los dos sentidos. Límites en la base (200 amistades y solicitudes, 30 enviadas sin responder) frenan que alguien junte listas ajenas a lo loco. 23 chequeos de RLS en `015-verificar-amigos.sql`. Lo compartido con amigos queda **afuera** de las estadísticas (RN-24).
+*Revisión (6-dic-2026, 028):* en el plan no alcanzaba con «puede cursarla»: había que distinguir a quien **ya la está cursando**. `amigo_lista` suma `cursando` (la misma forma que `disponibles`, armada por `cursandoParaCompartir`), y `mis_amigos()` la devuelve al final solo de amigos aceptados **y solo si esa persona aceptó la Privacidad 2026-12-06** (la lee de `progreso`, sin exponer nada más de ahí). Es un dato nuevo que se comparte solo, así que va con dos llaves: la app no lo sube sin esa aceptación (`Consentimiento.aceptoDesde`) y la base no lo devuelve. Los grupos siguen viendo solo la lista de disponibles. *Descartado:* deducirlo de los packs (solo dice en qué te inscribiste, no qué estás cursando, y lo carga poca gente).
 
 **ADR-23 · Del pack de otro, solo el número; y la foto se lee, no se copia.**
 *Contexto:* en la inscripción de UADE lo primero que se habilita es el **pack** (un número, como `1478`, por carrera, año académico y turno), y después las materias sueltas con su «Curso». Para ponerse de acuerdo hace falta saber a cuál se anota cada amiga; y para la próxima persona de la carrera sirve saber qué números existen. La consigna de producto fue que quien no es amigo vea **solo el número**: ni quién, ni cuántos. Además, se pidió mostrar la foto de Google de cada persona.
@@ -579,6 +590,13 @@ sequenceDiagram
 *Alternativas descartadas:* (a) *contar personas por pack* — es justo lo que se pidió no mostrar, y en un pack de 12 vacantes un conteo dice mucho; (b) *guardar la descripción* (`3T1621B`) — no es lo que se dicen entre ellas; (c) *copiar la foto a nuestras tablas* — quedaría vieja y sería un dato más que borrar.
 *Consecuencias:* RN-21 sigue en pie: `progreso` no se tocó (la función de fotos lee de ahí solo la versión del consentimiento). Las comisiones por materia («Curso») esperan a tener la pantalla de inscripción a materias sueltas. 24 chequeos en `017-verificar-packs-y-fotos.sql`.
 *Revisión (5-dic, `019-pack-anual-y-materias.sql`):* el pack es **anual**, no por cuatrimestre: la fila pasa a ser una por cuenta, plan y **ciclo** (sale `periodo`; si alguien tenía dos, queda la del 1°), y `packs_conocidos(plan, ciclo)` pierde el período. Como casi nadie cursa el pack entero, la fila suma `materias`, los códigos en los que quedó ese año (hasta 30, con la forma de un código). Los amigos aceptados la ven por `packs_de_mis_amigos()`; `packs_conocidos()` sigue devolviendo solo año y número. Marcar «cursando» las del 1° cuatrimestre es una opción **del cliente** (`paraMarcarCursando`) que escribe en el plan como un toque a mano, con deshacer: la base no toca `progreso`. Una sola migración y no expandir → contraer: había una fila cargada. 30 chequeos en `020-verificar-pack-anual.sql`, que reemplaza a la 017.
+*Revisión (6-dic, `027-clase-por-materia.sql`):* «así como el pack tiene su código, el número de clase define a qué materia te inscribís». Llegan las comisiones que esta decisión había dejado para después: la fila suma `clases jsonb`, un objeto `{código de materia → número de clase}`, opcional por materia. Se eligió un objeto y no una lista paralela a `materias` porque así una versión vieja de la app, que guarda `materias` sin saber de clases, no choca con un chequeo de largos iguales (el upsert no manda la columna y no la pisa); que cada clave esté en `materias` lo cuida el cliente (`normalizarClases`), y la base, la forma (`clases_validas`: hasta 30, clave con forma de código, número de 1 a 12 letras, dígitos, `.` o `-`, porque no sabemos si en UADE es siempre un número). Quién ve qué no cambia: los amigos aceptados, por `packs_de_mis_amigos()`; `packs_conocidos()` sigue sin materias ni clases. En la tarjeta de un amigo, «Misma clase en …» (`mismaClase`: la materia en las dos listas y el mismo número). 37 chequeos en la 020 (el 22, que usaba el código de grupo cerrado por la 023, ahora suma a caro directo).
+
+**ADR-24 · La identidad vuelve a la original, como un tema.** *(Reemplaza la paleta y las tipografías de ADR-17; conserva su estructura.)*
+*Contexto:* una respuesta de la encuesta (5-dic-2026) pidió volver "a la UI anterior: la fuente, los colores, las formas", y Luz decidió que la identidad de julio es la propia de la app. Pero lo mejorado desde entonces (el titular en positivo, el mapa por año, el árbol en el medio, los colores de estado medidos) no tenía que volver atrás.
+*Decisión:* un **tema**, `src/styles/tema-original.css`, que redefine los tokens sobre `:root[data-tema='original']` (crema, tinta marrón, dorado, Fraunces en `--display`, radios más grandes) y cambia de forma solo las piezas que lo necesitan. `Root` pone `data-tema` en `<html>`, arriba de la app y de la administración. El logo tiene tokens propios (`--logo-fondo`, `--logo-trazo`) y no cambia con el tema. La imagen de compartir (`og.png`) se genera con el CSS real de los dos archivos, así no puede quedar de otra identidad.
+*Alternativas descartadas:* (a) *revertir los commits de noviembre*: se llevaba la estructura nueva; (b) *reescribir `global.css`*: borraba Libreta, que como tema base sigue sirviendo para un futuro selector de temas.
+*Consecuencias:* `paleta.test.ts` sigue midiendo los colores de estado, que no cambiaron. El caché del service worker subió a `cmf-v3` para que lo instalado reciba el manifest (el nombre «Cuánto me falta», sin signos) y la imagen nuevos.
 
 ## 4.11 Evolución futura (técnica)
 

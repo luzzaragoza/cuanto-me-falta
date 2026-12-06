@@ -324,6 +324,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 6. **Dado** que estoy cargando hace una hora, **cuando** se me cierra la pestaña, **entonces** no pierdo nada: el borrador se guarda solo.
 7. **Dado** que la universidad llegó a su cupo de planes, **cuando** intento crear otro, **entonces** no puedo, y la pantalla dice por qué.
 8. **Dado** que elegí conectar las correlativas después, **cuando** se crea el plan, **entonces** el editor abre en la pestaña de correlativas mostrando las materias que todavía no tienen previas.
+9. **Dado** que cargo una carrera, **cuando** completo el primer paso, **entonces** tengo que elegir su facultad (o escribir una nueva) y no puedo seguir sin ella; después la puedo cambiar desde el editor y los alumnos la ven agrupada ahí sin que haya que publicar.
 
 ### HU-23 · Marcar las correlativas sin equivocarme
 
@@ -419,6 +420,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 2. **Dado** que hay más de tres personas, **cuando** miro el plan, **entonces** veo tres círculos y un «+N».
 3. **Dado** los círculos, **cuando** paso el mouse (o los toco en el celu), **entonces** veo los nombres completos.
 4. **Dado** alguien que es mi amiga y además está en mi grupo, **cuando** miro el plan, **entonces** aparece una sola vez.
+5. **Dado** una amiga que ya está cursando una materia (y aceptó la Privacidad del 6 de diciembre), **cuando** miro esa materia en mi plan, **entonces** su círculo tiene un anillo violeta, va primero, y al tocarlo aparece bajo «La cursa», separada de quienes «Pueden inscribirse».
 
 ### HU-29 · Anotarnos al mismo pack
 
@@ -437,6 +439,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 7. **Dado** que dejo tildado «Marcar como cursando las del 1° cuatrimestre», **cuando** guardo, **entonces** esas materias quedan «cursando» en mi plan (las del 2° no, y lo aprobado no se pisa), y puedo deshacerlo.
 8. **Dado** que todavía no empezó el 2° cuatrimestre, **cuando** elijo en qué materias me inscribí, **entonces** me pregunta solo por las del 1° (y las anuales).
 9. **Dado** que tengo pack este año y ya es julio, **cuando** abro la app, **entonces** me pregunta en cuáles del 2° me inscribí, con un botón que me lleva directo a elegirlas; al guardar, lo del 1° queda como estaba, y si cierro el aviso no vuelve en ese dispositivo.
+10. **Dado** que cargué el número de clase de una materia y una amiga cargó el mismo, **cuando** miro su tarjeta, **entonces** dice «Misma clase en» esa materia; alguien que no es mi amiga no ve mis clases.
 
 ### HU-30 · Reconocer a cada persona por su foto
 

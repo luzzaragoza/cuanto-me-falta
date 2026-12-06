@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Consentimiento } from '../lib/sync'
 import { useSession } from '../state/auth'
 import { Sync, useSyncEstado } from '../state/sync'
+import { Amigos } from '../state/amigos'
 
 const base = import.meta.env.BASE_URL
 
@@ -30,6 +31,8 @@ export function PrivacidadAviso() {
 
   const aceptar = () => {
     Sync.actualizarConsentimiento()
+    // la versión nueva suma lo que estás cursando a lo que ven tus amigos
+    void Amigos.publicar()
     setCerrada(true)
   }
   const cerrar = () => {

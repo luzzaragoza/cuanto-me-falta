@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  MAX_CARACTERES_CLASE,
   MAX_MATERIAS,
   PackElegido,
+  mismaClase,
+  normalizarClase,
+  normalizarClases,
   agruparPorAnio,
   anioSugerido,
   cicloDeInscripcion,
@@ -162,5 +166,57 @@ describe('agruparPorAnio', () => {
       { anio: 2, packs: ['980'] },
       { anio: 3, packs: ['1477', '1478'] },
     ])
+  })
+})
+
+describe('número de clase', () => {
+  it('se limpia como el pack, pero sin sacar ceros: puede tener letras', () => {
+    expect(normalizarClase(' 1234 ')).toBe('1234')
+    expect(normalizarClase('0123')).toBe('0123')
+    expect(normalizarClase('a-12')).toBe('A-12')
+    expect(normalizarClase('12 34')).toBe('1234')
+  })
+  it('lo que no tiene forma de número de clase no entra', () => {
+    expect(normalizarClase('')).toBeNull()
+    expect(normalizarClase('   ')).toBeNull()
+    expect(normalizarClase('<script>')).toBeNull()
+    expect(normalizarClase('clase 1/2')).toBeNull()
+    expect(normalizarClase('1'.repeat(MAX_CARACTERES_CLASE + 1))).toBeNull()
+  })
+  it('de la red: solo las materias de la lista, y con forma válida', () => {
+    expect(normalizarClases({ a: '12', b: ' 7 ', c: '99', d: 'x y z!' }, ['a', 'b', 'd'])).toEqual({ a: '12', b: '7' })
+    expect(normalizarClases(['12'], ['0'])).toEqual({})
+    expect(normalizarClases(null, ['a'])).toEqual({})
+    expect(normalizarClases({ a: 12 }, ['a'])).toEqual({})
+  })
+  it('una clave "__proto__" queda como dato, no toca el prototipo', () => {
+    const r = normalizarClases(JSON.parse('{"__proto__": "1"}'), ['__proto__'])
+    expect(Object.getPrototypeOf(r)).toBe(Object.prototype)
+    expect(Object.keys(r)).toEqual(['__proto__'])
+  })
+  it('PackElegido lee las clases y suelta las de materias que no están', () => {
+    const p = PackElegido.desde({
+      user_id: 'u',
+      plan_id: 'p',
+      ciclo: 2027,
+      anio: 1,
+      pack: '1478',
+      materias: ['m1', 'm2'],
+      clases: { m1: '1234', m3: '5' },
+    })
+    expect(p?.clases).toEqual({ m1: '1234' })
+    expect(p?.clase('m1')).toBe('1234')
+    expect(p?.clase('m2')).toBeUndefined()
+    expect(p?.clase('toString')).toBeUndefined()
+  })
+  it('sin la columna (antes de la 027), sin clases', () => {
+    const p = PackElegido.desde({ user_id: 'u', plan_id: 'p', ciclo: 2027, anio: 1, pack: '1', materias: ['m1'] })
+    expect(p?.clases).toEqual({})
+  })
+  it('misma clase: en las dos listas y con el mismo número', () => {
+    const yo = new PackElegido('a', 'p', 2027, 1, '1', ['m1', 'm2', 'm3', 'm4'], { m1: '10', m2: '20', m4: '40' })
+    const ella = new PackElegido('b', 'p', 2027, 1, '1', ['m4', 'm2', 'm1', 'm3'], { m1: '10', m2: '21', m3: '30' })
+    expect(mismaClase(yo, ella)).toEqual(['m1'])
+    expect(mismaClase(yo, new PackElegido('c', 'p', 2027, 1, '1', ['m1']))).toEqual([])
   })
 })

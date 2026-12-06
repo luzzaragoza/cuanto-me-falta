@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       # Gate de calidad: si el lint, los unit tests o los E2E fallan, no se buildea ni se deploya.
       - run: npm run lint
+      - run: npm run lint:skills
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

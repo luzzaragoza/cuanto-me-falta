@@ -1,0 +1,96 @@
+import type { PlanJSON } from '../json'
+
+// UADE · Plan 22224 (2024) · Licenciatura en Marketing.
+// Cargado a mano desde el plan oficial (capturas que pasó Luz el 6-dic-2026), con los
+// nombres cruzados contra el plan de estudios de uade.edu.ar. 4 años × 2 cuatrimestres.
+// Títulos: Técnico Universitario a mitad de 3° (después del 1er cuatrimestre) y
+// Licenciado al terminar 4°.
+// Especiales: Consultoría y el Trabajo Integrador Final, que piden una cantidad de
+// materias aprobadas además de sus correlativas.
+export const marketing: PlanJSON = {
+  id: 'uade-lic-marketing',
+  universidad: 'uade',
+  codigo: '22224',
+  anio: 2024,
+  carrera: 'Lic. en Marketing',
+  facultad: 'Ciencias Económicas',
+  titulos: [
+    { nombre: 'Técnico Universitario en Marketing', hastaAnio: 3, hastaCuatri: 1 },
+    { nombre: 'Licenciado en Marketing', hastaAnio: 4 },
+  ],
+  materias: [
+    // 1° año
+    { cod: '1.1.083', nom: 'Administración Empresarial I', anio: 1, cuatri: 1 },
+    { cod: '1.2.001', nom: 'Marketing', anio: 1, cuatri: 1 },
+    { cod: '1.1.143', nom: 'Gestión de las Personas en las Organizaciones', anio: 1, cuatri: 1 },
+    { cod: '2.3.001', nom: 'Introducción al Derecho', anio: 1, cuatri: 1 },
+    { cod: '3.1.038', nom: 'Matemática Empresarial I', anio: 1, cuatri: 1 },
+    { cod: '1.1.084', nom: 'Administración Empresarial II', anio: 1, cuatri: 2 },
+    { cod: '3.1.036', nom: 'Estadística Empresarial I', anio: 1, cuatri: 2 },
+    { cod: '1.3.001', nom: 'Contabilidad I', anio: 1, cuatri: 2 },
+    { cod: '2.1.174', nom: 'Escritura y Oralidad', anio: 1, cuatri: 2 },
+    { cod: '2.1.003', nom: 'Historia Económica Mundial', anio: 1, cuatri: 2 },
+    // 2° año
+    { cod: 'OPT1', nom: 'Optativa I', anio: 2, cuatri: 1, opt: true },
+    { cod: '1.2.077', nom: 'Comportamiento de Compra y Consumo', anio: 2, cuatri: 1 },
+    { cod: '1.4.164', nom: 'Introducción a la Economía', anio: 2, cuatri: 1 },
+    { cod: '1.2.092', nom: 'Investigación de Mercados', anio: 2, cuatri: 1 },
+    { cod: '1.2.079', nom: 'Publicidad y Promoción', anio: 2, cuatri: 1 },
+    { cod: '1.3.013', nom: 'Contabilidad Gerencial', anio: 2, cuatri: 2 },
+    { cod: '1.2.082', nom: 'Comunicación Multimedial', anio: 2, cuatri: 2 },
+    { cod: '3.1.037', nom: 'Estadística Empresarial II', anio: 2, cuatri: 2 },
+    { cod: '1.6.005', nom: 'Logística y Distribución', anio: 2, cuatri: 2 },
+    { cod: '1.2.080', nom: 'Plataformas y Negocios Web', anio: 2, cuatri: 2 },
+    // 3° año
+    { cod: 'OPT2', nom: 'Optativa II', anio: 3, cuatri: 1, opt: true },
+    { cod: '2.3.002', nom: 'Obligaciones, Contratos y Sociedades', anio: 3, cuatri: 1 },
+    { cod: '1.2.093', nom: 'Desarrollo e Innovación en Productos', anio: 3, cuatri: 1 },
+    { cod: '1.2.094', nom: 'Análisis de Datos de Mercado', anio: 3, cuatri: 1 },
+    { cod: '1.3.076', nom: 'Sistemas de Costos', anio: 3, cuatri: 1 },
+    { cod: 'OPT3', nom: 'Optativa III', anio: 3, cuatri: 2, opt: true },
+    { cod: 'OPT4', nom: 'Optativa IV', anio: 3, cuatri: 2, opt: true },
+    { cod: '1.2.055', nom: 'Marketing Estratégico', anio: 3, cuatri: 2 },
+    { cod: '1.2.089', nom: 'Inteligencia de Negocios y Analítica Digital', anio: 3, cuatri: 2 },
+    { cod: '1.1.093', nom: 'Liderazgo y Negociación', anio: 3, cuatri: 2 },
+    // 4° año
+    { cod: '1.2.095', nom: 'Dirección Estratégica de Ventas', anio: 4, cuatri: 1 },
+    { cod: '1.4.138', nom: 'Herramientas para Análisis Financiero', anio: 4, cuatri: 1 },
+    { cod: '1.2.111', nom: 'Estrategias de Precio', anio: 4, cuatri: 1 },
+    { cod: '1.2.091', nom: 'Desarrollo Internacional de Negocios', anio: 4, cuatri: 1 },
+    { cod: '1.2.084', nom: 'Análisis y Toma de Decisiones en Marketing', anio: 4, cuatri: 1 },
+    { cod: 'OPT5', nom: 'Optativa V', anio: 4, cuatri: 2, opt: true },
+    { cod: '1.2.096', nom: 'Estrategia de Servicios', anio: 4, cuatri: 2 },
+    { cod: '1.1.146', nom: 'Consultoría', anio: 4, cuatri: 2, especial: true },
+    { cod: '1.2.086', nom: 'Construcción y Gestión de Marcas', anio: 4, cuatri: 2 },
+    { cod: '1.2.097', nom: 'Trabajo Integrador Final en Marketing', anio: 4, cuatri: 2, especial: true },
+    { cod: '2.4.216', nom: 'Examen de Inglés', anio: 4, cuatri: 2 },
+  ],
+  correlativas: [
+    { cod: '1.1.084', requiere: '1.1.083' },
+    { cod: '1.2.092', requiere: '1.2.001' },
+    { cod: '1.2.079', requiere: '1.2.001' },
+    { cod: '1.3.013', requiere: '1.3.001' },
+    { cod: '1.2.082', requiere: '1.2.001' },
+    { cod: '3.1.037', requiere: '3.1.036' },
+    { cod: '1.6.005', requiere: '1.2.001' },
+    { cod: '2.3.002', requiere: '2.3.001' },
+    { cod: '1.2.093', requiere: '1.2.001' },
+    { cod: '1.2.094', requiere: '3.1.037' },
+    { cod: '1.2.094', requiere: '1.2.092' },
+    { cod: '1.3.076', requiere: '1.3.001' },
+    { cod: '1.2.055', requiere: '1.2.001' },
+    { cod: '1.2.089', requiere: '1.2.080' },
+    { cod: '1.1.093', requiere: '1.1.084' },
+    { cod: '1.2.095', requiere: '1.2.001' },
+    { cod: '1.4.138', requiere: '1.3.013' },
+    { cod: '1.2.111', requiere: '1.2.001' },
+    { cod: '1.2.111', requiere: '1.4.164' },
+    { cod: '1.2.091', requiere: '1.2.001' },
+    { cod: '1.2.084', requiere: '1.2.094' },
+    { cod: '1.2.096', requiere: '1.2.001' },
+    { cod: '1.2.086', requiere: '1.2.055' },
+    { cod: '1.2.097', requiere: '1.2.055' },
+    { cod: '1.2.097', requiere: '1.2.094' },
+    { cod: '1.2.097', requiere: '1.2.111' },
+  ],
+}

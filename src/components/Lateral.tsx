@@ -11,8 +11,9 @@ import type { ReactNode } from 'react'
 //   se recuerda (ver App).
 // · Con la ventana achicada y en el teléfono no hay lugar para columnas: los dos botones
 //   forman UNA barra abajo al centro, y cada uno abre su panel desde su lado.
-// · El botón NO se va al abrir: queda en el mismo lugar con una cruz, y el mismo toque
-//   cierra. Así sirve para dar un vistazo rápido (abrir, mirar, cerrar sin buscar dónde).
+// · El botón NO se va al abrir: en la compu se funde con la columna como su pie (una cruz
+//   y "Cerrar", sin repetir lo que ya dice arriba); en el teléfono la barra queda igual,
+//   con una cruz. El mismo toque cierra: sirve para dar un vistazo rápido.
 //
 // El diseño (5-dic) es la mezcla que eligió Luz: las esquinas en la compu, la barra
 // cuando se achica, y nada que moleste — en el teléfono, al bajar por el plan la barra
@@ -36,10 +37,17 @@ interface Props {
 }
 
 export function Lateral({ lado, titulo, icono, aviso = 0, dato, abierto, fijo, onAbrir, onCerrar, children }: Props) {
+  // En la compu, con la columna abierta, el botón se FUNDE con ella: deja de flotar y
+  // pasa a ser su pie, del mismo color, con una cruz y "Cerrar". El nombre, el dato y
+  // el aviso ya están arriba en el panel; repetirlos abajo era ruido (6-dic: "los
+  // botones deberían fundirse con el diseño al abrirse, si no queda repetido arriba y
+  // abajo"). El pie ocupa el ancho de la columna, así que el segundo clic en el mismo
+  // lugar donde estaba el botón también cae adentro y cierra.
+  const unido = fijo && abierto
   const boton = (cls: string) => (
     <button
       type="button"
-      className={cls + (abierto ? ' on' : '')}
+      className={cls + (abierto ? ' on' : '') + (unido ? ' unido' : '')}
       onClick={abierto ? onCerrar : onAbrir}
       aria-label={
         abierto
@@ -54,11 +62,11 @@ export function Lateral({ lado, titulo, icono, aviso = 0, dato, abierto, fijo, o
       <span className="lat-ico" aria-hidden="true">
         {abierto ? <CerrarIco /> : icono}
       </span>
-      <span className="lat-tx">{titulo}</span>
-      {/* abierto o no, mismo contenido: el botón no cambia de tamaño y el segundo clic
-          cae en el mismo lugar que el primero */}
-      {fijo && dato && <span className="lat-dato">{dato}</span>}
-      {aviso > 0 && <span className="lat-aviso">{aviso}</span>}
+      <span className="lat-tx">{unido ? 'Cerrar' : titulo}</span>
+      {fijo && !unido && dato && <span className="lat-dato">{dato}</span>}
+      {/* en la barra del teléfono el aviso queda aunque esté abierto: es la que lleva
+          de un panel al otro */}
+      {!unido && aviso > 0 && <span className="lat-aviso">{aviso}</span>}
     </button>
   )
 
@@ -99,12 +107,5 @@ export const AmigosIco = () => (
     <path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6" />
     <circle cx="17" cy="9" r="2.6" />
     <path d="M16.4 14.5c2.7.2 4.6 2.3 4.6 5" />
-  </svg>
-)
-
-/** Achicar un lateral: una flecha hacia su borde. */
-export const AchicarIco = ({ lado }: { lado: 'izq' | 'der' }) => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {lado === 'izq' ? <path d="M15 6l-6 6 6 6" /> : <path d="M9 6l6 6-6 6" />}
   </svg>
 )

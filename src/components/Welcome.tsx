@@ -6,6 +6,7 @@ import { authHabilitado } from '../lib/supabase'
 import { Foto } from '../lib/image'
 import { useSession } from '../state/auth'
 import { PLANES, nombreUniversidad } from '../data/planes'
+import { porFacultad } from '../data/facultades'
 import { GoogleG } from './AccountBox'
 import { ArbolFondo } from './ArbolFondo'
 import { Logo } from './Logo'
@@ -231,36 +232,45 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
             <h1 className="w-tit">¿Qué estás estudiando?</h1>
 
             <div className="w-planes">
-              {PLANES.map((p) => {
-                const sel = p.id === planId
-                const anios = Math.max(...p.materias.map((m) => m.anio))
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={'w-plan' + (sel ? ' sel' : '')}
-                    aria-pressed={sel}
-                    onClick={() => setPlanId(p.id)}
-                  >
-                    <span className="w-plan-dot">{sel && <Check />}</span>
-                    <span className="w-plan-tx">
-                      <span className="w-plan-nom">{p.carrera}</span>
-                      <span className="w-plan-meta">
-                        {nombreUniversidad(p.universidad)} · Plan {p.codigo} — {p.anio}
-                      </span>
-                      {/* El tamaño del plan solo cuando está elegida: en las cuatro a la
-                          vez sería ruido, y acá contesta "¿es esta?" antes de entrar. */}
-                      {sel && (
-                        <span className="w-plan-chips">
-                          <span className="w-chip">{plural(p.materias.length, 'materia', 'materias')}</span>
-                          <span className="w-chip">{plural(anios, 'año', 'años')}</span>
-                          <span className="w-chip">{plural(p.titulos.length, 'título', 'títulos')}</span>
+              {porFacultad(PLANES).map((g, _i, grupos) => (
+                <div key={g.facultad} className="w-fac" role="group" aria-label={g.facultad}>
+                  {grupos.length > 1 && (
+                    <div className="w-fac-tit" aria-hidden="true">
+                      {g.facultad}
+                    </div>
+                  )}
+                  {g.planes.map((p) => {
+                    const sel = p.id === planId
+                    const anios = Math.max(...p.materias.map((m) => m.anio))
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={'w-plan' + (sel ? ' sel' : '')}
+                        aria-pressed={sel}
+                        onClick={() => setPlanId(p.id)}
+                      >
+                        <span className="w-plan-dot">{sel && <Check />}</span>
+                        <span className="w-plan-tx">
+                          <span className="w-plan-nom">{p.carrera}</span>
+                          <span className="w-plan-meta">
+                            {nombreUniversidad(p.universidad)} · Plan {p.codigo} — {p.anio}
+                          </span>
+                          {/* El tamaño del plan solo cuando está elegida: en todas a la
+                              vez sería ruido, y acá contesta "¿es esta?" antes de entrar. */}
+                          {sel && (
+                            <span className="w-plan-chips">
+                              <span className="w-chip">{plural(p.materias.length, 'materia', 'materias')}</span>
+                              <span className="w-chip">{plural(anios, 'año', 'años')}</span>
+                              <span className="w-chip">{plural(p.titulos.length, 'título', 'títulos')}</span>
+                            </span>
+                          )}
                         </span>
-                      )}
-                    </span>
-                  </button>
-                )
-              })}
+                      </button>
+                    )
+                  })}
+                </div>
+              ))}
             </div>
 
             {session ? (

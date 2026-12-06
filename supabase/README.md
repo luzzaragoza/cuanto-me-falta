@@ -9,7 +9,7 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | # | Archivo | Qué hace | ¿Cuándo? |
 |---|---|---|---|
 | 1 | `001-datos-academicos.sql` | Crea `universidad`, `plan`, `materia`, `correlativa`, `titulo`, los triggers de "última edición", el RLS de **solo lectura** y la vista `plan_publicado` | una vez |
-| 2 | `seed-planes.sql` | Carga los 4 planes del repo (152 materias, 89 correlativas) | cada vez que cambien los planes del repo |
+| 2 | `seed-planes.sql` | Carga los 7 planes del repo (275 materias, 163 correlativas) y sus facultades. **No los publica**: en una base nueva, después de la 004 hay que publicar los que falten (como hace la 024). Desde el 6-dic necesita la tabla `facultad`: en una base nueva va después de la 025 | cada vez que cambien los planes del repo |
 | 3 | `002-perfiles-y-permisos.sql` | Crea `perfil`, `admin_uni` y `auditoria`, las funciones que deciden permisos y las políticas de **escritura** (con límite de planes por universidad) | una vez |
 | 4 | `003-verificar-permisos.sql` | **Prueba** las 22 reglas de permisos de hoy (tres roles, cupo por universidad) simulando tres usuarios. No deja nada. Reescrita el 4-dic: la versión vieja probaba el modelo de la 002 y frenaba desde la 011 | después de 018, y cada vez que se toque una política |
 | 5 | `004-versiones-de-plan.sql` | `plan_version` (las fotos), `publicar_plan()`, `revertir_plan()`, y la vista pasa a leer la foto publicada. Publica la versión 1 de los 4 planes ya cargados | una vez |
@@ -28,10 +28,15 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 18 | `017-verificar-packs-y-fotos.sql` | **Prueba** las 24 reglas de packs y fotos simulando tres cuentas. No deja nada. **Desde la 019 no corre** (pide `periodo`): usá la 020 | después de 016 y antes de la 019 |
 | 19 | `018-lo-que-ya-estaba-en-produccion.sql` | Lo que se había creado directo en el editor y faltaba en el repo, copiado tal cual: el cupo no baja de lo ya cargado, las materias anuales (`cuatri = 0`) y `publicar_plan()` pidiendo que cada previa termine antes. **En producción no cambia nada** | en una base nueva, después de 017 · en producción, cuando quieras (no hace falta) |
 | 20 | `019-pack-anual-y-materias.sql` | El pack pasa a ser **anual** (sale `periodo`; si alguien tenía dos, queda el del 1°) y suma `materias`, los códigos en los que quedó cada uno ese año. `packs_conocidos(plan, ciclo)` sigue devolviendo solo año y número; `packs_de_mis_amigos()` suma las materias. **No toca `progreso`** | una vez · **justo antes de mergear** el código que la usa (entre una cosa y la otra, la pestaña Inscripción muestra un error) |
-| 21 | `020-verificar-pack-anual.sql` | **Prueba** las 30 reglas de packs (anuales, con materias) y fotos simulando tres cuentas. Reemplaza a la 017. No deja nada | después de 019 |
+| 21 | `020-verificar-pack-anual.sql` | **Prueba** las 43 reglas de packs (anuales, con materias y número de clase), fotos y lo que tus amigos ven de lo que estás cursando, simulando tres cuentas. Reemplaza a la 017. No deja nada. El chequeo 22 suma a caro al grupo directo (desde la 023 no hay código de grupo) | después de 019, 027 y 028 |
 | 22 | `021-grupos-entre-amigos.sql` | A un grupo se entra **invitado por un amigo** que ya está adentro, y el invitado acepta o no: `grupo_invitacion`, `invitar_a_grupo()`, `responder_invitacion_grupo()`, `cancelar_invitacion_grupo()`, `mis_invitaciones_grupo()`. Si dejan de ser amigos o quien invitó sale del grupo, la invitación se cae. **No toca `progreso`** | una vez · **antes del deploy** (la app nueva la usa) |
 | 23 | `022-verificar-grupos-entre-amigos.sql` | **Prueba** las 26 reglas de las invitaciones simulando **cuatro** cuentas. No deja nada | después de 021 |
 | 24 | `023-cerrar-codigo-de-grupo.sql` | Ya no se entra a un grupo con su código: `unirse_grupo()` queda sin permiso (el paso "contraer" de la 021). Desde acá el chequeo 12 de la 013 da error a propósito: para grupos, la que vale es la 022 | una vez · **DESPUÉS de deployar** el código de la 021 |
+| 25 | `024-carreras-de-economicas.sql` | Carga y **publica** (versión 1) Administración de Empresas (424), Marketing (22224) y Comercio Internacional (1924). No toca las otras cuatro carreras ni datos de estudiantes | una vez · **ANTES de mergear** el código que las suma al bundle (si sale primero, las nuevas aparecen y en la visita siguiente desaparecen) |
+| 26 | `025-facultades.sql` | Crea `facultad` (universidad 1─N facultad 1─N plan), le pone a cada plan su `facultad_id` (FK compuesta con la universidad, así no se puede colgar de la facultad de otra), crea las dos de UADE con sus siete planes y suma `facultad` a `plan_publicado` (en vivo, no de la foto: cambiarla no pide republicar). `facultad_id` queda nullable | una vez · **ANTES de mergear** el código que la lee (si sale primero, el panel de administración no carga) |
+| 27 | `026-facultad-obligatoria.sql` | `facultad_id` pasa a `not null` (el "contraer" de la 025). Si algún plan no tiene facultad, para y dice cuál | una vez · **DESPUÉS de deployar** el código de la 025 (antes, el alta vieja falla porque no la manda) |
+| 28 | `027-clase-por-materia.sql` | `pack_eleccion.clases`: el **número de clase** de cada materia en la que te inscribiste (`{código → número}`, opcional por materia; la forma la cuida `clases_validas`). `packs_de_mis_amigos()` lo devuelve a los amigos aceptados; `packs_conocidos()` no cambia (el resto de la carrera sigue viendo solo el número del pack). Desde acá la 020 tiene 37 chequeos | una vez · **ANTES de mergear** el código que la usa (la app vieja no la ve y no la pisa) |
+| 29 | `028-amigos-cursando.sql` | `amigo_lista.cursando`: las materias que tenés en «cursando» (`[{u, c, n}]`, hasta 100). `mis_amigos()` la devuelve al final, **solo de amigos aceptados y solo si esa persona aceptó la Privacidad 2026-12-06 o posterior**. Los grupos no la ven. Desde acá la 020 tiene 43 chequeos | una vez · **ANTES de mergear** el código que la usa (si no, tu lista para amigos deja de actualizarse; la app vieja no la ve) |
 
 ### Por qué la 006 y la 007 (y la 010 y la 011) están separadas
 
@@ -40,7 +45,7 @@ Patrón **expandir → contraer**. La 006 solo agrega: deja conviviendo `univers
 en producción sin romper nada. Una vez que el código nuevo está deployado y `#admin` muestra bien
 el cupo, la 007 borra la vieja. Si se hiciera todo junto habría una ventana —entre la migración y
 el deploy— en la que la base y el código no se entienden. La 010 y la 011 repiten el patrón con
-los permisos por acción de `admin_uni`.
+los permisos por acción de `admin_uni`, y la 025 y la 026 con la facultad de cada plan.
 
 Todos son **re-ejecutables**: correrlos dos veces deja la base igual.
 
@@ -53,7 +58,7 @@ select id, carrera, jsonb_array_length(materias) as materias,
  order by orden;
 ```
 
-Tiene que devolver 4 filas:
+Tiene que devolver 7 filas:
 
 | carrera | materias | correlativas |
 |---|---|---|
@@ -61,6 +66,9 @@ Tiene que devolver 4 filas:
 | Lic. en Gestión de Tecnología de la Información | 41 | 20 |
 | Tecnicatura en Desarrollo de Software | 20 | 11 |
 | Lic. en Inteligencia Artificial y Ciencia de Datos | 39 | 23 |
+| Lic. en Administración de Empresas | 41 | 22 |
+| Lic. en Marketing | 41 | 26 |
+| Lic. en Comercio Internacional | 41 | 26 |
 
 Y en la app, con la consola abierta en `localhost:5173`, el mensaje del refresco pasa de
 `[planes] error: Could not find the table 'public.plan_publicado'` a nada (silencio =

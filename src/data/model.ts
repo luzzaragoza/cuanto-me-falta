@@ -1,6 +1,6 @@
 // El modelo académico como OBJETOS.
 //
-//   universidad 1───N plan 1───N materia
+//   universidad 1───N facultad 1───N plan 1───N materia
 //                          plan 1───N correlativa   (materia → requiere materia)
 //                          plan 1───N titulo         (hito al completar hasta cierto año)
 //
@@ -250,6 +250,8 @@ export class PlanDef {
   readonly materias: MateriaPlan[]
   readonly correlativas: Correlativa[]
   readonly titulos: TituloPlan[]
+  /** Tabla `facultad` (025). Ver `PlanJSON.facultad`. */
+  readonly facultad: string | null
 
   constructor(
     id: string,
@@ -260,6 +262,7 @@ export class PlanDef {
     materias: MateriaPlan[],
     correlativas: Correlativa[],
     titulos: TituloPlan[],
+    facultad: string | null = null,
   ) {
     this.id = id
     this.universidad = universidad
@@ -269,6 +272,7 @@ export class PlanDef {
     this.materias = materias
     this.correlativas = correlativas
     this.titulos = titulos
+    this.facultad = facultad
   }
 
   /**
@@ -311,7 +315,9 @@ export class PlanDef {
       if (!tit) return null
       titulos.push(tit)
     }
-    return new PlanDef(id, universidad, codigo, anio, carrera, materias, correlativas, titulos)
+    // `facultad` es opcional: si no viene (o viene null de la vista), el plan igual vale.
+    const facultad = cadena(j.facultad)
+    return new PlanDef(id, universidad, codigo, anio, carrera, materias, correlativas, titulos, facultad)
   }
 
   /** Igual que `desde()`, pero tira si la forma no cierra. Para el bundle y los tests. */
@@ -328,6 +334,7 @@ export class PlanDef {
       codigo: this.codigo,
       anio: this.anio,
       carrera: this.carrera,
+      ...(this.facultad !== null && { facultad: this.facultad }),
       materias: this.materias.map((m) => m.aJSON()),
       correlativas: this.correlativas.map((c) => c.aJSON()),
       titulos: this.titulos.map((t) => t.aJSON()),

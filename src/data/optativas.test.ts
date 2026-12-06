@@ -16,6 +16,9 @@ describe('optativas de UADE', () => {
     expect(optativasDe('uade-lic-gestion-ti')).toHaveLength(67)
     expect(optativasDe('uade-tec-desarrollo-software')).toHaveLength(24)
     expect(optativasDe('uade-lic-ia-ciencia-datos')).toHaveLength(8)
+    expect(optativasDe('uade-lic-administracion')).toHaveLength(82)
+    expect(optativasDe('uade-lic-marketing')).toHaveLength(38)
+    expect(optativasDe('uade-lic-comercio-internacional')).toHaveLength(39)
   })
   it('cada una tiene código y nombre, sin repetir nombres dentro de un plan', () => {
     for (const [id, lista] of Object.entries(OPTATIVAS)) {

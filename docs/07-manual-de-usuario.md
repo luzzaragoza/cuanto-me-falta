@@ -34,7 +34,7 @@ Con cada cambio se actualizan solos el porcentaje de avance, el avance por año 
 
 ## Notas y promedio
 
-> **En la compu**, Notas y Amigos arrancan cerrados: son los dos botones de abajo, uno en cada esquina (el de Notas ya te muestra tu promedio). Tocalos para abrirlos al lado del plan; el botón se queda en el mismo lugar con una cruz y, tocándolo de nuevo, se cierra (también con la flecha de arriba del panel). La app se acuerda de cómo los dejaste.
+> **En la compu**, Notas y Amigos arrancan cerrados: son los dos botones de abajo, uno en cada esquina (el de Notas ya te muestra tu promedio). Tocalos para abrirlos al lado del plan; el botón pasa a ser el pie del panel ("× Cerrar") y, tocando en el mismo lugar, se cierra. La app se acuerda de cómo los dejaste.
 
 **Notas** está a la izquierda: en la compu es una columna al costado del plan, y en el celu (o con la ventana achicada) la mitad izquierda de la barra de abajo. Cargá la nota de tus materias aprobadas (enteros del 1 al 10). El promedio se calcula solo con las materias que tienen nota — si todavía no cargaste ninguna, no pasa nada.
 
@@ -86,18 +86,22 @@ sigue ahí: el mismo botón lo cierra. Mientras bajás por el plan se esconde y 
   Hasta que no aceptes, no ve nada tuyo. Las que mandaste vos dicen «esperando».
 - **Nadie te encuentra sin tu código.** No hay buscador ni lista de gente: la app sigue siendo
   entre ustedes.
-- Cada amigo es una tarjeta con su foto, su carrera, cuántas materias tienen **en común** y su
-  pack. Tocalo y ves **qué pueden cursar juntos**, cada materia en el año y cuatrimestre
-  de **tu** plan, con el botón del árbol.
-- **Qué ve un amigo de vos:** tu nombre, tu mail, tu foto de Google, tu carrera y tus
-  materias disponibles. Nada más.
+- Cada amigo es una tarjeta con su foto y su carrera. La franja de arriba dice de un vistazo
+  qué tienen: **violeta** si están **cursando juntos** alguna materia ahora (y dice cuál),
+  **dorada** si hay materias **para cursar juntos** (las tienen disponibles los dos), y
+  tostada si por ahora nada. Primero van los amigos con los que cursás. Tocalo y ves
+  **Cursan juntos ahora**, **Pueden cursar juntos** (cada materia en el año y cuatrimestre
+  de **tu** plan, con el botón del árbol), su pack y lo que **también está cursando**.
+- **Qué ve un amigo de vos:** tu nombre, tu mail, tu foto de Google, tu carrera, tus
+  materias disponibles y, si aceptaste la Privacidad del 6 de diciembre, las que estás
+  cursando. Nada más. Los grupos no ven las que estás cursando.
 - **Quitar de amigos** (al pie) corta todo en los dos sentidos. **Cambiar mi código** hace que
   el link viejo deje de andar (los amigos que ya tenés siguen).
 
 ### Inscripción: a qué pack se anotan y en qué materias quedaron
 
 El pack es **anual**. Cuando se abre la inscripción, en la pestaña **Inscripción** ves a qué
-pack se anota cada amigo. Si querés el mismo pack que un amigo, tocá **Anotarme al mismo** en su
+pack se anota cada amigo. Si querés el mismo pack que un amigo, tocá **Guardar como mi pack** en su
 tarjeta y listo. Si no, tocá el campo **Pack**: se abre una lista con los números que ya cargó
 gente de tu carrera para ese año (sin nombres ni cuántos; los de tus amigos dicen quién), y se
 va filtrando mientras escribís. Elegí uno o escribí el número que te da la universidad (por
@@ -107,7 +111,9 @@ viene.
 Casi nadie cursa el pack entero, así que después te pregunta **¿En qué materias te inscribiste?**,
 solo del **cuatrimestre que corre**: hasta junio, el 1°. Aparecen tildadas las de ese año y ese
 cuatrimestre que te faltan (las anuales van con el 1°). **Destildá** las del pack a las que no te anotaste y, con
-**Sumar otra materia**, agregá las que te anotaste a mano (de cualquier año). Si dejás tildado
+**Sumar otra materia**, agregá las que te anotaste a mano (de cualquier año). Al lado de cada
+una podés escribir su **N° de clase**, el que te dio la inscripción para esa materia: no es
+obligatorio, pero con eso tus amigos ven si quedaron en la misma clase. Si dejás tildado
 **Marcar como cursando las del 1° cuatrimestre**, esas pasan a «cursando» en tu plan (lo que ya
 aprobaste o tenés para final no se toca). El aviso tiene **Deshacer**. Lo podés cambiar cuando
 quieras con **Editar**.
@@ -118,18 +124,25 @@ Inscripción con las del 2° (lo que cargaste del 1° queda como estaba). Si no 
 con ✕: en ese dispositivo no vuelve a aparecer.
 
 En la tarjeta de cada amigo dice **Mismo pack** si eligieron el mismo, y **Con vos en N
-materias** con cuáles. Entrando a un amigo ves la lista completa de las suyas, con las que
-cursan juntos primero.
+materias** con cuáles; si cargaron el mismo número de clase, **Misma clase en** esa materia.
+Entrando a un amigo ves la lista completa de las suyas, con su clase y las que cursan juntos
+primero.
 
-Tus amigos ven tu pack y tus materias con tu nombre; el resto de tu carrera, solo el número
-del pack.
+Tus amigos ven tu pack, tus materias y tus clases con tu nombre; el resto de tu carrera, solo
+el número del pack.
 
 ### En tu plan
 
-Al lado de cada materia **disponible** aparecen unos circulitos con la foto (o la inicial) de
-tus **amigos** que también la pueden cursar (solo amigos aceptados: alguien de un grupo que
-todavía no te aceptó no aparece acá, aunque en el grupo sí lo veas). Pasá el mouse (o tocalos
-en el celu) y ves los nombres completos.
+Al lado de cada materia **disponible** (o que estás cursando) aparecen unos circulitos con la
+foto (o la inicial) de tus **amigos** (solo amigos aceptados: alguien de un grupo que todavía
+no te aceptó no aparece acá, aunque en el grupo sí lo veas):
+
+- con **anillo violeta**, los que **ya la están cursando** (van primero);
+- sin anillo, los que **pueden inscribirse**.
+
+Pasá el mouse (o tocalos en el celu) y ves los nombres completos, separados en «La cursa» y
+«Puede inscribirse». Un amigo aparece como «La cursa» solo si aceptó la Privacidad del 6 de
+diciembre.
 
 ### Grupos
 
@@ -140,7 +153,9 @@ en el celu) y ves los nombres completos.
   cuántas personas hay: entra solo si toca **Aceptar**. Hasta entonces, el grupo no ve nada suyo.
 - Adentro del grupo ves las materias que tienen **disponibles para cursar dos o más
   personas**: primero las que puede **todo el grupo**, después las que podés vos con alguien
-  más (resaltadas, con quiénes), y al final las que comparten otras personas del grupo.
+  más (resaltadas, con quiénes), y al final **Otros del grupo, sin vos**: las que pueden
+  cursar otros y vos no tenés disponibles. Cada lista dice en una línea qué es. En la
+  pestaña Grupos, cada grupo dice cuántas materias podés cursar con alguien de ahí.
   Cada materia dice **de qué año y cuatrimestre es en tu plan** (si en la carrera de otra
   persona cae en otro lado, igual ves dónde la tenés vos). Con el botón del **árbol** al
   lado de cada una la ves en el árbol de correlativas, y al volver seguís en el grupo.
@@ -197,7 +212,7 @@ La administración está en **[cuantomefalta.app/#admin](https://cuantomefalta.a
 
 **Cargar una carrera nueva.** En tu universidad tocá **+ Plan nuevo**. Son tres pasos:
 
-1. **La carrera:** nombre, código del plan, año de vigencia y duración. Abajo aparece el identificador del plan: no se puede cambiar después, así que revisalo.
+1. **La carrera:** la facultad (una de las que ya tiene tu universidad, o **+ Otra facultad…** para escribir una nueva), el nombre, el código del plan, el año de vigencia y la duración. La facultad es la que agrupa la carrera en el selector de los alumnos; después la podés cambiar desde el editor, debajo del nombre, y el cambio se ve enseguida, sin publicar. Abajo aparece el identificador del plan: no se puede cambiar después, así que revisalo.
 2. **Las materias:** abrí el PDF del plan de la facultad, copiá la lista y pegala. Al costado ves en el momento cómo quedó la grilla. Conviene que se copien también los títulos de cada año y cuatrimestre ("1° año — 2° cuatrimestre"): con eso cada materia cae en su lugar. Si algo no quedó bien, después lo corregís en el editor. También podés cargarlas **a mano**, de a una.
 3. **Las correlativas:** pegá una línea por materia con sus previas, por código o por nombre, por ejemplo `Programación II: Programación I, Álgebra`. Al costado ves cuáles se cargan, cuáles no coinciden con ninguna materia y cuáles no pueden ser (una previa del mismo cuatrimestre o posterior). O elegí **conectarlas en el editor**, tocando el árbol.
 

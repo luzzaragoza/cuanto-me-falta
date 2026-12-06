@@ -8,7 +8,7 @@
 // alumno guarda su avance (`plan-<id>-v3`), así que cambiarlo después dejaría huérfano
 // el progreso de todos (la migración 005 no lo cascadea a propósito).
 
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PlanNuevo, UniversidadNueva, type SesionAdmin } from '../lib/admin'
 import {
   aniosDe,
@@ -17,7 +17,9 @@ import {
   prepararMaterias,
   type MateriaLeida,
 } from '../lib/altaPlan'
-import { repo, type UniversidadAdmin } from '../state/admin'
+import { repo, type FacultadAdmin, type UniversidadAdmin } from '../state/admin'
+import { CampoFacultad } from './CampoFacultad'
+import { nombreElegido, resolverEleccion, type EleccionFacultad } from '../lib/facultad'
 
 const ANIO_ACTUAL = new Date().getFullYear()
 const DURACIONES = [3, 4, 5, 6]
@@ -75,16 +77,30 @@ export function AltaPlan({
   const [uniNombre, setUniNombre] = useState('')
   const [uniLimite, setUniLimite] = useState('5')
   const [uniIdPropio, setUniIdPropio] = useState<string | null>(null)
+  const [todasFacultades, setTodasFacultades] = useState<FacultadAdmin[]>([])
+  const [facultad, setFacultad] = useState<EleccionFacultad>(null)
+
+  useEffect(() => {
+    let vivo = true
+    // Si no cargan, el alta igual anda: se escribe la facultad a mano.
+    repo.cargarFacultades().then((fs) => vivo && setTodasFacultades(fs), () => {})
+    return () => {
+      vivo = false
+    }
+  }, [])
 
   const nueva = new UniversidadNueva(uniNombre, Number(uniLimite), uniIdPropio ?? undefined)
   const problemasUni = uniNueva ? nueva.problemas(universidades.map((u) => u.id)) : []
   const uniDestino = uniNueva ? nueva.id : uni
+  const facultades = uniNueva ? [] : todasFacultades.filter((f) => f.universidad === uni)
+  const nombreFacultad = nombreElegido(facultad, facultades)
   const plan = new PlanNuevo({ universidad: uniDestino, carrera, codigo, anio: Number(anio) })
   const idSugerido = plan.idSugerido(idsExistentes)
   const id = (idPropio ?? idSugerido).trim()
   const problemas = [
     ...problemasUni,
     ...plan.problemas(ANIO_ACTUAL),
+    ...(nombreFacultad ? [] : ['Elegí la facultad de la carrera (o escribí una nueva).']),
     ...PlanNuevo.problemasDeId(id, idsExistentes),
   ]
 
@@ -126,7 +142,17 @@ export function AltaPlan({
       if (uniNueva) {
         await repo.crearUniversidad({ id: nueva.id, nombre: nueva.nombre.trim(), limite_planes: nueva.limitePlanes })
       }
-      await repo.crearPlan({ id, universidad: uniDestino, codigo: codigo.trim(), anio: Number(anio), carrera: carrera.trim() })
+      const fac = resolverEleccion(facultad, facultades)
+      if (fac === null) throw new Error('Falta la facultad.')
+      const facultadId = 'id' in fac ? fac.id : await repo.crearFacultad(uniDestino, fac.nueva.trim())
+      await repo.crearPlan({
+        id,
+        universidad: uniDestino,
+        codigo: codigo.trim(),
+        anio: Number(anio),
+        carrera: carrera.trim(),
+        facultad: facultadId,
+      })
       planCreado = true
       await repo.crearMaterias(id, listas.materias)
       if (ruta === 'pegar') await repo.crearCorrelativas(id, corr.pares)
@@ -227,13 +253,22 @@ export function AltaPlan({
                       />
                     </Campo>
                   </div>
-                  <button className="lnk" type="button" onClick={() => setUniNueva(false)}>
+                  <button className="lnk" type="button" onClick={() => { setUniNueva(false); setFacultad(null) }}>
                     ← Elegir una que ya existe
                   </button>
                 </div>
               ) : (
                 <div className="cp-uni-elegir">
-                  <select className="cp-in" value={uni} onChange={(e) => setUni(e.target.value)} aria-label="Universidad">
+                  <select
+                    className="cp-in"
+                    value={uni}
+                    onChange={(e) => {
+                      setUni(e.target.value)
+                      // las facultades son de cada universidad: la elegida no sirve en otra
+                      setFacultad(null)
+                    }}
+                    aria-label="Universidad"
+                  >
                     {disponibles.map((u) => (
                       <option key={u.id} value={u.id}>
                         {u.nombre}
@@ -241,12 +276,16 @@ export function AltaPlan({
                     ))}
                   </select>
                   {sesion.esSuper && (
-                    <button className="lnk" type="button" onClick={() => setUniNueva(true)}>
+                    <button className="lnk" type="button" onClick={() => { setUniNueva(true); setFacultad(null) }}>
                       + Universidad nueva
                     </button>
                   )}
                 </div>
               )}
+            </Campo>
+
+            <Campo lbl="Facultad">
+              <CampoFacultad facultades={facultades} valor={facultad} onCambiar={setFacultad} autoFocusNueva />
             </Campo>
 
             <Campo lbl="Carrera">
@@ -321,6 +360,7 @@ export function AltaPlan({
           </div>
 
           <aside className="alta-panel" aria-label="Cómo va a quedar">
+            <div className="alta-panel-fac">{nombreFacultad ?? 'Facultad'}</div>
             <div className="alta-panel-tit">{carrera.trim() || 'Tu carrera'}</div>
             <Grilla anios={anios} />
           </aside>

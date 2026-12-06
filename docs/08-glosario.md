@@ -5,6 +5,7 @@
 | Término | Definición |
 |---|---|
 | **Plan de estudios** | Conjunto ordenado de materias, correlatividades y títulos que define una carrera en una versión concreta (ej.: Plan 1621 de Ingeniería en Informática, UADE, vigente desde 2021). |
+| **Facultad** | Unidad académica de una universidad que ofrece carreras (ej.: Ingeniería y Ciencias Exactas, Ciencias Económicas). Cada plan pertenece a una, y el selector de carrera agrupa por eso (tabla `facultad`). |
 | **Materia** | Asignatura del plan, identificada por un código (ej. `3.4.069`), ubicada en un año y cuatrimestre. |
 | **Cuatrimestre ("cuatri")** | Período lectivo de medio año académico. Cada año del plan tiene dos. |
 | **Correlativa** | Materia que se exige antes de otra. "A es correlativa de B" significa que para cursar B hay que tener A (al menos cursada; para rendir el final de B, aprobada). |
@@ -32,7 +33,8 @@
 | **Amigo** | Otra cuenta con la que hay una amistad **aceptada** por las dos. Se ven el nombre, el mail, la carrera y la lista de disponibles; nunca las notas ni el resto del avance. |
 | **Solicitud** (de amistad) | Pedido de amistad que espera respuesta. Quien la recibe ve el nombre y el mail de quien la mandó, y la acepta o la rechaza. |
 | **Código personal** | Las 8 letras y números con que alguien te agrega como amigo (o el link `#amigo=…`). Sin él no hay forma de encontrarte. Se puede cambiar, y el viejo deja de andar. |
-| **Pack** | En la inscripción de UADE, lo primero que se habilita: un número (por ejemplo `1478`) que agrupa las materias de un año académico, una carrera y un turno. En la app, cada uno carga a cuál se anota; sus amigos lo ven con su nombre y el resto de la carrera, solo el número. Las comisiones de cada materia (el «Curso») quedan para más adelante. |
+| **Pack** | En la inscripción de UADE, lo primero que se habilita: un número (por ejemplo `1478`) que agrupa las materias de un año académico, una carrera y un turno. En la app, cada uno carga a cuál se anota; sus amigos lo ven con su nombre y el resto de la carrera, solo el número. |
+| **Número de clase** | En la inscripción, el número que identifica en cuál de las clases (comisiones) de una materia quedó cada uno. En la app es opcional, se carga al lado de cada materia en la que te inscribiste y solo lo ven tus amigos: si coincide con el de un amigo, dice «Misma clase». |
 | **Borrador** (de un plan) | El plan tal como se está editando en la administración. Existe solo para quien lo edita: el estudiante nunca lo ve. |
 | **Versión publicada** | La "foto" del plan que ven los estudiantes. Publicar guarda una versión nueva y numerada; volver atrás es apuntar a una anterior. |
 | **Administrador de universidad** | Quien mantiene los planes de su universidad desde la administración. Puede crear, editar, publicar y eliminar, solo ahí adentro y hasta el cupo. |
