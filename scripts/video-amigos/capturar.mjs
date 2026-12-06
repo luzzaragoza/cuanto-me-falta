@@ -1,10 +1,9 @@
 // Graba la app REAL, cuadro por cuadro, para el video "¿Vas a la UADE?".
 //
-// El recorrido contesta las preguntas del video: qué puedo cursar (aprobar 1° año
-// y bajar a lo disponible), qué pasa si dejo Cálculo I (sus correlativas y el
-// árbol), con quién la curso (los circulitos y las tarjetas de Amigos) y cuánto
-// me falta (volver arriba, al titular). Amigos viene de una base simulada
-// (simulado.mjs).
+// El recorrido muestra todo lo que resuelve la app, en el orden en que lo vive
+// quien estudia: marcar lo aprobado y ver cuánto falta, qué se puede cursar, el
+// árbol de correlativas, qué amigos pueden cursar cada materia y el promedio.
+// Amigos viene de una base simulada (simulado.mjs).
 //
 // La pantalla es la de un celular chico (390×667, como un iPhone SE): así el
 // celular entra entero en la parte del video que TikTok no tapa, con su barra de
@@ -19,6 +18,11 @@ import { ROOT, TMP, CHROMIUM } from './rutas.mjs'
 
 const PORT = 5195
 const OUT = join(TMP, 'app')
+// Las notas de 1° año (se cargan después de aprobarlo, para el promedio).
+const NOTAS = {
+  '3.4.069': 8, '3.4.164': 9, '2.1.002': 7, '3.4.043': 8, '3.1.050': 6, '3.4.071': 9,
+  '3.3.121': 8, '3.2.178': 7, '3.4.072': 7, '3.1.024': 8, '3.1.051': 7,
+}
 
 function sembrar(nombre) {
   localStorage.setItem('plan-uade-v3', JSON.stringify({ states: {}, notas: {}, optNames: {}, custom: [], profile: { name: nombre, photo: '' } }))
@@ -66,9 +70,10 @@ export async function capturar() {
       await foto(`${base}-${pad(i)}`)
     }
   }
+  const scrollY = () => page.evaluate(() => window.scrollY)
   const ventana = (y) => page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
   const bajarVentana = async (base, hasta) => {
-    const desde = await page.evaluate(() => window.scrollY)
+    const desde = await scrollY()
     await recorrer(base, (p) => ventana(desde + (hasta - desde) * p))
   }
   const topDe = (loc, margen) => loc.evaluate((el, m) => el.getBoundingClientRect().top + window.scrollY - m, margen)
@@ -78,7 +83,7 @@ export async function capturar() {
   }
   const titular = () => page.locator('.hero-tit, .hero h2').first().innerText().then((s) => s.replace(/\s+/g, ' ').trim())
 
-  // ── 1. ¿Qué puedo cursar? Aprobar 1° año y bajar a lo disponible de 2° ──
+  // ── 1. El plan vacío, y "Aprobar todo el año" en 1° ──
   textos.inicio = await titular()
   await foto('inicio')
   const primero = page.locator('#plan .year').nth(0)
@@ -88,14 +93,26 @@ export async function capturar() {
   await boton.click()
   await page.waitForTimeout(800)
   await foto('anio1')
-  textos.aprobadas = await primero.locator('.mat.aprobada').count()
+  // las notas de lo aprobado, para el promedio del final
+  await page.evaluate(async (notas) => {
+    const { store } = await import('/src/state/store.ts')
+    for (const [c, n] of Object.entries(notas)) store.setNota(c, n)
+  }, NOTAS)
   await sinToasts()
+
+  // ── 2. Arriba: cuánto falta ──
+  await bajarVentana('sube', 0)
+  await page.waitForTimeout(600)
+  textos.hero = await titular()
+  await foto('hero')
+
+  // ── 3. 2° año: lo que ya se puede cursar (y los circulitos de amigos) ──
   const segundo = page.locator('#plan .year').nth(1)
   const y2 = await topDe(segundo, 10)
   await bajarVentana('baja2', y2)
   textos.disponibles = await segundo.locator('.mat.avail').count()
 
-  // ── 2. ¿Qué pasa si dejo Cálculo I? Sus correlativas, y el árbol ──
+  // ── 4. El árbol: las correlativas de Cálculo I ──
   const calc = page.locator('[id="mat-3.1.053"]')
   const corr = calc.locator('.corr-btn')
   toques.corr = await centro(corr)
@@ -113,14 +130,14 @@ export async function capturar() {
   const cadena = ['Cálculo I', 'Cálculo II', 'Probabilidad y Estadística', 'Modelado y Simulación', 'Estadística Avanzada', 'Ciencia de Datos', 'Evaluación de Proyectos Informáticos', 'Inteligencia Artificial']
   const nodo = (nom) => page.locator('.tv-nodo', { hasText: new RegExp(`^${nom}$`) }).first()
   const lienzo = page.locator('.tv-lienzo')
-  const cajasCadena = async () => (await Promise.all(cadena.map((n) => nodo(n).boundingBox()))).filter(Boolean)
+  const cajasCadena = async () => Promise.all(cadena.map(async (n) => (await nodo(n).boundingBox()) ?? null))
   // Un paso más lejos (79 % → 66 %, con el botón de la app): entra más cadena.
   await page.getByRole('button', { name: 'Alejar' }).click()
   await page.waitForTimeout(700)
   {
     // Cálculo I contra el borde izquierdo, y la cadena a media altura de lo que
     // deja libre la ficha de abajo.
-    const cs = await cajasCadena()
+    const cs = (await cajasCadena()).filter(Boolean)
     const l = await lienzo.boundingBox()
     const ficha = await page.locator('.tv-ficha, .tv-pie').first().boundingBox()
     const libre = (ficha ? ficha.y : l.y + l.height) - l.y
@@ -132,7 +149,7 @@ export async function capturar() {
   await foto('arbol-000')
   textos.ficha = await page.locator('.tv-ficha').innerText().catch(() => '')
   {
-    const cs = await cajasCadena()
+    const cs = (await cajasCadena()).filter(Boolean)
     const l = await lienzo.boundingBox()
     const derecha = Math.max(...cs.map((c) => c.x + c.width))
     const desde = await lienzo.evaluate((el) => el.scrollLeft)
@@ -144,7 +161,7 @@ export async function capturar() {
   await corr.click() // se cierra el panel de correlativas
   await page.locator('.corr').waitFor({ state: 'detached' })
 
-  // ── 3. ¿Con quién la curso? Los circulitos en el plan, y Amigos ──
+  // ── 5. Amigos: los circulitos en el plan, y el panel ──
   await ventana(y2 + 60)
   await page.waitForTimeout(300)
   await ventana(y2) // un poco para arriba: vuelve la barra de Notas y Amigos
@@ -157,20 +174,23 @@ export async function capturar() {
   await page.waitForTimeout(1100)
   await foto('amigos')
   textos.amigos = await page.locator('.am-grid > li').allInnerTexts()
+
+  // ── 6. Las notas ──
   await page.locator('.drawer button[aria-label="Cerrar"]').first().click({ force: true })
   await page.waitForTimeout(1000)
-
-  // ── 4. ¿Y cuánto me falta? De vuelta arriba, al titular ──
-  await bajarVentana('sube', 0)
-  await page.waitForTimeout(500)
-  textos.hero = await titular()
-  textos.falta = (await page.locator('.hero').innerText()).match(/Te faltan? \d+[^\n]*/)?.[0] ?? ''
-  await foto('hero')
+  await foto('cerrado')
+  const tabNotas = page.locator('.lat-tab-izq')
+  toques.notas = await centro(tabNotas)
+  await tabNotas.click({ force: true })
+  await page.locator('.drawer-prom').waitFor()
+  await page.waitForTimeout(1000)
+  await foto('notas')
+  textos.promedio = (await page.locator('.np-num').innerText()).trim()
 
   await browser.close()
   await server.close()
   writeFileSync(join(TMP, 'capturas.json'), JSON.stringify({ toques, textos }, null, 1))
-  console.log('✓ app grabada:', JSON.stringify(textos).replace(/\\n/g, ' ').slice(0, 700))
+  console.log('✓ app grabada:', JSON.stringify(textos).replace(/\\n/g, ' ').slice(0, 900))
   return { toques, textos }
 }
 
