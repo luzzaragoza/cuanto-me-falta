@@ -237,6 +237,26 @@ export function mismaClase(a: PackElegido, b: PackElegido): string[] {
   })
 }
 
+/**
+ * Las materias que dos van a cursar JUNTOS: no alcanza con anotarse en la misma materia,
+ * porque el pack decide la comisión (6-dic: "me dice que Max está conmigo en otras
+ * materias pero no es así, él se inscribió a otro pack diferente"). Cuentan:
+ *   · las que tienen los dos con el mismo número de clase (es la comisión, sea cual sea
+ *     el pack);
+ *   · si alguno no cargó la clase, las del MISMO pack.
+ * Con números de clase distintos, no, aunque sea el mismo pack. Solo del mismo plan y del
+ * mismo año lectivo. En el orden de la primera.
+ */
+export function cursanJuntos(a: PackElegido, b: PackElegido): string[] {
+  if (a.planId !== b.planId || a.ciclo !== b.ciclo) return []
+  return materiasEnComun(a.materias, b.materias).filter((c) => {
+    const x = a.clase(c)
+    const y = b.clase(c)
+    if (x !== undefined && y !== undefined) return x === y
+    return a.pack === b.pack
+  })
+}
+
 /** Los números que cargó la carrera, por año académico. Sin nombres ni cantidades. */
 export interface PacksDelAnio {
   anio: number

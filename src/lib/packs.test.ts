@@ -3,6 +3,7 @@ import {
   MAX_CARACTERES_CLASE,
   MAX_MATERIAS,
   PackElegido,
+  cursanJuntos,
   mismaClase,
   normalizarClase,
   normalizarClases,
@@ -218,5 +219,25 @@ describe('número de clase', () => {
     const ella = new PackElegido('b', 'p', 2027, 1, '1', ['m4', 'm2', 'm1', 'm3'], { m1: '10', m2: '21', m3: '30' })
     expect(mismaClase(yo, ella)).toEqual(['m1'])
     expect(mismaClase(yo, new PackElegido('c', 'p', 2027, 1, '1', ['m1']))).toEqual([])
+  })
+  it('cursan juntos: otro pack con las mismas materias NO es juntos', () => {
+    const yo = new PackElegido('a', 'p', 2027, 3, '1477', ['m1', 'm2'])
+    const max = new PackElegido('b', 'p', 2027, 3, '1478', ['m1', 'm2'])
+    expect(cursanJuntos(yo, max)).toEqual([])
+    expect(cursanJuntos(yo, new PackElegido('c', 'p', 2027, 3, '1477', ['m2', 'm1']))).toEqual(['m1', 'm2'])
+  })
+  it('cursan juntos: la clase manda sobre el pack', () => {
+    const yo = new PackElegido('a', 'p', 2027, 3, '1477', ['m1', 'm2', 'm3'], { m1: '10', m2: '20' })
+    // otro pack pero la misma clase en m1: juntos ahí; en m3 sin clase y otro pack: no
+    const ella = new PackElegido('b', 'p', 2027, 3, '1478', ['m1', 'm2', 'm3'], { m1: '10', m2: '21' })
+    expect(cursanJuntos(yo, ella)).toEqual(['m1'])
+    // mismo pack pero clases distintas en m2: ahí no; m3 sin clase, mismo pack: sí
+    const leo = new PackElegido('c', 'p', 2027, 3, '1477', ['m1', 'm2', 'm3'], { m2: '21' })
+    expect(cursanJuntos(yo, leo)).toEqual(['m1', 'm3'])
+  })
+  it('cursan juntos: solo del mismo plan y del mismo año lectivo', () => {
+    const yo = new PackElegido('a', 'p', 2027, 3, '1477', ['m1'])
+    expect(cursanJuntos(yo, new PackElegido('b', 'otro', 2027, 3, '1477', ['m1']))).toEqual([])
+    expect(cursanJuntos(yo, new PackElegido('b', 'p', 2026, 3, '1477', ['m1']))).toEqual([])
   })
 })

@@ -124,9 +124,12 @@ Inscripción con las del 2° (lo que cargaste del 1° queda como estaba). Si no 
 con ✕: en ese dispositivo no vuelve a aparecer.
 
 En la tarjeta de cada amigo dice **Mismo pack** si eligieron el mismo, y **Con vos en N
-materias** con cuáles; si cargaron el mismo número de clase, **Misma clase en** esa materia.
-Entrando a un amigo ves la lista completa de las suyas, con su clase y las que cursan juntos
-primero.
+materias** con cuáles: las que van a cursar **juntos de verdad**, o sea las del mismo pack o
+con el mismo número de clase (si cargaron el mismo, dice **Misma clase en** esa materia). Si
+se anotó en las mismas materias pero en **otro pack**, no es «con vos»: dice que son las
+mismas que las tuyas, **en otra comisión**. Entrando a un amigo ves la lista completa de las
+suyas, con su clase, las que cursan juntos primero y las demás tuyas marcadas «vos, en otra
+comisión».
 
 Tus amigos ven tu pack, tus materias y tus clases con tu nombre; el resto de tu carrera, solo
 el número del pack.
