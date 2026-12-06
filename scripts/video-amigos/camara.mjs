@@ -1,23 +1,20 @@
 // La cámara: el celular, siempre entero y en el mismo lugar.
 //
 // El celular entra completo entre la franja de los textos y la franja de abajo de
-// TikTok, con su barra de Notas y Amigos a la vista. Para que no se vea fijo, sin
-// abusar de los zooms (marean), componer.html le suma movimiento por plano:
-//   · entra desde abajo con un rebote, y al final cae
-//   · en cada corte se desliza apenas desde un costado (alternando) y queda un
-//     poquito inclinado
-//   · dentro de cada plano se acerca muy de a poco (3,5 % como mucho)
+// TikTok, con su barra de Notas y Amigos a la vista, y debajo la frase (donde se
+// leen los subtítulos: el ojo no tiene que ir y venir de arriba a abajo).
 
 export const ESCALA = 1
-export const ARRIBA = 392 // borde de arriba del celular, en el cuadro de 1920
-export const ABAJO = 1490 // borde de abajo: justo antes de la franja de TikTok
+export const ARRIBA = 250 // borde de arriba del celular (justo debajo de la franja de TikTok)
+export const ABAJO = 1335 // borde de abajo: debajo va la frase, como un subtítulo
 export const CENTRO_X = 520 // un poco a la izquierda: a la derecha está la columna de TikTok
 
 export const MOVIMIENTO = {
-  giro: 1.2, //        grados de inclinación en cada plano (alterna el signo)
-  desliza: 80, //      cuánto se corre desde el costado al entrar un plano (px)
-  acercaPorSeg: 0.003, // cuánto se acerca por segundo dentro de un plano
-  acercaMax: 0.035, //  y como mucho
+  // Sin giros ni deslizamientos: lo único que se mueve solo es un acercamiento
+  // casi imperceptible dentro de cada plano. El resto del movimiento es el de la
+  // app (scroll, toques), las lupas y las frases.
+  acercaPorSeg: 0.002,
+  acercaMax: 0.025,
 }
 
 export function construirCamara(g) {

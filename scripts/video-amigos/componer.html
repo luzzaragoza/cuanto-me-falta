@@ -54,10 +54,11 @@
       }
 
       /* ── La frase de arriba: franja oscura sobre papel limpio ── */
+      /* La frase va debajo del celular, donde se leen los subtítulos. */
       #titulo {
         left: 0;
         width: 1040px; /* centrada en 520, como el celular: lejos de la columna de TikTok */
-        top: 272px;
+        top: 1372px;
         text-align: center;
         white-space: nowrap;
       }
@@ -284,28 +285,15 @@
         await document.fonts.ready
       }
 
-      /** Dónde está el celular en el instante t: el encuadre base (camara.mjs) más
-       *  el movimiento del plano: la entrada desde abajo, el deslizamiento desde un
-       *  costado en cada corte, una inclinación leve y un acercamiento muy lento. */
+      /** Dónde está el celular en el instante t: el encuadre base (camara.mjs) y un
+       *  acercamiento casi imperceptible dentro de cada plano. Nada más. */
       function movimiento(t) {
         const C = G.camara
         const M = C.movimiento
-        const P = C.planos
-        let i = -1
-        for (let k = 0; k < P.length; k++) if (P[k] <= t) i = k
-        if (i < 0) return { dx: 0, dy: 2000, giro: 0, s: 1 }
-        const d = t - P[i]
-        const lado = i % 2 === 0 ? 1 : -1
-        const giroAntes = i === 0 ? 0 : -lado * M.giro
-        const p = salta(d / 0.5)
-        let dx = i === 0 ? 0 : lado * M.desliza * (1 - p)
-        let dy = i === 0 ? 1000 * (1 - salta(d / 0.6)) : 0
-        const giro = giroAntes + (lado * M.giro - giroAntes) * clamp(p)
-        const s = 1 + Math.min(M.acercaMax, M.acercaPorSeg * d)
-        // al final, cae para dejar lugar al cierre
-        const q = clamp((t - (C.salida - 0.35)) / 0.35)
-        dy += 1200 * q * q
-        return { dx, dy, giro, s }
+        let desde = null
+        for (const p of C.planos) if (p <= t) desde = p
+        const d = desde === null ? 0 : t - desde
+        return { dx: 0, dy: 0, giro: 0, s: 1 + Math.min(M.acercaMax, M.acercaPorSeg * d) }
       }
 
       /** Pone en el contexto la transformación del celular: desde ahí se dibuja en
@@ -528,7 +516,7 @@
         for (const x of G.tomas) if (x.t <= t + 1e-6) toma = x.img
         dibujarFondo(t)
         firma.push(r(t)) // el fondo se mueve siempre: cada cuadro es distinto
-        const enApp = toma && t >= G.marcas.app && t < G.cierre.t0 + 0.05
+        const enApp = toma && t >= G.marcas.app && t < G.cierre.t0
         await dibujarCelular(t, enApp ? toma : null, firma)
         await dibujarLupas(t, firma)
         const ti = G.titulos.find((x) => t >= x.t0 && t < x.t1)

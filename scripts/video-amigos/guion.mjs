@@ -99,18 +99,18 @@ export function construirGuion() {
   frase(T(8, 2), T(10), 'Qué amigos pueden cursarla')
   toque(T(9), 'comp')
   toma(T(9) + 0.1, 'circulitos-tip') // tocando los circulitos, los nombres
-  lupa(T(9, 0.75), T(10) - 0.15, 'circulitos-tip', 'circulitos', 1150)
+  lupa(T(9, 0.75), T(10) - 0.15, 'circulitos-tip', 'circulitos', 1010)
 
   // ── 4 · Una solicitud de amistad, y la aceptás ──
   toque(T(10), 'amigos')
   toma(T(10) + 0.1, 'solicitud')
   sonido.push({ t: T(10) + 0.1, tipo: 'abre' })
   frase(T(10), T(11), 'Te llegan solicitudes de amistad')
-  lupa(T(10, 0.75), T(10, 3.4), 'solicitud', 'solicitud', 1150)
+  lupa(T(10, 0.75), T(10, 3.4), 'solicitud', 'solicitud', 1020)
   toque(T(11), 'aceptar')
   toma(T(11) + 0.1, 'aceptada')
   frase(T(11), T(12, 2), 'Cuántas materias comparten')
-  lupa(T(11, 1), T(12, 1.6), 'aceptada', 'tarjetas', 1180)
+  lupa(T(11, 1), T(12, 1.6), 'aceptada', 'tarjetas', 1040)
 
   // ── 5 · Un grupo: lo creás, invitás, y ven qué pueden cursar todos ──
   toque(T(12, 2), 'grupos')
@@ -162,9 +162,8 @@ export function construirGuion() {
   }
   corte(C0)
 
-  // Los planos: en cada corte el celular entra deslizándose apenas desde un costado
-  // y queda un poquito inclinado (alternando); dentro de cada plano se acerca muy
-  // de a poco. Ver camara.mjs.
+  // Los planos: dentro de cada uno el celular se acerca casi imperceptiblemente.
+  // Ver camara.mjs.
   const planos = [app, arbol, T(8, 2), T(15, 2), T(18)]
 
   // Un cuadro por momento para la hoja de revisión.
