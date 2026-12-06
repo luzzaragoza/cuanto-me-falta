@@ -420,6 +420,7 @@ Las épicas **E7 y E8** tienen otro protagonista: no el estudiante, sino quien m
 2. **Dado** que hay más de tres personas, **cuando** miro el plan, **entonces** veo tres círculos y un «+N».
 3. **Dado** los círculos, **cuando** paso el mouse (o los toco en el celu), **entonces** veo los nombres completos.
 4. **Dado** alguien que es mi amiga y además está en mi grupo, **cuando** miro el plan, **entonces** aparece una sola vez.
+5. **Dado** una amiga que ya está cursando una materia (y aceptó la Privacidad del 6 de diciembre), **cuando** miro esa materia en mi plan, **entonces** su círculo tiene un anillo violeta, va primero, y al tocarlo aparece bajo «La cursa», separada de quienes «Pueden inscribirse».
 
 ### HU-29 · Anotarnos al mismo pack
 

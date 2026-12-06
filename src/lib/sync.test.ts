@@ -288,6 +288,14 @@ describe('sync · versión nueva de la Privacidad (franja, sin cortar el sync)',
     expect(Consentimiento.pideActualizar(vieja, Consentimiento.VERSION)).toBe(false) // ya la vio (aceptó o no)
   })
 
+  it('aceptoDesde: esa versión o una posterior (las viejas son "2026-07")', () => {
+    expect(Consentimiento.aceptoDesde(Consentimiento.DESDE_CURSANDO, nueva)).toBe(true)
+    expect(Consentimiento.aceptoDesde(Consentimiento.DESDE_CURSANDO, vieja)).toBe(false)
+    expect(Consentimiento.aceptoDesde('2026-12-06', new Consentimiento('2026-12-03', 'x'))).toBe(false)
+    expect(Consentimiento.aceptoDesde('2026-12-03', new Consentimiento('2026-12-06', 'x'))).toBe(true)
+    expect(Consentimiento.aceptoDesde('2026-12-06', null)).toBe(false)
+  })
+
   it('marcarAvisada recuerda la versión en este dispositivo', () => {
     expect(Consentimiento.avisada()).toBeNull()
     Consentimiento.marcarAvisada()

@@ -38,7 +38,7 @@ La trazabilidad conecta cada requerimiento con su historia de usuario, sus casos
 | RF-22 | Aviso de versión nueva del plan | HU-20 | CU-25 | RN-18 | Unit `Registro` (comparación estable) · Manual |
 | RF-33 | Cursar en grupo: materias disponibles en común | HU-26 | CU-26 | RN-06, RN-22 | Unit `grupos` (qué se comparte, el cruce, el código) · SQL `013` (18 chequeos) y `022` (26: solo se invita a amigos, el invitado acepta) · Manual (con varias cuentas) |
 | RF-34 | Amigos: agregar con código, aceptar, comparar qué cursar | HU-27 | CU-27 | RN-06, RN-25 | Unit `amigos` (el cruce, las iniciales, el link) · SQL `015` (23 chequeos) · Manual (con varias cuentas) |
-| RF-35 | Iniciales de amigos y grupos en las materias del plan | HU-28 | CU-27 | RN-22, RN-25 | Unit `amigos` (`companerosPorMateria`: sin vos, cada persona una vez) · Manual |
+| RF-35 | Amigos en las materias del plan: quién la cursa (anillo violeta) y quién puede inscribirse | HU-28 | CU-27 | RN-22, RN-25 | Unit `amigos` (`companerosPorMateria`: sin vos, cada persona una vez, quien la cursa primero) · Unit `grupos` (`cursandoParaCompartir`) · Unit `sync` (`aceptoDesde`) · SQL `020` (chequeos 38 a 43) · Manual |
 | RF-36 | Packs de inscripción (anuales) y las materias en las que te inscribiste: lo tuyo, lo de tus amigos y los números de la carrera | HU-29 | CU-28 | RN-26 | Unit `packs` (año, número, año sugerido, de qué cuatrimestre se pregunta, materias del pack, qué se marca cursando, juntar cuatrimestres, en común, número de clase, misma clase, agrupado) · SQL `020` (37 chequeos) · Manual |
 | RF-37 | Foto de Google en solicitudes, amigos, grupos y plan | HU-30 | CU-27 | RN-27 | Unit `amigos` (`fotoValida`, la foto de cada compañero) · SQL `017` · Manual |
 

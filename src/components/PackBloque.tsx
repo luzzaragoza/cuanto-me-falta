@@ -90,8 +90,11 @@ export function PackBloque({
     if (sinMaterias) setEligiendoMaterias(true)
   }
 
-  /** "Anotarme al mismo": un toque y queda guardado, sin pasar por el formulario. */
-  const anotarme = async (anio: number, pack: string) => {
+  /**
+   * "Guardar como mi pack": un toque y queda guardado, sin pasar por el formulario. Solo lo
+   * guarda en la app (6-dic: "Anotarme al mismo" sonaba a que te inscribía en la facultad).
+   */
+  const usarSuPack = async (anio: number, pack: string) => {
     if (anotando) return
     setAnotando(pack)
     // del mismo año, tus materias y clases siguen; de otro, son de otro año
@@ -101,7 +104,7 @@ export function PackBloque({
     setAnotando(null)
     if (err) return toast.show(err, 'warn')
     Analytics.evento('pack_elegido')
-    toast.show(`Te anotás al pack ${pack}`)
+    toast.show(`Guardaste el ${pack} como tu pack`)
     packListo(materias.length === 0)
   }
 
@@ -267,9 +270,9 @@ export function PackBloque({
                         type="button"
                         className="pk-mismo"
                         disabled={anotando !== null}
-                        onClick={() => void anotarme(p.anio, p.pack)}
+                        onClick={() => void usarSuPack(p.anio, p.pack)}
                       >
-                        {anotando === p.pack ? 'Anotando…' : 'Anotarme al mismo'}
+                        {anotando === p.pack ? 'Guardando…' : 'Guardar como mi pack'}
                       </button>
                     )
                   )}
@@ -681,7 +684,7 @@ function FormPack({
     setEnviando(false)
     if (err) return setError(err)
     Analytics.evento('pack_elegido')
-    toast.show(`Te anotás al pack ${pack}`)
+    toast.show(`Guardaste el ${pack} como tu pack`)
     onListo(materias.length === 0)
   }
 

@@ -22,7 +22,9 @@ export function fixtures() {
       { user_id: 'ana', estado: 'amigo', nombre: 'Ana Pérez', email: 'ana@ejemplo.com', foto: 'https://lh3.googleusercontent.com/a/ana', carreras: 'Ingeniería en Informática', actualizado_at: hace(25),
         disponibles: [mat('3.4.071', 'Programación I'), mat('3.4.072', 'Arquitectura de Computadores'), mat('3.1.051', 'Álgebra'), mat('3.4.074', 'Programación II'), mat('3.4.208', 'Sistemas Operativos')] },
       { user_id: 'dani', estado: 'amigo', nombre: 'Dani Sosa', email: null, foto: 'https://lh3.googleusercontent.com/a/dani', carreras: 'Ingeniería en Informática', actualizado_at: hace(60),
-        disponibles: [mat('3.4.071', 'Programación I'), mat('3.1.024', 'Matemática Discreta')] },
+        disponibles: [mat('3.4.071', 'Programación I'), mat('3.1.024', 'Matemática Discreta')],
+        // ya la cursa (028): en el plan va con aro violeta, separada de quien puede inscribirse
+        cursando: [mat('3.4.208', 'Paradigma Orientado a Objetos'), mat('3.4.074', 'Programación II')] },
       { user_id: 'fer', estado: 'amigo', nombre: 'Fernanda Ruiz', email: null, carreras: 'Lic. en Gestión de Tecnología de la Información', actualizado_at: hace(600),
         disponibles: [mat('1.2.001', 'Marketing')] },
       { user_id: 'caro', estado: 'enviada', nombre: 'Caro', email: null, carreras: '', disponibles: [], actualizado_at: null },

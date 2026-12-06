@@ -18,7 +18,7 @@ interface Props {
   nom: string
   estado: Estado
   disponible: boolean
-  /** amigos y gente de tus grupos que también la pueden cursar (solo si vos también) */
+  /** amigos que la pueden cursar o ya la cursan (se muestran si vos la tenés disponible o la cursás) */
   companeros?: readonly Companero[]
   abierto: boolean
   flash: boolean
@@ -69,7 +69,7 @@ export function MateriaRow({
         <span className="cod">{cod.startsWith('CUST') ? '—' : cod}</span>
       </span>
       {disponible && <span className="avail-tag">disponible</span>}
-      {disponible && companeros && <Companeros personas={companeros} />}
+      {(disponible || estado === 'cursando') && companeros && <Companeros personas={companeros} />}
       <button
         className={'corr-btn' + (corrAbierto ? ' on' : '')}
         type="button"

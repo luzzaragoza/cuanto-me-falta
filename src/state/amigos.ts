@@ -7,9 +7,16 @@
 
 import { useSyncExternalStore } from 'react'
 import { supabase } from '../lib/supabase'
-import { RemoteData } from '../lib/sync'
+import { Consentimiento, RemoteData } from '../lib/sync'
 import { Amigo } from '../lib/amigos'
-import { MAX_NOMBRE, listaParaCompartir, mismaLista, type ListaCompartida } from '../lib/grupos'
+import {
+  MAX_NOMBRE,
+  cursandoParaCompartir,
+  listaParaCompartir,
+  mismaLista,
+  type ListaCompartida,
+  type MateriaCompartida,
+} from '../lib/grupos'
 import { PLANES } from '../data/planes'
 import { PlanActivo } from './planActivo'
 import { store } from './store'
@@ -28,6 +35,7 @@ let estado: EstadoAmigos = { amigos: null, codigo: null, cargando: false, error:
 let userId: string | null = null
 let participa = false
 let ultimaSubida: ListaCompartida | null = null
+let cursandoSubido: MateriaCompartida[] = []
 let timer: ReturnType<typeof setTimeout> | null = null
 
 const listeners = new Set<() => void>()
@@ -52,6 +60,18 @@ function miLista(): ListaCompartida {
   return listaParaCompartir(PLANES, RemoteData.local().planes, PlanActivo.id())
 }
 
+/**
+ * Lo que estás cursando, para tus amigos (028). Vacío si no aceptaste la Privacidad que lo
+ * dice: la política promete que un cambio se aplica a tu cuenta solo si lo aceptás.
+ */
+function miCursando(): MateriaCompartida[] {
+  if (!Consentimiento.aceptoDesde(Consentimiento.DESDE_CURSANDO)) return []
+  return cursandoParaCompartir(PLANES, RemoteData.local().planes, PlanActivo.id())
+}
+
+const mismaMaterias = (a: readonly MateriaCompartida[], b: readonly MateriaCompartida[]): boolean =>
+  JSON.stringify(a) === JSON.stringify(b)
+
 function miNombre(): string {
   return (store.getSnapshot().profile?.name ?? '').trim().slice(0, MAX_NOMBRE)
 }
@@ -70,7 +90,8 @@ async function publicar(forzar = false): Promise<void> {
   const s = Sync.estado()
   if (s === 'consentimiento' || s === 'conflicto') return
   const lista = miLista()
-  if (!forzar && ultimaSubida && mismaLista(lista, ultimaSubida)) return
+  const cursando = miCursando()
+  if (!forzar && ultimaSubida && mismaLista(lista, ultimaSubida) && mismaMaterias(cursando, cursandoSubido)) return
   const nombre = miNombre()
   const { error } = await supabase
     .from('amigo_lista')
@@ -78,6 +99,7 @@ async function publicar(forzar = false): Promise<void> {
       ...(nombre ? { nombre } : {}),
       carreras: lista.carreras,
       disponibles: lista.disponibles,
+      cursando,
       actualizado_at: new Date().toISOString(),
     })
     .eq('user_id', userId)
@@ -86,6 +108,7 @@ async function publicar(forzar = false): Promise<void> {
     return
   }
   ultimaSubida = lista
+  cursandoSubido = cursando
 }
 
 const DEBOUNCE_MS = 2000
@@ -107,7 +130,7 @@ async function cargar(): Promise<void> {
   const [a, c, l] = await Promise.all([
     supabase.rpc('mis_amigos'),
     supabase.from('amigo_codigo').select('codigo').eq('user_id', userId).maybeSingle(),
-    supabase.from('amigo_lista').select('carreras, disponibles').eq('user_id', userId).maybeSingle(),
+    supabase.from('amigo_lista').select('carreras, disponibles, cursando').eq('user_id', userId).maybeSingle(),
   ])
   if (a.error) {
     set({ cargando: false, error: mensaje(a.error) })
@@ -117,9 +140,10 @@ async function cargar(): Promise<void> {
   const codigo = typeof c.data?.codigo === 'string' ? c.data.codigo : null
   participa = codigo !== null || amigos.length > 0
   // lo que está arriba es el punto de partida: si es igual a lo tuyo, no se manda nada
-  const arriba = l.data as { carreras?: unknown; disponibles?: unknown } | null
+  const arriba = l.data as { carreras?: unknown; disponibles?: unknown; cursando?: unknown } | null
   if (arriba && typeof arriba.carreras === 'string' && Array.isArray(arriba.disponibles)) {
     ultimaSubida = { carreras: arriba.carreras, disponibles: arriba.disponibles as ListaCompartida['disponibles'] }
+    cursandoSubido = Array.isArray(arriba.cursando) ? (arriba.cursando as MateriaCompartida[]) : []
   }
   set({ amigos, codigo, cargando: false })
   await publicar()
@@ -190,6 +214,7 @@ function iniciar(): void {
     userId = uid
     participa = false
     ultimaSubida = null
+    cursandoSubido = []
     estado = { amigos: null, codigo: null, cargando: false, error: null }
     listeners.forEach((l) => l())
     if (uid) void cargar()
@@ -219,8 +244,25 @@ export class Amigos {
   }
 
   /** Lo que ven tus amigos de vos ahora (para comparar con la lista de cada uno). */
+  /**
+   * Volver a subir tu lista ya (por ejemplo, recién aceptada la Privacidad que suma lo que
+   * estás cursando): sin esperar a que cambie el plan.
+   */
+  static publicar(): Promise<void> {
+    return publicar()
+  }
+
   static miLista(): ListaCompartida {
     return miLista()
+  }
+
+  /**
+   * Lo que estás cursando, para mostrártelo a VOS al lado de lo de tus amigos ("cursan
+   * juntos"). No pasa por el consentimiento porque no sale del dispositivo: lo que se
+   * sube es `miCursando()`.
+   */
+  static loQueCurso(): MateriaCompartida[] {
+    return cursandoParaCompartir(PLANES, RemoteData.local().planes, PlanActivo.id())
   }
 
   static miCodigo(nombre: string): Promise<{ codigo: string } | { error: string }> {

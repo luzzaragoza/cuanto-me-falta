@@ -58,8 +58,36 @@ export function listaParaCompartir(
   activo: string,
 ): ListaCompartida {
   const mias = planes.filter((p) => p.id === activo || (dbs[p.id]?.marcadas ?? 0) > 0)
-  const vistas = new Map<string, MateriaCompartida>()
+  return {
+    carreras: mias.map((p) => p.carrera).join(' + ').slice(0, MAX_CARRERAS),
+    disponibles: materiasDe(planes, dbs, mias, (av, cod) => av.disponible(cod)).slice(0, MAX_DISPONIBLES),
+  }
+}
 
+export const MAX_CURSANDO = 100
+
+/**
+ * Lo que tu app les muestra a tus AMIGOS además de la lista (028): las materias que tenés
+ * en «cursando», en las mismas carreras y con el mismo espejo que `listaParaCompartir`.
+ * Sin optativas, por lo mismo. Los grupos no la ven.
+ */
+export function cursandoParaCompartir(
+  planes: readonly PlanDef[],
+  dbs: Readonly<Record<string, DB>>,
+  activo: string,
+): MateriaCompartida[] {
+  const mias = planes.filter((p) => p.id === activo || (dbs[p.id]?.marcadas ?? 0) > 0)
+  return materiasDe(planes, dbs, mias, (av, cod) => av.estado(cod) === 'cursando').slice(0, MAX_CURSANDO)
+}
+
+/** Las materias (no optativas) de tus carreras que cumplen `cumple`, sin repetir. */
+function materiasDe(
+  planes: readonly PlanDef[],
+  dbs: Readonly<Record<string, DB>>,
+  mias: readonly PlanDef[],
+  cumple: (av: Avance, cod: string) => boolean,
+): MateriaCompartida[] {
+  const vistas = new Map<string, MateriaCompartida>()
   for (const def of mias) {
     const otros = planes
       .filter((p) => p.id !== def.id && dbs[p.id])
@@ -68,16 +96,12 @@ export function listaParaCompartir(
     const plan = new Plan(def)
     const av = new Avance(plan, vista)
     for (const m of plan.materias()) {
-      if (m.materia.opt || !av.disponible(m.cod)) continue
+      if (m.materia.opt || !cumple(av, m.cod)) continue
       const item = { u: def.universidad, c: m.cod, n: m.nom }
       if (!vistas.has(clave(item))) vistas.set(clave(item), item)
     }
   }
-
-  return {
-    carreras: mias.map((p) => p.carrera).join(' + ').slice(0, MAX_CARRERAS),
-    disponibles: [...vistas.values()].slice(0, MAX_DISPONIBLES),
-  }
+  return [...vistas.values()]
 }
 
 /** ¿Dicen lo mismo dos listas? (para no subir una foto idéntica a la que ya está) */

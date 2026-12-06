@@ -12,6 +12,7 @@ import { useSession, Auth } from '../state/auth'
 import { Grupos, useGrupos, type Grupo, type InvitacionGrupo } from '../state/grupos'
 import { Amigos, useAmigos } from '../state/amigos'
 import { compararConAmigo, linkDeAmistad, mensajeDeAmistad, type Amigo, type FilaAmigo } from '../lib/amigos'
+import type { MateriaCompartida } from '../lib/grupos'
 import { Packs, nombreDeMateria, usePacks } from '../state/packs'
 import { materiasEnComun, mismaClase, type PackElegido } from '../lib/packs'
 import { FotoPersona } from './FotoPersona'
@@ -102,7 +103,7 @@ function QueSeComparte({ amigos = false }: { amigos?: boolean }) {
   return (
     <p className="gr-aviso">
       {amigos
-        ? 'Si te acepta, se ven el nombre, el mail, la foto de Google, la carrera y las materias disponibles. Nada más.'
+        ? 'Si te acepta, se ven el nombre, el mail, la foto de Google, la carrera, las materias disponibles y las que están cursando. Nada más.'
         : 'El grupo ve tu perfil y tus materias disponibles.'}{' '}
       <a href={`${base}privacidad.html`} target="_blank" rel="noreferrer">
         Privacidad
@@ -629,15 +630,28 @@ function Inicio(props: {
             const juntas = enComun(g.miembros, yo, ubicar).filter((f) => f.conmigo).length
             return (
               <li key={g.id} className="gr-entra" style={{ '--n': i } as CSSProperties}>
-                <button type="button" className="gr-gcard" onClick={() => props.onAbrir(g.id)}>
+                <button
+                  type="button"
+                  className={'gr-gcard' + (juntas ? ' juntos' : '')}
+                  onClick={() => props.onAbrir(g.id)}
+                >
                   <span className="gr-gcard-arriba">
                     <Caras personas={g.miembros} fotos={fotos} />
-                    <span className={'gr-pill' + (juntas ? '' : ' cero')}>
-                      <b>{juntas}</b> en común
+                    <span className="gr-gcard-flecha" aria-hidden="true">
+                      →
                     </span>
                   </span>
                   <b className="gr-gcard-nom">{g.nombre}</b>
                   <small className="gr-gcard-quienes">{quienesTexto(g.miembros, yo)}</small>
+                  {g.miembros.length < 2 ? (
+                    <span className="am-chip nada">Esperando que se sume alguien</span>
+                  ) : juntas ? (
+                    <span className="am-chip juntos">
+                      <b>{juntas}</b> {plural(juntas, 'materia', 'materias')} para cursar con alguien
+                    </span>
+                  ) : (
+                    <span className="am-chip nada">Nada para cursar con vos por ahora</span>
+                  )}
                 </button>
               </li>
             )
@@ -936,6 +950,7 @@ function Personas({
 
 function Seccion({
   titulo,
+  ayuda,
   tipo,
   filas,
   yo,
@@ -944,6 +959,8 @@ function Seccion({
   onVerArbol,
 }: {
   titulo: string
+  /** una línea que dice qué es la lista */
+  ayuda: string
   /** cómo se marca la sección: 'todos' y 'conmigo' son tuyas; 'otras', no */
   tipo: 'todos' | 'conmigo' | 'otras'
   filas: FilaComun[]
@@ -959,6 +976,7 @@ function Seccion({
         <span className="gr-sec-marca" aria-hidden="true" />
         {titulo} <span className="gr-sec-n">{filas.length}</span>
       </h3>
+      <p className="gr-sec-ayuda">{ayuda}</p>
       <ul className="gr-mats">
         {filas.map((f, i) => (
           <li
@@ -1021,18 +1039,22 @@ function DetalleGrupo({
   const todas = n >= 2 ? filas.filter((f) => f.quienes.length === n) : []
   const conmigo = filas.filter((f) => f.conmigo && f.quienes.length < n)
   const otras = filas.filter((f) => !f.conmigo && f.quienes.length < n)
+  const conmigoN = filas.filter((f) => f.conmigo).length
 
   return (
     <>
-      <div className="gr-portada">
+      <div className={'gr-portada' + (conmigoN > 0 ? ' juntos' : '')}>
+        <span className="am-banda" aria-hidden="true" />
         <Caras personas={grupo.miembros} fotos={fotos} max={6} tam="grande" />
-        {n >= 2 && (
-          <p className="gr-portada-n">
-            <b>{filas.filter((f) => f.conmigo).length}</b>{' '}
-            {plural(filas.filter((f) => f.conmigo).length, 'materia que podés', 'materias que podés')} cursar
-            con alguien del grupo
-          </p>
-        )}
+        {n >= 2 &&
+          (conmigoN > 0 ? (
+            <p className="gr-portada-n">
+              <b>{conmigoN}</b> {plural(conmigoN, 'materia que podés', 'materias que podés')} cursar con
+              alguien del grupo
+            </p>
+          ) : (
+            <p className="gr-portada-n">Por ahora no hay materias que puedas cursar con alguien del grupo.</p>
+          ))}
         <div className="gr-invita">
           <div className="gr-invita-tx">
             <small>Sumá gente</small>
@@ -1060,6 +1082,7 @@ function DetalleGrupo({
         <>
           <Seccion
             titulo="Todo el grupo"
+            ayuda="La pueden cursar todos, vos también."
             tipo="todos"
             filas={todas}
             yo={yo}
@@ -1068,7 +1091,8 @@ function DetalleGrupo({
             onVerArbol={onVerArbol}
           />
           <Seccion
-            titulo="Vos y alguien más"
+            titulo="Vos con alguien del grupo"
+            ayuda="La tenés disponible vos y al menos otra persona."
             tipo="conmigo"
             filas={conmigo}
             yo={yo}
@@ -1077,7 +1101,8 @@ function DetalleGrupo({
             onVerArbol={onVerArbol}
           />
           <Seccion
-            titulo="Entre otras personas"
+            titulo="Otros del grupo, sin vos"
+            ayuda="La pueden cursar otros; vos no la tenés disponible."
             tipo="otras"
             filas={otras}
             yo={yo}
@@ -1103,7 +1128,7 @@ function DetalleGrupo({
                 <small>
                   {[
                     m.carreras,
-                    `${m.disponibles.length} ${plural(m.disponibles.length, 'disponible', 'disponibles')}`,
+                    `${m.disponibles.length} ${plural(m.disponibles.length, 'materia disponible', 'materias disponibles')}`,
                     m.actualizadoAt && `actualizado ${haceCuanto(m.actualizadoAt)}`,
                   ]
                     .filter(Boolean)
@@ -1191,9 +1216,21 @@ function InicioAmigos(props: {
   const { amigos, error } = props
   const [ocupado, setOcupado] = useState<string | null>(null)
   const mias = useMiLista()
+  const miCursa = useMiCursando()
   const packs = usePacks()
   const recibidas = (amigos ?? []).filter((a) => a.estado === 'recibida')
-  const aceptados = (amigos ?? []).filter((a) => a.estado === 'amigo')
+  // primero con quien cursás ahora, después con quien podés cursar, y el resto por nombre
+  const aceptados = useMemo(() => {
+    const con = (amigos ?? [])
+      .filter((a) => a.estado === 'amigo')
+      .map((a) => ({ a, ...conAmigo(mias, miCursa, a) }))
+    return con.sort(
+      (x, y) =>
+        y.cursan.length - x.cursan.length ||
+        y.pueden.length - x.pueden.length ||
+        x.a.nombre.localeCompare(y.a.nombre, 'es'),
+    )
+  }, [amigos, mias, miCursa])
   const enviadas = (amigos ?? []).filter((a) => a.estado === 'enviada')
 
   const responder = (a: Amigo, acepta: boolean) => {
@@ -1252,27 +1289,44 @@ function InicioAmigos(props: {
       )}
 
       {aceptados.length > 0 && (
-        <ul className="am-grid">
-          {aceptados.map((a, i) => {
-            const juntos = compararConAmigo(mias, a.disponibles).comunes.length
-            const suPack = packs.deAmigos.find((p) => p.userId === a.userId)
-            return (
-              <li key={a.userId} className="gr-entra" style={{ '--n': i } as CSSProperties}>
-                <button type="button" className="am-tile" onClick={() => props.onAbrir(a.userId)}>
-                  <FotoPersona className="gr-ini am-tile-foto" nombre={a.nombre} foto={a.foto} />
-                  <b className="am-tile-nom">{a.nombre}</b>
-                  <small className="am-tile-carrera">{a.carreras || 'Sin carrera cargada'}</small>
-                  <span className="am-tile-pie">
-                    <span className={'gr-pill' + (juntos ? '' : ' cero')}>
-                      <b>{juntos}</b> en común
+        <>
+          <h3 className="gr-sub">
+            Tus amigos <span className="gr-sec-n">{aceptados.length}</span>
+          </h3>
+          <ul className="am-grid">
+            {aceptados.map(({ a, cursan, pueden }, i) => {
+              const suPack = packs.deAmigos.find((p) => p.userId === a.userId)
+              const tono = cursan.length ? ' cursa' : pueden.length ? ' juntos' : ''
+              return (
+                <li key={a.userId} className="gr-entra" style={{ '--n': i } as CSSProperties}>
+                  <button type="button" className={'am-tile' + tono} onClick={() => props.onAbrir(a.userId)}>
+                    <span className="am-banda" aria-hidden="true" />
+                    <FotoPersona className="gr-ini am-tile-foto" nombre={a.nombre} foto={a.foto} />
+                    <b className="am-tile-nom">{a.nombre}</b>
+                    <small className="am-tile-carrera">{a.carreras || 'Sin carrera cargada'}</small>
+                    <span className="am-tile-pie">
+                      {cursan.length > 0 && (
+                        <span className="am-chip cursa">
+                          <small>Cursan juntos</small>
+                          {cualesONumero(cursan)}
+                        </span>
+                      )}
+                      {pueden.length > 0 && (
+                        <span className="am-chip juntos">
+                          <b>{pueden.length}</b> para cursar juntos
+                        </span>
+                      )}
+                      {!cursan.length && !pueden.length && (
+                        <span className="am-chip nada">Nada en común</span>
+                      )}
+                      {suPack && <span className="am-tile-pack">Pack {suPack.pack}</span>}
                     </span>
-                    {suPack && <span className="am-tile-pack">Pack {suPack.pack}</span>}
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
       )}
 
       {enviadas.length > 0 && (
@@ -1315,6 +1369,31 @@ function useMiLista() {
   return useMemo(() => Amigos.miLista().disponibles, [db])
 }
 
+/** Lo que estás cursando vos, para cruzarlo con lo que cursan tus amigos. */
+function useMiCursando() {
+  const db = useDB()
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `db` es la señal de que cambió tu avance
+  return useMemo(() => Amigos.loQueCurso(), [db])
+}
+
+/**
+ * Lo que tenés con un amigo, dicho en dos números que se entienden solos: las materias
+ * que cursan juntos AHORA (los dos en «cursando») y las que pueden cursar juntos (las
+ * dos disponibles). "En común" a secas no decía en qué (6-dic: "es medio confuso").
+ */
+function conAmigo(
+  mias: readonly MateriaCompartida[],
+  miCursa: readonly MateriaCompartida[],
+  a: Amigo,
+): { cursan: FilaAmigo[]; suCursa: FilaAmigo[]; pueden: FilaAmigo[] } {
+  const c = compararConAmigo(miCursa, a.cursando, ubicar)
+  return { cursan: c.comunes, suCursa: c.soloSuyas, pueden: compararConAmigo(mias, a.disponibles, ubicar).comunes }
+}
+
+/** "Programación II" si es una; "2 materias" si son más. */
+const cualesONumero = (f: readonly FilaAmigo[]): string =>
+  f.length === 1 ? f[0].nombre : `${f.length} materias`
+
 function InvitarAmigo({
   codigo,
   pedir,
@@ -1354,8 +1433,8 @@ function InvitarAmigo({
           autoFocus
         />
         <p className="gr-aviso">
-          Tus amigos ven tu nombre, tu mail, tu foto de Google, tu carrera y tus materias
-          disponibles. Nada más.{' '}
+          Tus amigos ven tu nombre, tu mail, tu foto de Google, tu carrera, tus materias
+          disponibles y las que estás cursando. Nada más.{' '}
           <a href={`${base}privacidad.html`} target="_blank" rel="noreferrer">
             Privacidad
           </a>
@@ -1554,24 +1633,33 @@ function SusMaterias({ pack, mio }: { pack: PackElegido; mio: PackElegido | null
 
 function SeccionAmigo({
   titulo,
+  ayuda,
   filas,
-  resaltar,
+  tono = '',
   onVerArbol,
 }: {
   titulo: string
+  /** una línea que dice qué es la lista, para que no haya que adivinarlo */
+  ayuda?: string
   filas: FilaAmigo[]
-  resaltar: boolean
+  /** 'cursa' = las cursan juntos ahora (violeta); 'juntos' = las pueden cursar (dorado) */
+  tono?: '' | 'cursa' | 'juntos'
   onVerArbol?: (cod: string) => void
 }) {
   if (!filas.length) return null
   return (
-    <section className="gr-sec">
+    <section className={'gr-sec' + (tono ? ' ' + tono : '')}>
       <h3>
+        {tono && <span className="gr-sec-marca" aria-hidden="true" />}
         {titulo} <span className="gr-sec-n">{filas.length}</span>
       </h3>
+      {ayuda && <p className="gr-sec-ayuda">{ayuda}</p>}
       <ul className="gr-mats">
         {filas.map((f) => (
-          <li key={f.clave} className={'gr-mat' + (resaltar ? ' conmigo' : '')}>
+          <li
+            key={f.clave}
+            className={'gr-mat' + (tono === 'juntos' ? ' conmigo' : tono === 'cursa' ? ' cursa' : '')}
+          >
             <span className="gr-mat-fila">
               <span className="gr-mat-tx">
                 <span className="gr-mat-nom">{f.nombre}</span>
@@ -1609,11 +1697,9 @@ function DetalleAmigo({
   onVerArbol?: (cod: string) => void
 }) {
   const mias = useMiLista()
+  const miCursa = useMiCursando()
   const packs = usePacks()
-  const { comunes } = useMemo(
-    () => compararConAmigo(mias, amigo.disponibles, ubicar),
-    [mias, amigo.disponibles],
-  )
+  const { cursan, suCursa, pueden } = useMemo(() => conAmigo(mias, miCursa, amigo), [mias, miCursa, amigo])
   const meta = [
     amigo.carreras,
     amigo.actualizadoAt && `actualizado ${haceCuanto(amigo.actualizadoAt)}`,
@@ -1622,15 +1708,25 @@ function DetalleAmigo({
 
   return (
     <>
-      <div className="am-hero">
+      <div className={'am-hero' + (cursan.length ? ' cursa' : pueden.length ? ' juntos' : '')}>
+        <span className="am-banda" aria-hidden="true" />
         <FotoPersona className="gr-ini am-hero-foto" nombre={amigo.nombre} foto={amigo.foto} />
         {meta.length > 0 && <p className="am-meta">{meta.join(' · ')}</p>}
       </div>
       <div className="am-stats">
-        <div className={'am-stat' + (comunes.length ? ' resalta' : '')}>
-          <b>{comunes.length}</b>
-          <span>pueden cursar juntos</span>
-        </div>
+        {cursan.length > 0 && (
+          <div className="am-stat cursa">
+            <b>{cursan.length}</b>
+            <span>cursando juntos ahora</span>
+          </div>
+        )}
+        {/* un 0 grande al lado de lo que sí cursan juntos solo resta */}
+        {(pueden.length > 0 || cursan.length === 0) && (
+          <div className={'am-stat' + (pueden.length ? ' resalta' : '')}>
+            <b>{pueden.length}</b>
+            <span>para cursar juntos</span>
+          </div>
+        )}
         {suPack && (
           <div className="am-stat pack" title={`Su pack de ${suPack.ciclo}`}>
             <b>{suPack.pack}</b>
@@ -1638,16 +1734,32 @@ function DetalleAmigo({
           </div>
         )}
       </div>
-      {suPack && suPack.materias.length > 0 && <SusMaterias pack={suPack} mio={packs.mio} />}
+      <SeccionAmigo
+        titulo="Cursan juntos ahora"
+        ayuda="Las tienen los dos en «cursando»."
+        filas={cursan}
+        tono="cursa"
+        onVerArbol={onVerArbol}
+      />
       {/* Solo lo que pueden COMPARTIR (5-dic): lo que él puede cursar y vos no, no te
           sirve para anotarte con nadie y llenaba el detalle de materias ajenas. */}
-      {comunes.length === 0 ? (
-        <div className="gr-vacio">
-          <p>Por ahora no tienen materias para cursar juntos.</p>
-        </div>
+      {pueden.length === 0 ? (
+        !cursan.length && (
+          <div className="gr-vacio">
+            <p>Por ahora no tienen materias para cursar juntos.</p>
+          </div>
+        )
       ) : (
-        <SeccionAmigo titulo="Pueden cursar juntos" filas={comunes} resaltar onVerArbol={onVerArbol} />
+        <SeccionAmigo
+          titulo="Pueden cursar juntos"
+          ayuda="Las tienen disponibles los dos: se pueden anotar juntos."
+          filas={pueden}
+          tono="juntos"
+          onVerArbol={onVerArbol}
+        />
       )}
+      {suPack && suPack.materias.length > 0 && <SusMaterias pack={suPack} mio={packs.mio} />}
+      <SeccionAmigo titulo="También está cursando" filas={suCursa} onVerArbol={onVerArbol} />
       <button className="lnk gr-salir" type="button" onClick={onQuitar}>
         Quitar de amigos
       </button>
