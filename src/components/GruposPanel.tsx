@@ -34,7 +34,6 @@ import { plan as miPlan } from '../domain/Plan'
 import { useExitAnimation } from '../hooks/useExitAnimation'
 import { useConfirmar } from './Confirmar'
 import { GoogleG } from './AccountBox'
-import { AchicarIco } from './Lateral'
 import { toast } from '../lib/toast'
 import { Analytics } from '../lib/analytics'
 
@@ -301,11 +300,8 @@ export function GruposPanel({
             <h2>{titulo}</h2>
             {bajada && <p className="m-desc">{bajada}</p>}
           </div>
-          {fijo ? (
-            <button className="tv-close lat-achicar" type="button" onClick={onClose} aria-label="Achicar Amigos y grupos" title="Achicar">
-              <AchicarIco lado="der" />
-            </button>
-          ) : (
+          {/* en la compu cierra el pie de la columna (el botón de Lateral, fundido) */}
+          {!fijo && (
             <button className="tv-close" type="button" onClick={requestClose} aria-label="Cerrar">
               ×
             </button>

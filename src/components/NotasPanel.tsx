@@ -3,7 +3,6 @@ import type { MateriaUbicada } from '../domain/Plan'
 import { store, useDB } from '../state/store'
 import { avanceDe } from '../domain/Avance'
 import { useExitAnimation } from '../hooks/useExitAnimation'
-import { AchicarIco } from './Lateral'
 
 /** Agrupa las aprobadas por año, ordenadas por año ascendente. */
 function porAnio(mats: MateriaUbicada[]): [number, MateriaUbicada[]][] {
@@ -65,11 +64,8 @@ export function NotasPanel({ onClose, fijo = false }: { onClose: () => void; fij
       >
         <div className="drawer-head">
           <h2>Notas</h2>
-          {fijo ? (
-            <button className="tv-close lat-achicar" type="button" onClick={onClose} aria-label="Achicar Notas" title="Achicar">
-              <AchicarIco lado="izq" />
-            </button>
-          ) : (
+          {/* en la compu cierra el pie de la columna (el botón de Lateral, fundido) */}
+          {!fijo && (
             <button className="tv-close" type="button" onClick={requestClose} aria-label="Cerrar">
               ×
             </button>

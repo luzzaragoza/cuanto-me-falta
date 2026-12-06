@@ -284,7 +284,8 @@ test('Notas es una columna a la izquierda que se abre, se achica y se recuerda',
   // se achica a una barra (Escape no la cierra: no tapa nada)
   await page.keyboard.press('Escape')
   await expect(panel).toBeVisible()
-  await page.getByRole('button', { name: 'Achicar Notas' }).click()
+  // se cierra desde el pie de la columna: el botón de abajo, fundido con ella
+  await page.getByRole('button', { name: 'Cerrar Notas' }).click()
   await expect(panel).toHaveCount(0)
 
   // abierta sigue abierta al volver
