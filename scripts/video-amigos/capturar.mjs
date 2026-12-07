@@ -16,7 +16,7 @@ import { join } from 'node:path'
 import { simularBackend, ENV, YO } from './simulado.mjs'
 import { hacerAvatares } from './avatares.mjs'
 import { readFileSync } from 'node:fs'
-import { CUADROS, PANTALLA, TIPEO } from './guion.mjs'
+import { CUADROS, PANTALLA, TIPEO, CLASE } from './guion.mjs'
 import { ROOT, TMP, CHROMIUM } from './rutas.mjs'
 
 const PORT = 5195
@@ -309,6 +309,63 @@ export async function capturar() {
     const hasta = await scrollPara(sec, 10)
     await recorrer('grupo', (p) => scrollCuerpo(hasta * p))
   }
+
+  // ── 8. Inscripción: tu pack y tu número de clase ──
+  await page.locator('.drawer button[aria-label="Volver"]').first().click({ force: true })
+  await page.waitForTimeout(700)
+  const pestInsc = page.locator('.drawer button', { hasText: /^Inscripción/ }).first()
+  toques.inscripcion = await centro(pestInsc)
+  await foto('volver')
+  await pestInsc.click({ force: true })
+  await page.locator('.pk-amigos').waitFor()
+  await page.waitForTimeout(900)
+  await foto('insc')
+  {
+    const hasta = await scrollPara(page.locator('.pk-amigos'), 110)
+    await recorrer('insc', (p) => scrollCuerpo(hasta * p))
+  }
+  const guardarComo = page.locator('.pk-amigos button', { hasText: /Guardar como mi pack/ }).first() // el de Sofi
+  toques.mismo = await centro(guardarComo)
+  await guardarComo.click({ force: true })
+  await page.locator('.pk-mio-tx').waitFor()
+  await page.waitForTimeout(900)
+  await page.evaluate(() => document.querySelectorAll('.toast-x').forEach((b) => b.click()))
+  await scrollCuerpo(0)
+  await page.waitForTimeout(400)
+  await foto('anotado')
+  textos.anotado = (await page.locator('.pk-mio-tx').innerText()).replace(/\s+/g, ' ')
+  // el número de clase de Programación II
+  const clase = page.locator('input[aria-label="Número de clase de Programación II"]')
+  {
+    const hasta = await scrollPara(clase, 230)
+    await recorrer('clase', (p) => scrollCuerpo(hasta * p))
+  }
+  toques.clase = await centro(clase)
+  await clase.click()
+  await page.waitForTimeout(300)
+  await foto('tclase-000')
+  for (const [i, ch] of [...CLASE].entries()) {
+    await clase.pressSequentially(ch)
+    await foto(`tclase-${pad(i + 1)}`)
+  }
+  const guardarPack = page.locator('.drawer button', { hasText: /^Guardar/ }).last()
+  {
+    const desde = await cuerpo.evaluate((c) => c.scrollTop)
+    const hasta = await scrollPara(guardarPack, 380)
+    await recorrer('guardarpack', (p) => scrollCuerpo(desde + (hasta - desde) * p))
+  }
+  toques.guardar = await centro(guardarPack)
+  await guardarPack.click({ force: true })
+  await page.waitForTimeout(1200)
+  await page.evaluate(() => document.querySelectorAll('.toast-x').forEach((b) => b.click()))
+  await page.waitForTimeout(400)
+  {
+    const hasta = await scrollPara(page.locator('.pk-amigos'), 110)
+    await scrollCuerpo(hasta)
+  }
+  await page.waitForTimeout(500)
+  await foto('misma')
+  textos.misma = (await page.locator('.pk-amigos').innerText()).replace(/\s+/g, ' ').slice(0, 300)
 
   // ── 8. Las notas ──
   await page.locator('.drawer button[aria-label="Cerrar"]').first().click({ force: true })

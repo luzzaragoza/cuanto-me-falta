@@ -16,32 +16,31 @@ export const FPS = 30
 export const COMPAS = 2.4 // segundos (cuatro tiempos de 0,6)
 /** El instante en que empieza un compás (y, si se pide, uno de sus cuatro tiempos). */
 export const T = (compas, tiempo = 0) => Math.round((compas * COMPAS + tiempo * (COMPAS / 4)) * 1000) / 1000
-/** Cuánto se corre todo lo que viene después del arranque (la presentación y el
- *  selector de estado le suman tiempo al principio). */
-const EXTRA_PRESENTACION = 1.2
-const EXTRA_ARRANQUE = 2.4
-export const DUR = T(22) + EXTRA_PRESENTACION + EXTRA_ARRANQUE
-const Tbase = T
+export const DUR = 72 // segundos
 
 /** La pantalla del celular que se graba: chica, para que entre entera en el video. */
 export const PANTALLA = { width: 390, height: 667 }
 /** Cuántos cuadros dura cada desplazamiento de pantalla (se graba uno por cuadro). */
-export const CUADROS = { baja1: 24, baja2: 30, arbol: 60, otra: 45, form: 18, enviar: 18, grupo: 36 }
+export const CUADROS = { baja1: 24, baja2: 30, arbol: 60, otra: 45, form: 18, enviar: 18, grupo: 36, insc: 24, clase: 24, guardarpack: 18 }
 /** El nombre del grupo que se crea (se graba tipeándose, letra por letra). */
 export const TIPEO = 'Los de 2°'
+/** El número de clase que se carga en Programación II (el mismo que Sofi). */
+export const CLASE = '4521'
 
 const r3 = (x) => Math.round(x * 1000) / 1000
 const cuadro = (base, i) => `${base}-${String(i).padStart(3, '0')}`
 
 export function construirGuion() {
-  // T, corrida lo que haga falta: cada parte se escribe en su compás "de siempre"
-  // y `corre` la empuja hacia adelante.
-  let corre = 0
-  const T = (c, tiempo = 0) => Math.round((Tbase(c, tiempo) + corre) * 1000) / 1000
+  // La línea de tiempo va en segundos. Las reglas, después de varias vueltas:
+  //   · cada cosa con tiempo para entenderse (el arranque, sobre todo)
+  //   · la cámara se acerca solo para enfocar algo, y se mueve suave (0,8 s)
+  //   · nunca deja el celular corrido a un costado: va siempre centrado a lo
+  //     ancho, y de alto no deja papel vacío arriba ni abajo (componer.html)
   const tomas = [] //   { t, img }
   const sonido = [] //  { t, tipo, ... }
-  const titulos = [] // la frase de arriba: { t0, t1, texto }
+  const titulos = [] // la frase de abajo: { t0, t1, texto }
   const toques = [] //  { t, id }  → la posición sale de la captura
+  const encuadres = [] // { t, foco, k, seco?, en?, dur? }
 
   const toma = (t, img) => tomas.push({ t: r3(t), img })
   const toque = (t, id) => {
@@ -54,150 +53,162 @@ export function construirGuion() {
   }
   const corte = (t) => sonido.push({ t: r3(t - 0.1), tipo: 'whoosh' })
   const frase = (t0, t1, texto) => titulos.push({ t0, t1: t1 - 0.12, texto })
+  /** La cámara: desde t, va a mostrar `foco` (un punto de la pantalla del celular,
+   *  un toque o una caja) con el acercamiento k. Sin k: el plano normal. */
+  const NORMAL = 1.2
+  const enfocar = (t, foco = [195, 300], k = NORMAL, op = {}) => encuadres.push({ t: r3(t), foco, k, ...op })
 
-  // ── 0 · El gancho: todo entra "saltando" (pop-up con rebote), cada cosa con su pop ──
-  // Dos tiempos: la pregunta (el gancho) y, sola en la pantalla, la app.
+  // ── 0 · El gancho, con tiempo para leerlo ──
   const gancho = {
-    uno: { t: T(0, 0.25), texto: '¿Vas a la UADE?' },
+    uno: { t: 0.3, texto: '¿Vas a la UADE?' },
     dos: {
-      t: T(0, 1.75),
+      t: 1.3,
       texto: '¿Te perdés con el plan, las correlativas y con quién cursar?',
-      // lo resaltado salta de a uno
       chips: [
-        { texto: 'el plan', t: T(0, 2.5) },
-        { texto: 'las correlativas', t: T(0, 3.1) },
-        { texto: 'con quién cursar', t: T(0, 3.7) },
+        { texto: 'el plan', t: 2.0 },
+        { texto: 'las correlativas', t: 2.6 },
+        { texto: 'con quién cursar', t: 3.2 },
       ],
     },
-    // la presentación: el gancho se va y entra la app, en grande (3,2 s)
-    marca: { t: T(1, 0.75), texto: '¿Cuánto me falta?' },
-    lema: { t: T(1, 2.25), texto: 'Todo tu plan de UADE, ', resalta: 'en una app' },
-    // una fila de casilleros que se llena, como el mapa de la app
-    puntos: { t: T(1, 3.25), cuantos: 12, cada: 0.075 },
+    // la presentación: el logo, el nombre, y la línea con su resaltador y los
+    // casilleros llenándose AL MISMO TIEMPO
+    marca: { t: 4.6, texto: '¿Cuánto me falta?' },
+    lema: { t: 5.9, texto: 'Todo tu plan de UADE, ', resalta: 'en una app' },
+    puntos: { t: 6.2, cuantos: 12, cada: 0.8 / 12 },
   }
   sonido.push({ t: gancho.uno.t, tipo: 'golpe' }, { t: gancho.marca.t, tipo: 'marca' })
   sonido.push({ t: gancho.puntos.t, tipo: 'aprobar', cuantas: gancho.puntos.cuantos })
   for (const c of gancho.dos.chips) sonido.push({ t: c.t, tipo: 'pop' })
 
-  // ── La cámara: encuadres ──
-  // El celular se ve siempre de cerca, y la cámara se mueve de una acción a la
-  // siguiente reenfocando: no se aleja al plano general entre una y otra.
-  // Cada encuadre: desde t, la cámara va (en 0,55 s) a mostrar el punto `foco` de
-  // la pantalla del celular (un toque por su id, una caja o [x, y]) en el centro,
-  // con el acercamiento k. `seco`: salta, en un corte.
-  const encuadres = []
-  const enfocar = (t, foco, k, op = {}) => encuadres.push({ t: r3(t), foco, k, ...op })
-
-  // ── 1 · El arranque, sin volver arriba: una materia con el selector de estado,
-  // el año entero de un toque, y bajar a lo disponible ──
-  corre = EXTRA_PRESENTACION
-  const app = T(2)
+  // ── 1 · Tu plan: una materia con el selector, el año entero, y lo que podés cursar ──
+  const app = 8.2
   corte(app)
   toma(app, 'inicio')
-  enfocar(app, [195, 300], 1.25, { seco: true })
-  recorrido(T(2, 0.75), 'baja1')
-  enfocar(T(2, 2.25), [190, 225], 1.55) //  la materia y su selector de estado
-  toque(T(2, 3), 'materia')
-  toma(T(2, 3) + 0.1, 'selector') // Pendiente · Cursando · Pendiente de final · Aprobada
-  sonido.push({ t: T(2, 3) + 0.1, tipo: 'abre' })
-  toque(T(3, 1), 'aprobada')
-  toma(T(3, 1) + 0.1, 'materia-ok')
-  enfocar(T(3, 2), [215, 150], 1.45) //      el año entero, de un toque
-  const aprobar = T(3, 3)
-  toque(aprobar, 'aprobar')
-  toma(aprobar + 0.1, 'anio1')
-  sonido.push({ t: aprobar + 0.1, tipo: 'aprobar', cuantas: 10 })
-  enfocar(T(4, 0.75), [195, 330], 1.25) //   baja a lo disponible
-  recorrido(T(4, 1), 'baja2')
-  frase(T(4, 2), T(5, 2), 'Lo que ya podés cursar')
-
-  // De acá en adelante, todo en sus compases de siempre, corrido.
-  corre = EXTRA_PRESENTACION + EXTRA_ARRANQUE
+  enfocar(app, undefined, NORMAL, { seco: true })
+  recorrido(9.2, 'baja1')
+  enfocar(10.2, [195, 190], 1.5) //   un solo encuadre para el selector y "Aprobar todo el año"
+  toque(11.4, 'materia')
+  toma(11.5, 'selector') // Pendiente · Cursando · Pendiente de final · Aprobada
+  sonido.push({ t: 11.5, tipo: 'abre' })
+  toque(12.4, 'aprobada')
+  toma(12.5, 'materia-ok')
+  toque(13.3, 'aprobar')
+  toma(13.4, 'anio1')
+  sonido.push({ t: 13.4, tipo: 'aprobar', cuantas: 10 })
+  enfocar(14.2)
+  recorrido(15.0, 'baja2')
+  frase(16.0, 17.8, 'Lo que ya podés cursar')
 
   // ── 2 · El árbol de correlativas ──
-  enfocar(T(4, 1.25), [205, 500], 1.5) //    qué necesita y qué habilita
-  toque(T(4, 2), 'corr')
-  toma(T(4, 2) + 0.1, 'corr')
-  toque(T(5, 2), 'verArbol')
-  const arbol = T(5, 2) + 0.1
+  enfocar(17.6, [195, 520], 1.45) //  qué necesita y qué habilita
+  toque(18.7, 'corr')
+  toma(18.8, 'corr')
+  toque(20.2, 'verArbol')
+  const arbol = 20.3
   toma(arbol, cuadro('arbol', 0))
   corte(arbol)
-  enfocar(arbol, [195, 320], 1.15, { seco: true }) // la cadena de Cálculo I, a lo ancho
-  recorrido(T(5, 3), 'arbol')
-  enfocar(T(6, 2), 'otra', 1.45) //           la materia que se toca
-  toque(T(6, 3), 'otra')
-  toma(T(6, 3) + 0.1, cuadro('otra', 0))
-  recorrido(T(7, 0.5), 'otra')
-  enfocar(T(7, 2.5), [195, 560], 1.4) //      su cadena, y su ficha: necesita 2
+  enfocar(arbol, undefined, NORMAL, { seco: true })
+  recorrido(20.9, 'arbol') //          la cadena de Cálculo I, de 2° a 4° año
+  enfocar(23.2, 'otra', 1.4) //        la materia que se toca
+  toque(24.3, 'otra')
+  toma(24.4, cuadro('otra', 0))
+  recorrido(24.8, 'otra') //           y su cadena
+  enfocar(26.4)
 
   // ── 3 · Amigos en el plan: te anotás en Programación II, y Sofi ya la cursa ──
-  corte(T(8, 2))
-  toma(T(8, 2), 'circulitos')
-  enfocar(T(8, 2), [200, 190], 1.55, { seco: true })
-  frase(T(8, 2), T(10), 'Quién puede cursarla con vos')
-  toque(T(8, 3), 'prog')
-  toma(T(8, 3) + 0.1, 'prog-selector')
-  toque(T(9, 0.75), 'cursando')
-  toma(T(9, 0.75) + 0.1, 'prog-cursando')
-  enfocar(T(9, 1), [240, 105], 1.75) //       los circulitos: La cursa · Puede inscribirse
-  toque(T(9, 1.75), 'comp')
-  toma(T(9, 1.75) + 0.1, 'circulitos-tip')
-  enfocar(T(9, 3.1), [195, 470], 1.25) //     la barra de abajo: Amigos
+  const c3 = 28.0
+  corte(c3)
+  toma(c3, 'circulitos')
+  enfocar(c3, undefined, NORMAL, { seco: true })
+  frase(c3, 32.4, 'Quién puede cursarla con vos')
+  enfocar(28.6, [195, 150], 1.55)
+  toque(29.8, 'prog')
+  toma(29.9, 'prog-selector')
+  toque(30.8, 'cursando')
+  toma(30.9, 'prog-cursando')
+  toque(31.7, 'comp')
+  toma(31.8, 'circulitos-tip') //      La cursa: Sofi · Puede inscribirse: Mati
+  enfocar(33.0)
 
-  // ── 4 · Una solicitud de amistad, y la aceptás ──
-  toque(T(10), 'amigos')
-  toma(T(10) + 0.1, 'solicitud')
-  sonido.push({ t: T(10) + 0.1, tipo: 'abre' })
-  enfocar(T(10, 0.25), 'solicitud', 1.55)
-  frase(T(10), T(11, 0.25), 'Agregate con tus compañeros') // termina al aceptar: no tapa las tarjetas
-  toque(T(11), 'aceptar')
-  toma(T(11) + 0.1, 'aceptada')
-  enfocar(T(11, 0.5), [210, 300], 1.4) //     las tarjetas: Cursan juntos · Programación II
+  // ── 4 · Una solicitud de amistad, y las tarjetas ──
+  toque(34.1, 'amigos')
+  toma(34.2, 'solicitud')
+  sonido.push({ t: 34.2, tipo: 'abre' })
+  frase(34.2, 36.3, 'Agregate con tus compañeros')
+  enfocar(34.5, 'solicitud', 1.5)
+  toque(36.2, 'aceptar')
+  toma(36.3, 'aceptada')
+  enfocar(36.6, [195, 300], 1.4) //    Cursan juntos · Programación II
 
   // ── 5 · Un grupo: lo creás, invitás, y ven qué pueden cursar todos ──
-  enfocar(T(12, 1.5), [210, 190], 1.3)
-  toque(T(12, 2), 'grupos')
-  toma(T(12, 2) + 0.1, 'grupos')
-  toque(T(13), 'crear')
-  toma(T(13) + 0.1, cuadro('tipeo', 0))
-  enfocar(T(13, 0.25), [205, 150], 1.7) //    el nombre, tipeándose
+  enfocar(39.0)
+  toque(40.1, 'grupos')
+  toma(40.2, 'grupos')
+  toque(41.0, 'crear')
+  toma(41.1, cuadro('tipeo', 0))
+  enfocar(41.2, [195, 150], 1.55) //   el nombre, tipeándose
   TIPEO.split('').forEach((_, i) => {
-    const t = T(13, 1) + i * 0.12
+    const t = 42.2 + i * 0.12
     toma(t, cuadro('tipeo', i + 1))
     sonido.push({ t: r3(t), tipo: 'tecla' })
   })
-  recorrido(T(13, 3), 'form')
-  enfocar(T(14, 0.5), [210, 250], 1.4) //     a quién invitás
-  ;[T(14, 1), T(14, 1.75), T(14, 2.5)].forEach((t, i) => {
+  enfocar(43.5, [195, 260], 1.4) //    a quién invitás
+  recorrido(43.5, 'form')
+  ;[44.7, 45.4, 46.1].forEach((t, i) => {
     toque(t, `tilde${i + 1}`)
     toma(t + 0.08, `tilde-${i + 1}`)
   })
-  enfocar(T(14, 2.9), [210, 480], 1.35)
-  recorrido(T(14, 3), 'enviar')
-  toque(T(15, 0.25), 'enviar')
-  toma(T(15, 0.25) + 0.1, 'creado') // "3 invitaciones pendientes"
+  enfocar(46.5, [195, 480], 1.4)
+  recorrido(46.6, 'enviar')
+  toque(47.6, 'enviar')
+  toma(47.7, 'creado') // "3 invitaciones pendientes"
   // Corte: aceptaron (en la app real, cada uno desde su pestaña Grupos).
-  corte(T(15, 2))
-  toma(T(15, 2), 'grupo')
-  enfocar(T(15, 2), [195, 250], 1.3, { seco: true })
-  recorrido(T(16, 2), 'grupo')
-  enfocar(T(17, 1), [195, 170], 1.45) //      lo que pueden cursar todos
+  const c5 = 48.9
+  corte(c5)
+  toma(c5, 'grupo')
+  enfocar(c5, undefined, NORMAL, { seco: true })
+  recorrido(49.5, 'grupo')
+  enfocar(50.8, [195, 170], 1.4) //    lo que pueden cursar todos
 
-  // ── 6 · Notas ──
-  // (Sin la pestaña Inscripción: "anotate con un toque" parecía inscribirte de
-  // verdad, y eso se hace en el webcampus. El pack queda solo como un detalle en
-  // las tarjetas de Amigos: va a cambiar.)
-  enfocar(T(17, 3.25), [195, 470], 1.25) //   la barra de abajo: Notas
-  toma(T(18), 'cerrado')
-  sonido.push({ t: T(18) - 0.05, tipo: 'abre' })
-  toque(T(18, 0.75), 'notas')
-  toma(T(18, 0.75) + 0.1, 'notas')
-  sonido.push({ t: T(18, 0.75) + 0.1, tipo: 'abre' })
-  enfocar(T(18, 1.25), [195, 160], 1.6) //    el promedio
+  // ── 6 · Inscripción: tu pack y tu número de clase ──
+  const c6 = 53.0
+  corte(c6)
+  toma(c6, 'volver')
+  enfocar(c6, undefined, NORMAL, { seco: true })
+  toque(53.6, 'inscripcion')
+  toma(53.7, 'insc')
+  frase(53.7, 57.0, 'Anotá tu pack y tu clase')
+  recorrido(54.3, 'insc')
+  enfocar(55.2, 'mismo', 1.4) //       el pack de Sofi
+  toque(56.3, 'mismo')
+  toma(56.4, 'anotado') //             Tu pack · 1478
+  enfocar(57.0, [195, 325], 1.5) //    el número de clase
+  recorrido(57.0, 'clase')
+  toque(58.1, 'clase')
+  toma(58.2, cuadro('tclase', 0))
+  CLASE.split('').forEach((_, i) => {
+    const t = 58.4 + i * 0.15
+    toma(t, cuadro('tclase', i + 1))
+    sonido.push({ t: r3(t), tipo: 'tecla' })
+  })
+  enfocar(59.3, [195, 420], 1.4)
+  recorrido(59.3, 'guardarpack')
+  toque(60.2, 'guardar')
+  toma(60.4, 'misma') //               Misma clase en Programación II
+  enfocar(60.4, [195, 250], 1.45)
 
-  // ── 7 · El final: sin cortar. El celular se achica hacia arriba mostrando
+  // ── 7 · Notas ──
+  enfocar(62.6)
+  toma(63.0, 'cerrado')
+  sonido.push({ t: 62.95, tipo: 'abre' })
+  toque(63.6, 'notas')
+  toma(63.7, 'notas')
+  sonido.push({ t: 63.7, tipo: 'abre' })
+  enfocar(64.0, [195, 160], 1.5) //    el promedio
+
+  // ── 8 · El final: sin cortar. El celular se achica hacia arriba mostrando
   // cuánto te falta, y abajo aparece la pregunta, dada vuelta hacia quien mira ──
-  const C0 = T(19, 2)
+  const C0 = 66.0
   toma(C0, 'hero') // "Llevás 11 de 52 · Te faltan 41 para recibirte"
   enfocar(C0, [195, 333], 0.6, { en: [520, 565], dur: 0.75 })
   const cierre = {
@@ -210,30 +221,28 @@ export function construirGuion() {
     chico: { t: r3(C0 + 3.2), texto: 'Hecha por una estudiante de UADE · no es oficial de UADE' },
   }
   sonido.push({ t: C0 - 0.05, tipo: 'whoosh' }, { t: cierre.titulo.t, tipo: 'marca' }, { t: cierre.boton.t, tipo: 'pop' })
-  const lupas = []
-  const zooms = []
-
-  // Los planos (para la hoja de revisión).
-  const planos = [app, arbol, T(8, 2), T(15, 2), T(18)]
 
   // Un cuadro por momento para la hoja de revisión.
   const hoja = [
-    { momento: 'Gancho', t: Tbase(1) },
-    { momento: 'Presentación', t: Tbase(2, 1.5), nota: 'la app, en grande' },
-    { momento: 'Aprobadas', t: Tbase(3, 2) + EXTRA_PRESENTACION, nota: 'el selector de estado' },
-    { momento: 'Aprobadas', t: Tbase(4) + EXTRA_PRESENTACION, nota: 'el año entero' },
-    { momento: 'Disponibles', t: Tbase(5) + EXTRA_PRESENTACION },
-    { momento: 'Árbol', t: T(5), nota: 'qué necesita y qué habilita' },
-    { momento: 'Árbol', t: T(6, 2), nota: 'la cadena de Cálculo I' },
-    { momento: 'Árbol', t: T(8), nota: 'otra materia, su cadena' },
-    { momento: 'Amigos', t: T(8, 3.6), nota: 'te anotás: Cursando' },
-    { momento: 'Amigos', t: T(9, 3), nota: 'La cursa · Puede inscribirse' },
-    { momento: 'Compañeros', t: T(10, 2), nota: 'la solicitud' },
-    { momento: 'Amigos', t: T(12), nota: 'Cursan juntos' },
-    { momento: 'Grupo', t: T(13, 3.2), nota: 'el nombre' },
-    { momento: 'Grupo', t: T(14, 2.9), nota: 'a quién invitás' },
-    { momento: 'Grupo', t: T(17, 2.5), nota: 'qué pueden cursar todos' },
-    { momento: 'Notas', t: T(19, 1) },
+    { momento: 'Gancho', t: 3.9 },
+    { momento: 'Presentación', t: 7.6, nota: 'la app, en grande' },
+    { momento: 'Plan', t: 12.0, nota: 'el selector de estado' },
+    { momento: 'Plan', t: 13.9, nota: 'el año entero' },
+    { momento: 'Plan', t: 17.0, nota: 'lo que podés cursar' },
+    { momento: 'Árbol', t: 19.6, nota: 'qué necesita y qué habilita' },
+    { momento: 'Árbol', t: 23.0, nota: 'la cadena de Cálculo I' },
+    { momento: 'Árbol', t: 27.4, nota: 'otra materia, su cadena' },
+    { momento: 'Amigos', t: 30.5, nota: 'te anotás: Cursando' },
+    { momento: 'Amigos', t: 32.6, nota: 'La cursa · Puede inscribirse' },
+    { momento: 'Compañeros', t: 35.6, nota: 'la solicitud' },
+    { momento: 'Amigos', t: 38.4, nota: 'Cursan juntos' },
+    { momento: 'Grupo', t: 43.4, nota: 'el nombre' },
+    { momento: 'Grupo', t: 46.4, nota: 'a quién invitás' },
+    { momento: 'Grupo', t: 52.4, nota: 'qué pueden cursar todos' },
+    { momento: 'Inscripción', t: 56.1, nota: 'el pack de tus amigos' },
+    { momento: 'Inscripción', t: 59.1, nota: 'tu número de clase' },
+    { momento: 'Inscripción', t: 62.0, nota: 'misma clase' },
+    { momento: 'Notas', t: 65.4 },
     { momento: 'Final', t: DUR - 0.5 },
   ]
 
@@ -244,12 +253,11 @@ export function construirGuion() {
     dur: DUR,
     compas: COMPAS,
     pantalla: PANTALLA,
-    marcas: { app, aprobar, arbol, cierre: cierre.t0 },
-    planos,
+    marcas: { app, cierre: C0 },
+    planos: [app, arbol, c3, c5, c6],
     tomas,
     titulos,
-    lupas,
-    zooms,
+    lupas: [],
     encuadres,
     toques,
     gancho,

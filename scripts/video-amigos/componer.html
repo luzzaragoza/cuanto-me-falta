@@ -426,9 +426,24 @@
        *  (k, relativo al celular entero). Entre uno y otro la cámara se mueve suave,
        *  sin pasar por el plano general; en un corte, salta. */
       const CENTRO_ZOOM = [520, 800]
+      /** Lo que deja libre TikTok, de alto: ahí no puede quedar papel vacío. */
+      const VISIBLE = [230, 1498]
+      /** El foco, corregido: a lo ancho, siempre el centro del celular (nada de
+       *  irse a un costado); de alto, sin dejar papel arriba ni abajo del celular
+       *  dentro de lo visible (si el celular entra entero, va centrado). */
+      function encuadrado(k, f) {
+        const cam = G.camara.claves[0]
+        const s = cam.k * k
+        const H = G.pantalla.height
+        const W = G.pantalla.width
+        const min = (CENTRO_ZOOM[1] - VISIBLE[0]) / s //       el borde de arriba, no más abajo que 230
+        const max = H - (VISIBLE[1] - CENTRO_ZOOM[1]) / s //   el de abajo, no más arriba que 1498
+        const y = min <= max ? Math.min(max, Math.max(min, f[1])) : H / 2
+        return [W / 2, y]
+      }
       function encuadre(t) {
         const E = G.encuadres
-        const estado = (e) => ({ k: e.k, f: e.foco, en: e.en ?? CENTRO_ZOOM })
+        const estado = (e) => (e.en ? { k: e.k, f: e.foco, en: e.en } : { k: e.k, f: encuadrado(e.k, e.foco), en: CENTRO_ZOOM })
         if (!E.length || t < E[0].t) return E.length ? estado(E[0]) : { k: 1, f: [195, 333], en: CENTRO_ZOOM }
         let i = 0
         while (i + 1 < E.length && E[i + 1].t <= t) i++
@@ -437,7 +452,7 @@
         if (i === 0 || b.seco) return B
         // desde dónde venía: el encuadre anterior (o donde estaba si no había llegado)
         const A = encuadre(b.t - 1e-4)
-        const p = suave((t - b.t) / (b.dur ?? 0.55))
+        const p = suave((t - b.t) / (b.dur ?? 0.8))
         const mix = (x, y) => x + (y - x) * p
         return {
           k: mix(A.k, B.k),
@@ -581,7 +596,9 @@
         // la línea de abajo, y el resaltado que se pasa sobre "en una app"
         const vL = vida(t, g.lema.t, fin + 1, 0.3, 0.2, 14)
         pon($('#g-lema'), vL)
-        const trazo = r(100 * suave((t - g.lema.t - 0.3) / 0.45))
+        // el resaltador y los casilleros: arrancan juntos y terminan juntos
+        const dura = g.puntos.cada * g.puntos.cuantos
+        const trazo = r(100 * clamp((t - g.puntos.t) / dura))
         $('#g-lema b').style.backgroundSize = `${trazo}% 100%`
         // los casilleros se llenan de a uno: verde, y el último dorado
         const puntos = [...document.querySelectorAll('#g-puntos i')]
