@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { fotoValida, iniciales } from '../lib/amigos'
+import { tono } from '../lib/tono'
 
 /**
  * Una persona en un círculo: su foto de Google si la tiene, y si no (o si no carga), sus
@@ -21,7 +22,7 @@ export function FotoPersona({
   const conFoto = src !== null && rota !== src
   const letras = iniciales(nombre)
   return (
-    <span className={className + (conFoto ? ' con-foto' : '')} aria-hidden="true">
+    <span className={`${className} ${tono(nombre)}` + (conFoto ? ' con-foto' : '')} aria-hidden="true">
       {conFoto ? (
         <img
           src={src}
