@@ -13,6 +13,7 @@ import { Logo } from './Logo'
 import { Auth } from '../state/auth'
 import { useSyncEstado } from '../state/sync'
 import { RemoteData } from '../lib/sync'
+import { Analytics } from '../lib/analytics'
 
 const EstadosIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -77,6 +78,15 @@ const tactil = () => typeof window !== 'undefined' && window.matchMedia('(pointe
  * palabra de la invitación, y si entraba sin cuenta recién se enteraba al final, en el
  * panel de Amigos. Con la cuenta, la invitación sobrevive el viaje a Google (está en
  * sessionStorage) y el panel se abre solo con la solicitud lista para mandar.
+ *
+ * El embudo que mide (7-dic: hasta acá no medía nada, y el orden cambió el 5-dic):
+ *   `bienvenida_vista` (1 por dispositivo = la gente nueva de verdad)
+ *   → `bienvenida_google {paso}` o `bienvenida_sin_cuenta`
+ *   → `bienvenida_cuenta` (volvió de Google con sesión, 1 por dispositivo)
+ *   → `bienvenida_lista {plan, cuenta: nueva | existente | sin}`.
+ * Quien vuelve con una cuenta que ya tenía avance en la nube no llega a `lista`: la
+ * sincronización baja su avance y recarga. Ese caso es `cuenta` menos las `lista` con
+ * cuenta, y del otro lado lo confirma `auth.users` en la base.
  */
 export function Welcome({ onClose, invitado = false }: { onClose: () => void; invitado?: boolean }) {
   const session = useSession()
@@ -91,7 +101,33 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
     | undefined
   const nombreGoogle = (metaGoogle?.full_name || metaGoogle?.name || '').trim()
 
-  const start = async (conNombre: boolean) => {
+  // se monta de nuevo al volver de Google: `unaVez` hace que cuente una sola vez
+  useEffect(() => {
+    Analytics.unaVez('bienvenida_vista', { invitado })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    if (session) Analytics.unaVez('bienvenida_cuenta')
+  }, [session])
+  // el Escape de abajo se registra una sola vez: lee la sesión de acá, no de su cierre
+  const conSesion = useRef(false)
+  conSesion.current = session !== null
+
+  const entrarConGoogle = (desdePaso: 1 | 3) => {
+    // el script de Umami manda con `keepalive`: el evento llega aunque la página se vaya
+    Analytics.evento('bienvenida_google', { paso: desdePaso })
+    void Auth.entrarConGoogle()
+  }
+
+  const contada = useRef(false) // el Enter del campo puede llegar dos veces antes del render
+  const start = async (conNombre: boolean, cuentaExistente = false) => {
+    if (!contada.current) {
+      contada.current = true
+      Analytics.evento('bienvenida_lista', {
+        plan: planId,
+        cuenta: session ? (cuentaExistente ? 'existente' : 'nueva') : 'sin',
+      })
+    }
     setEntrando(true)
     const perfil = session
       ? new Perfil(
@@ -118,7 +154,7 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
     if (!session || resuelto.current) return
     if (sync === 'off' || sync === 'consentimiento' || sync === 'conflicto') return
     resuelto.current = true
-    if (RemoteData.local().hayProgreso) void start(true)
+    if (RemoteData.local().hayProgreso) void start(true, true)
     else setPaso(2)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, sync])
@@ -128,6 +164,11 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
       // Escape sale de la bienvenida: se marca el perfil como visto (vacío) para
       // no volver a preguntar en cada visita.
       if (e.key === 'Escape') {
+        Analytics.evento('bienvenida_lista', {
+          plan: PlanActivo.id(),
+          cuenta: conSesion.current ? 'nueva' : 'sin',
+          escape: true,
+        })
         store.setPerfil(new Perfil('', ''))
         onClose()
       }
@@ -195,7 +236,7 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
 
             {authHabilitado && !session ? (
               <>
-                <button className="btn w-go gbtn w-cuenta" onClick={() => void Auth.entrarConGoogle()}>
+                <button className="btn w-go gbtn w-cuenta" onClick={() => entrarConGoogle(1)}>
                   <GoogleG />
                   Entrar con Google
                 </button>
@@ -204,7 +245,13 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
                     ? 'Para tener amigos hace falta la cuenta. Si ya la usaste, seguís donde lo dejaste.'
                     : 'Si ya la usaste, seguís donde lo dejaste: tu carrera y tus materias.'}
                 </p>
-                <button className="btn ghost w-go w-sin" onClick={() => setPaso(2)}>
+                <button
+                  className="btn ghost w-go w-sin"
+                  onClick={() => {
+                    Analytics.evento('bienvenida_sin_cuenta')
+                    setPaso(2)
+                  }}
+                >
                   {invitado ? 'Ahora no, empezar sin cuenta' : 'Empezar sin cuenta'}
                 </button>
                 <p className="acct-hint w-legal">
@@ -337,7 +384,7 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
                   <span />
                 </div>
                 <div className="w-google">
-                  <button className="btn ghost gbtn" onClick={() => void Auth.entrarConGoogle()}>
+                  <button className="btn ghost gbtn" onClick={() => entrarConGoogle(3)}>
                     <GoogleG />
                     Entrar con Google y sincronizar
                   </button>

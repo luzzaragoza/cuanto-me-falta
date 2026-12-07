@@ -2,7 +2,7 @@
 name: publicar
 description: "Lleva un cambio de ¿Cuánto me falta? hasta producción: verifica local, commitea, abre el PR, espera los checks, mergea, espera el deploy a GitHub Pages y comprueba que la versión nueva esté online. Usala siempre que Luz diga mergeá, subilo, publicalo, mandalo o \"mergea to2\", o cuando un trabajo terminado en este repo tenga que llegar a cuantomefalta.app."
 metadata:
-  version: "1"
+  version: "2"
 ---
 
 # Publicar un cambio
@@ -44,4 +44,5 @@ Antes de arrancar, mirá en `docs/skills/papercuts.md` si hay papercuts abiertos
 | El deploy falló | Leé el log del run (link del script). Si es de infraestructura (red, runner), relanzalo una vez con `gh api -X POST repos/luzzaragoza/cuanto-me-falta/actions/runs/<id>/rerun-failed-jobs`. Si es del código, se arregla en un PR nuevo. |
 | `verificar-sitio.sh` no encuentra la versión nueva | El CDN tarda. Si a los 10 min sigue la vieja, mirá que el deploy de ese sha haya terminado bien. En el teléfono, el service worker puede mostrar la vieja hasta recargar dos veces: no es un error del deploy. |
 | Un hook pide commitear y Luz no dio el OK | No se commitea. Contale qué quedó sin subir y preguntá. |
+| Estás en la PC de Luz (Windows): `npm run lint` no arranca, o no hay `gh` | El lint (oxlint) lo bloquea el Control de aplicaciones de Windows: no se toca, lo corre CI al pushear (corre en toda rama que no sea `main`). `gh` está instalado desde el 7-dic en `C:\Program Files\GitHub CLI\gh.exe` (una terminal abierta antes no lo ve: usá la ruta completa). Si no está o no tiene sesión (`gh auth status`), Luz entra con `gh auth login --web`; mientras tanto, pusheá la rama y abrí el PR con `https://github.com/luzzaragoza/cuanto-me-falta/compare/main...<rama>?expand=1&title=…&body=…` (título y cuerpo con encode de URL) o con el botón de crear PR de la app. Los checks se miran en el PR y el merge lo hace Luz desde GitHub. |
 | El script de checks tarda más de 30 min (sale con 2) | Mirá en Actions si el runner está en cola. Avisale a Luz en vez de esperar más. |

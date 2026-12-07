@@ -287,7 +287,11 @@ export function App() {
   useEffect(() => {
     if (!invitacion || grupos || modal !== 'closed' || db.profile === undefined) return
     if (syncEstado === 'consentimiento' || syncEstado === 'conflicto') return
-    Analytics.evento('grupo_invitacion_abierta')
+    // El link viaja en el `#`, que Umami no guarda, y WhatsApp no manda referrer: sin
+    // este evento una invitación se ve como una entrada directa. `nuevo` = el
+    // dispositivo llegó hoy por primera vez, o sea que la invitación TRAJO a alguien.
+    // (Era `grupo_invitacion_abierta`, pero desde el 5-dic casi todas son de amistad.)
+    Analytics.evento('invitacion_abierta', { tipo: invitacion.tipo, nuevo: Analytics.esPrimerDia() })
     setGrupos(true)
   }, [invitacion, grupos, modal, db.profile, syncEstado])
 

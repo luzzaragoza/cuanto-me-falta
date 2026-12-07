@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import type { DB, Estado } from '../types'
 import { plan } from '../domain/Plan'
+import { PlanActivo } from '../state/planActivo'
 import { avanceDe } from '../domain/Avance'
 import { store } from '../state/store'
 import { toast } from '../lib/toast'
@@ -88,7 +89,7 @@ export function StatePopover({ cod, anchor, db, onClose, onVerArbol }: Props) {
     store.setEstado(cod, k)
     // activación: 1ª materia marcada / llegó a 5 (métrica del Gate A)
     const av = avanceDe(store.getSnapshot()).conteos
-    Analytics.activacion(av.aprobadas + av.final + av.cursando)
+    Analytics.activacion(av.aprobadas + av.final + av.cursando, PlanActivo.id())
     // El aviso de previas ahora es un toast flotante: no atamos el popover a mostrarlo.
     // Optativas y especiales quedan exentas del chequeo (RN-05): se habilitan por otro
     // requisito (oferta anual / año o % de carrera), no por correlativas.

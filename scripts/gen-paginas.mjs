@@ -7,9 +7,17 @@
 
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { createServer } from 'vite'
+import { createServer, loadEnv } from 'vite'
 
 const DIST = 'dist'
+
+// El mismo Umami que la app (`.env.production`): sin él, lo que llega de Google no se
+// ve. Si no hay proveedor configurado, las páginas salen sin script, como antes.
+const env = loadEnv('production', process.cwd(), 'VITE_')
+const medicion =
+  env.VITE_ANALYTICS_PROVIDER === 'umami' && env.VITE_UMAMI_SRC && env.VITE_UMAMI_WEBSITE_ID
+    ? { src: env.VITE_UMAMI_SRC, sitio: env.VITE_UMAMI_WEBSITE_ID }
+    : undefined
 if (!existsSync(DIST)) {
   console.error('gen-paginas: no hay dist/ (corré vite build antes)')
   process.exit(1)
@@ -36,14 +44,14 @@ const rutas = []
 for (const uni of universidades) {
   const suyas = planes.filter((p) => p.universidad === uni.id)
   if (!suyas.length) continue
-  const u = seo.paginaUniversidad(uni, suyas)
+  const u = seo.paginaUniversidad(uni, suyas, medicion)
   escribir(u.ruta, u.html)
   rutas.push(u.ruta)
   for (const plan of suyas) {
-    const c = seo.paginaCarrera(plan, uni, suyas)
+    const c = seo.paginaCarrera(plan, uni, suyas, medicion)
     escribir(c.ruta, c.html)
     rutas.push(c.ruta)
   }
 }
 writeFileSync(join(DIST, 'sitemap.xml'), seo.sitemap(rutas, new Date().toISOString().slice(0, 10)))
-console.log(`gen-paginas: ${rutas.length} páginas + sitemap.xml`)
+console.log(`gen-paginas: ${rutas.length} páginas + sitemap.xml${medicion ? ' (con Umami)' : ' (sin medir)'}`)

@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import type { DB } from '../types'
 import { plan } from '../domain/Plan'
+import { PlanActivo } from '../state/planActivo'
 import { avanceDe } from '../domain/Avance'
 import { store } from '../state/store'
 import { toast } from '../lib/toast'
@@ -77,7 +78,7 @@ export function PlanView({ db, openCod, onOpen, onVerArbol }: Props) {
     const destino = avanceDe(db).decidirAnio(cods)
     const inverso = store.setEstados(Object.fromEntries(cods.map((c) => [c, destino])))
     const av = avanceDe(store.getSnapshot()).conteos
-    Analytics.activacion(av.aprobadas + av.final + av.cursando) // suele ser LA activación
+    Analytics.activacion(av.aprobadas + av.final + av.cursando, PlanActivo.id()) // suele ser LA activación
     Analytics.evento('anio_marcado')
     toast.show(
       destino === 'aprobada'
