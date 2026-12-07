@@ -12,6 +12,8 @@
 // De acá salen: qué captura se ve (capturar.mjs + componer.mjs), qué textos hay
 // en pantalla (componer.html) y qué suena (sonido.py, vía guion.json).
 
+import { VERSION } from './rutas.mjs'
+
 export const FPS = 30
 export const COMPAS = 2.4 // segundos (cuatro tiempos de 0,6)
 /** El instante en que empieza un compás (y, si se pide, uno de sus cuatro tiempos). */
@@ -30,7 +32,7 @@ export const CLASE = '4521'
 const r3 = (x) => Math.round(x * 1000) / 1000
 const cuadro = (base, i) => `${base}-${String(i).padStart(3, '0')}`
 
-export function construirGuion() {
+function guionLargo() {
   // La línea de tiempo va en segundos. Las reglas, después de varias vueltas:
   //   · cada cosa con tiempo para entenderse (el arranque, sobre todo)
   //   · la cámara se acerca solo para enfocar algo, y se mueve suave (0,8 s)
@@ -226,5 +228,150 @@ export function construirGuion() {
     cierre,
     sonido,
     hoja,
+  }
+}
+
+/** La que se usa: la larga, o la corta con VIDEO=corta (ver rutas.mjs). */
+export function construirGuion() {
+  return VERSION === 'corta' ? guionCorto() : guionLargo()
+}
+
+/**
+ * La versión corta (~29 s): las mismas capturas, recorridas más rápido y sin pasos
+ * intermedios. Una función por corte: tu plan, el árbol, tus amigos, el grupo.
+ */
+function guionCorto() {
+  const DUR_C = 28.8
+  const tomas = []
+  const sonido = []
+  const titulos = []
+  const toques = []
+  const encuadres = []
+  const toma = (t, img) => tomas.push({ t: r3(t), img })
+  const toque = (t, id) => {
+    toques.push({ t: r3(t), id })
+    sonido.push({ t: r3(t), tipo: 'toque' })
+  }
+  const recorrido = (t, base) => {
+    for (let i = 1; i <= CUADROS[base]; i++) toma(t + (i - 1) / FPS, cuadro(base, i))
+  }
+  const corte = (t) => sonido.push({ t: r3(t - 0.1), tipo: 'whoosh' })
+  const frase = (t0, t1, texto) => titulos.push({ t0, t1: t1 - 0.12, texto })
+  const NORMAL = 1.2
+  const enfocar = (t, foco = [195, 300], k = NORMAL, op = {}) => encuadres.push({ t: r3(t), foco, k, ...op })
+
+  // ── El gancho y la presentación, en 5 s ──
+  const gancho = {
+    uno: { t: 0.2, texto: '¿Vas a la UADE?' },
+    dos: {
+      t: 0.85,
+      texto: '¿Te perdés con el plan, las correlativas y con quién cursar?',
+      chips: [
+        { texto: 'el plan', t: 1.35 },
+        { texto: 'las correlativas', t: 1.75 },
+        { texto: 'con quién cursar', t: 2.15 },
+      ],
+    },
+    marca: { t: 3.0, texto: '¿Cuánto me falta?' },
+    lema: { t: 3.85, texto: 'Todo tu plan de UADE, ', resalta: 'en una app' },
+    puntos: { t: 4.0, cuantos: 12, cada: 0.6 / 12 },
+  }
+  sonido.push({ t: gancho.uno.t, tipo: 'golpe' }, { t: gancho.marca.t, tipo: 'marca' })
+  sonido.push({ t: gancho.puntos.t, tipo: 'aprobar', cuantas: gancho.puntos.cuantos })
+  for (const c of gancho.dos.chips) sonido.push({ t: c.t, tipo: 'pop' })
+
+  // ── Tu plan: el año entero de un toque, y lo que ya podés cursar ──
+  const app = 5.4
+  corte(app)
+  toma(app, 'inicio')
+  enfocar(app, undefined, NORMAL, { seco: true })
+  recorrido(5.8, 'baja1')
+  enfocar(6.4, [195, 190], 1.5)
+  toque(7.2, 'aprobar')
+  toma(7.3, 'anio1')
+  sonido.push({ t: 7.3, tipo: 'aprobar', cuantas: 10 })
+  enfocar(7.9)
+  recorrido(8.1, 'baja2')
+  frase(8.5, 10.0, 'Lo que ya podés cursar')
+
+  // ── El árbol ──
+  enfocar(9.9, [195, 520], 1.45)
+  toque(10.5, 'corr')
+  toma(10.6, 'corr')
+  toque(11.5, 'verArbol')
+  const arbol = 11.6
+  toma(arbol, cuadro('arbol', 0))
+  corte(arbol)
+  enfocar(arbol, undefined, NORMAL, { seco: true })
+  recorrido(11.9, 'arbol')
+  frase(arbol, 14.3, 'Tus correlativas, en un árbol')
+
+  // ── Tus amigos: quién la cursa, y una solicitud ──
+  const c3 = 14.4
+  corte(c3)
+  toma(c3, 'circulitos')
+  enfocar(c3, undefined, NORMAL, { seco: true })
+  enfocar(14.6, [195, 150], 1.55)
+  toque(15.2, 'prog')
+  toma(15.3, 'prog-selector')
+  toque(15.9, 'cursando')
+  toma(16.0, 'prog-cursando')
+  toque(16.5, 'comp')
+  toma(16.6, 'circulitos-tip')
+  frase(c3, 17.8, 'Quién puede cursarla con vos')
+  enfocar(17.5)
+  toque(18.1, 'amigos')
+  toma(18.2, 'solicitud')
+  sonido.push({ t: 18.2, tipo: 'abre' })
+  enfocar(18.3, 'solicitud', 1.5)
+  frase(18.2, 19.7, 'Agregate con tus compañeros')
+  toque(19.5, 'aceptar')
+  toma(19.6, 'aceptada')
+  enfocar(19.8, [195, 300], 1.4)
+
+  // ── El grupo ──
+  const c5 = 21.2
+  corte(c5)
+  toma(c5, 'grupo')
+  enfocar(c5, undefined, NORMAL, { seco: true })
+  recorrido(21.5, 'grupo')
+  enfocar(22.7, [195, 170], 1.4)
+  frase(c5, 24.1, 'Qué pueden cursar todos juntos')
+
+  // ── El final, como en la larga ──
+  const C0 = 24.2
+  toma(C0, 'hero')
+  enfocar(C0, [195, 333], 0.6, { en: [520, 565], dur: 0.75 })
+  const cierre = {
+    t0: C0,
+    titulo: { t: r3(C0 + 0.45), lineas: ['¿Cuánto te falta a vos?'], resalta: 'a vos?' },
+    url: { t: r3(C0 + 1.25), texto: 'cuantomefalta.app' },
+    boton: { t: r3(C0 + 1.85), texto: 'Entrá gratis · sin descargar nada' },
+    pedido: { t: r3(C0 + 2.7), texto: '¿No está tu carrera? Comentá cuál.' },
+    chico: { t: r3(C0 + 3.2), texto: 'Hecha por una estudiante de UADE · no es oficial de UADE' },
+  }
+  sonido.push({ t: C0 - 0.05, tipo: 'whoosh' }, { t: cierre.titulo.t, tipo: 'marca' }, { t: cierre.boton.t, tipo: 'pop' })
+
+  const hoja = [
+    { momento: 'Gancho', t: 2.6 },
+    { momento: 'Presentación', t: 4.9 },
+    { momento: 'Plan', t: 7.7, nota: 'el año entero' },
+    { momento: 'Plan', t: 9.4, nota: 'lo que podés cursar' },
+    { momento: 'Árbol', t: 11.1, nota: 'qué necesita y qué habilita' },
+    { momento: 'Árbol', t: 13.8, nota: 'la cadena' },
+    { momento: 'Amigos', t: 15.7, nota: 'te anotás: Cursando' },
+    { momento: 'Amigos', t: 17.3, nota: 'La cursa · Puede inscribirse' },
+    { momento: 'Compañeros', t: 19.0, nota: 'la solicitud' },
+    { momento: 'Amigos', t: 20.8, nota: 'Cursan juntos' },
+    { momento: 'Grupo', t: 23.7, nota: 'qué pueden cursar todos' },
+    { momento: 'Final', t: DUR_C - 0.5 },
+  ]
+
+  tomas.sort((a, b) => a.t - b.t)
+  sonido.sort((a, b) => a.t - b.t)
+  return {
+    fps: FPS, dur: DUR_C, compas: COMPAS, pantalla: PANTALLA,
+    marcas: { app, cierre: C0 }, planos: [app, arbol, c3, c5],
+    tomas, titulos, lupas: [], encuadres, toques, gancho, cierre, sonido, hoja,
   }
 }

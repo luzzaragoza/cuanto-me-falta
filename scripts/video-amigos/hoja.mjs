@@ -5,12 +5,12 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { abrirComposicion } from './componer.mjs'
-import { NOMBRE, SALIDA, TMP, CHROMIUM } from './rutas.mjs'
+import { NOMBRE, SALIDA, OUT, CHROMIUM } from './rutas.mjs'
 
 const ZONAS = { arriba: 12, abajo: 22, derecha: 12 } // guía aproximada, en %
 
 export async function hoja() {
-  const dir = join(TMP, 'hoja')
+  const dir = join(OUT, 'hoja')
   mkdirSync(dir, { recursive: true })
   const { g, cuadro, cerrar } = await abrirComposicion()
   const celdas = []

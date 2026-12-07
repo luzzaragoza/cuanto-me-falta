@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { construirGuion, T } from './guion.mjs'
 import { construirCamara, ESCALA } from './camara.mjs'
-import { AQUI, ROOT, TMP, CHROMIUM } from './rutas.mjs'
+import { AQUI, ROOT, TMP, OUT, CHROMIUM } from './rutas.mjs'
 
 /** El guion, completado con lo que solo se sabe después de grabar la app. */
 export function guionCompleto() {
@@ -55,10 +55,10 @@ export async function abrirComposicion(g = guionCompleto()) {
 
 /** Renderiza todos los cuadros a un MP4 sin sonido. */
 export async function componer() {
-  mkdirSync(TMP, { recursive: true })
+  mkdirSync(OUT, { recursive: true })
   const { g, cuadro, cerrar } = await abrirComposicion()
   const total = Math.round(g.dur * g.fps)
-  const salida = join(TMP, 'imagen.mp4')
+  const salida = join(OUT, 'imagen.mp4')
   const ff = spawn(
     'ffmpeg',
     [
@@ -89,7 +89,7 @@ export async function componer() {
   await cerrar()
   if (code !== 0) throw new Error(`ffmpeg terminó con código ${code}`)
   console.log(`✓ ${total} cuadros (${distintos} distintos) → ${salida}`)
-  writeFileSync(join(TMP, 'guion.json'), JSON.stringify(g, null, 1))
+  writeFileSync(join(OUT, 'guion.json'), JSON.stringify(g, null, 1))
   return salida
 }
 
