@@ -6247,10 +6247,6 @@ small.gr-mail {
 .gr-mat-clase {
   color: var(--ink);
 }
-.pk-misma {
-  color: var(--ink);
-  font-weight: 600;
-}
 .pk-agregar {
   display: flex;
   flex-direction: column;
@@ -6286,16 +6282,8 @@ small.gr-mail {
   margin-top: 4px;
 }
 .pk-amigo-mats {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
   font-size: 12.5px;
-  line-height: 1.4;
   color: var(--soft);
-}
-.pk-amigo-mats b {
-  color: var(--cu-tx);
 }
 .gr-personas {
   list-style: none;
@@ -6493,14 +6481,6 @@ small.gr-mail {
   letter-spacing: -0.01em;
   line-height: 1.2;
   overflow-wrap: anywhere;
-}
-.gr-gcard-quienes {
-  max-width: 100%;
-  font-size: 13px;
-  color: var(--soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* La invitación a sumar gente: ícono, una frase y los dos caminos. */
@@ -6903,13 +6883,6 @@ small.gr-mail {
   line-height: 1;
   color: var(--ink);
 }
-.gr-portada .gr-invita {
-  width: 100%;
-  margin: 4px 0 0;
-  background: var(--paper);
-  border-color: transparent;
-  text-align: left;
-}
 
 /* La gente de cada materia: sus caras chiquitas y quiénes son. */
 .gr-caras.chica {
@@ -6996,6 +6969,7 @@ small.gr-mail {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  margin-bottom: 16px;
 }
 .pk-seg-op {
   display: flex;
@@ -7030,11 +7004,6 @@ small.gr-mail {
 }
 .pk-seg-op.on small {
   color: var(--tinta-tx);
-}
-.pk-carrera {
-  margin: 8px 0 16px;
-  font-size: 12.5px;
-  color: var(--soft);
 }
 
 /* ── Movimiento ──
@@ -9922,6 +9891,94 @@ small.gr-mail {
 .sp-opt-lista li.sp-opt-nada {
   display: block;
   cursor: default;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+
+/* ── Un color por persona y por grupo (7-dic: "todo es el mismo color") ──
+   `tono()` (lib/tono.ts) elige uno de seis, siempre el mismo para el mismo nombre o
+   grupo. Suaves, y lejos de los colores de los estados. */
+.tono-0 { --tono-bg: #f9dfe6; --tono: #d4608a; --tono-tx: #7a2443; }
+.tono-1 { --tono-bg: #dbeaf7; --tono: #4a8bc4; --tono-tx: #1d4a73; }
+.tono-2 { --tono-bg: #d6efe4; --tono: #3f9e78; --tono-tx: #1f5a45; }
+.tono-3 { --tono-bg: #fbe3cf; --tono: #d98a4e; --tono-tx: #7a3b12; }
+.tono-4 { --tono-bg: #e6e1f6; --tono: #8573c9; --tono-tx: #3f2f7a; }
+.tono-5 { --tono-bg: #f6e7b8; --tono: #c9a23a; --tono-tx: #5c4508; }
+
+/* El grupo, en su color: la tarjeta lo lleva de fondo suave y la portada en la banda. */
+.gr-gcard[class*='tono-'] {
+  background: color-mix(in srgb, var(--tono-bg) 55%, var(--card));
+  border-color: color-mix(in srgb, var(--tono) 35%, var(--line));
+}
+.gr-gcard[class*='tono-'] .gr-gcard-nom {
+  color: var(--tono-tx);
+}
+.gr-gcard[class*='tono-'] .gr-gcard-flecha {
+  background: var(--card);
+  color: var(--tono-tx);
+}
+.gr-gcard[class*='tono-'] .gr-cara {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tono-bg) 55%, var(--card));
+}
+.gr-portada[class*='tono-'] > .am-banda {
+  background-color: var(--tono-bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--tono) 35%, transparent) 1px, transparent 1.3px);
+}
+.gr-portada[class*='tono-'] .gr-portada-n b {
+  color: var(--tono-tx);
+}
+.gr-portada-invitar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.gr-nuevo {
+  width: 100%;
+  height: 48px;
+  border: 1.5px dashed var(--line-fuerte);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--soft);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gr-nuevo:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* Inscripción: lo que cursan juntos, como etiquetas (antes eran oraciones). */
+.pk-amigo-chips {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pk-amigo-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--cu-bg);
+  color: var(--cu-tx);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.pk-amigo-chips li.misma {
+  background: var(--cu-tx);
+  color: var(--cu-bg);
+}
+.pk-amigo-chips small {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+.pk-nota {
+  margin: 6px 0 0;
   font-size: 12.5px;
   color: var(--soft);
 }

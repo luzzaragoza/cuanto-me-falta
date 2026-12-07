@@ -60,7 +60,6 @@ export function PackBloque({
     () => new Map(amigos.filter((a) => a.estado === 'amigo').map((a) => [a.userId, a])),
     [amigos],
   )
-  const carrera = PLANES.find((p) => p.id === PlanActivo.id())?.carrera ?? ''
   // los de tu carrera primero, por año; los de otra carrera al final
   const conAmigos = deAmigos
     .filter((p) => nombres.has(p.userId))
@@ -134,7 +133,6 @@ export function PackBloque({
           )
         })}
       </div>
-      {carrera && <p className="pk-carrera">{carrera} · el pack es anual</p>}
 
       {error && <p className="gr-error">{error}</p>}
 
@@ -233,44 +231,22 @@ export function PackBloque({
                     <FotoPersona className="gr-ini pk-amigo-foto" nombre={a.nombre} foto={a.foto} />
                     <span>{a.nombre}</span>
                   </span>
-                  {p.materias.length > 0 && (
-                    <p className="pk-amigo-mats">
-                      {comunes.length > 0 ? (
-                        <>
-                          <b>
-                            Con vos en {comunes.length} {plural(comunes.length, 'materia', 'materias')}
-                          </b>
-                          <span>
-                            {comunes
-                              .slice(0, 3)
-                              .map((c) => nombreDeMateria(p.planId, c))
-                              .join(' · ')}
-                            {comunes.length > 3 && ` y ${comunes.length - 3} más`}
-                          </span>
-                          {mismas.length > 0 && (
-                            <span className="pk-misma">
-                              Misma clase en{' '}
-                              {mismas
-                                .slice(0, 2)
-                                .map((c) => nombreDeMateria(p.planId, c))
-                                .join(' y ')}
-                              {mismas.length > 2 && ` y ${mismas.length - 2} más`}
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        <span>
-                          Se inscribió en {p.materias.length} {plural(p.materias.length, 'materia', 'materias')}
-                          {mismaMateria.length > 0 &&
-                            (mismaMateria.length === p.materias.length
-                              ? mismaMateria.length === 1
-                                ? ', la misma que vos pero en otra comisión'
-                                : ', las mismas que vos pero en otra comisión'
-                              : `; ${mismaMateria.length} también ${plural(mismaMateria.length, 'la tenés', 'las tenés')} vos, en otra comisión`)}
-                        </span>
-                      )}
-                    </p>
-                  )}
+                  {p.materias.length > 0 &&
+                    (comunes.length > 0 ? (
+                      <ul className="pk-amigo-chips" aria-label="Cursan juntos">
+                        {comunes.map((c) => (
+                          <li key={c} className={mismas.includes(c) ? 'misma' : undefined}>
+                            {nombreDeMateria(p.planId, c)}
+                            {mismas.includes(c) && <small>misma clase</small>}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <small className="pk-amigo-mats">
+                        {p.materias.length} {plural(p.materias.length, 'materia', 'materias')}
+                        {mismaMateria.length > 0 && ' · otra comisión'}
+                      </small>
+                    ))}
                   {juntos ? (
                     <span className="pk-juntos">Mismo pack</span>
                   ) : (
@@ -316,8 +292,6 @@ function MisMaterias({
       <div className="pk-vacias">
         <p>
           <b>¿En qué materias te inscribiste?</b>
-          Casi nadie cursa el pack entero: contales a tus amigos en cuáles te inscribiste y van a ver
-          con cuáles coinciden.
         </p>
         <button className="btn" type="button" onClick={onEditar}>
           Elegir mis materias
@@ -335,7 +309,6 @@ function MisMaterias({
         <div className="pk-segundo">
           <p>
             <b>Empezó el 2° cuatrimestre</b>
-            ¿En qué materias te inscribiste? Tus amigos van a ver con cuáles coinciden.
           </p>
           <button className="btn" type="button" onClick={onEditar}>
             Elegir las del 2°
@@ -526,11 +499,7 @@ function EditorMaterias({
       <h3 className="gr-sub">
         ¿En qué materias te inscribiste? <span className="pk-cuatri">{cuatri}° cuatrimestre</span>
       </h3>
-      <p className="pk-editor-ayuda">
-        Destildá las del pack a las que no te anotaste y sumá las que agregaste a mano. Si sabés
-        el número de clase de cada una, cargalo: con eso ven si están en la misma clase.
-        {cuatri === 1 && ' Las del 2° cuatrimestre te las preguntamos en julio, cuando empiece.'}
-      </p>
+      <p className="pk-editor-ayuda">Destildá las que no cursás. El n° de clase es opcional.</p>
 
       {delPack.length > 0 && <small className="pk-editor-sec">Del pack · {textoAnio(mio.anio)}</small>}
       {delPack.length > 0 && <ul className="pk-checks">{delPack.map(fila)}</ul>}
@@ -596,7 +565,7 @@ function EditorMaterias({
         </button>
       )}
 
-      <p className="gr-aviso">Tus amigos van a ver tu pack, en qué materias te inscribiste y en qué clase.</p>
+      <p className="pk-nota">Lo ven tus amigos.</p>
       {error && <p className="gr-error">{error}</p>}
       <div className="pk-editor-btns">
         <button className="lnk" type="button" onClick={onCancelar}>
@@ -771,7 +740,7 @@ function FormPack({
           {enviando ? 'Guardando…' : 'Guardar'}
         </button>
       </div>
-      <p className="gr-aviso">Tus amigos van a poder ver a qué pack te anotás.</p>
+      <p className="pk-nota">Lo ven tus amigos.</p>
       {error && <p className="gr-error">{error}</p>}
       {onCancelar && (
         <button className="lnk" type="button" onClick={onCancelar}>

@@ -294,6 +294,11 @@
   background: var(--tinta-bg-2);
   color: var(--tinta);
 }
+/* cada persona en su tono (lib/tono.ts) */
+:root[data-tema='original'] .gr-ini[class*='tono-']:not(.con-foto, .gr-cara-mas) {
+  background: var(--tono-bg);
+  color: var(--tono-tx);
+}
 
 /* ── El resumen en PDF: el nombre en Fraunces, como en la app ── */
 :root[data-tema='original'] #print-summary .ps-name {

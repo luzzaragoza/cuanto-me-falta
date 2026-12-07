@@ -16,6 +16,7 @@ import type { MateriaCompartida } from '../lib/grupos'
 import { Packs, nombreDeMateria, usePacks } from '../state/packs'
 import { cursanJuntos, materiasEnComun, mismaClase, type PackElegido } from '../lib/packs'
 import { FotoPersona } from './FotoPersona'
+import { tono } from '../lib/tono'
 import { PackBloque } from './PackBloque'
 import { useDB } from '../state/store'
 import {
@@ -212,17 +213,6 @@ export function GruposPanel({
     if (vista.tipo === 'amigo' && amigos.amigos && !amigo) setVista({ tipo: 'inicio' })
   }, [vista, amigos.amigos, amigo])
 
-  /** El mail de tus amigos aceptados, para mostrarlo también en los grupos. */
-  const mails = useMemo(
-    () =>
-      new Map(
-        (amigos.amigos ?? [])
-          .filter((a) => a.estado === 'amigo' && a.email)
-          .map((a) => [a.userId, a.email as string]),
-      ),
-    [amigos.amigos],
-  )
-
   const volver =
     vista.tipo === 'sumarAlGrupo'
       ? () => setVista({ tipo: 'grupo', id: vista.id })
@@ -251,17 +241,7 @@ export function GruposPanel({
     bajada = amigo.email ?? ''
   } else if (abierto) {
     titulo = abierto.nombre
-    const ultima = abierto.miembros
-      .filter((m) => m.userId !== session?.user.id && m.actualizadoAt)
-      .map((m) => m.actualizadoAt)
-      .sort()
-      .pop()
-    bajada = [
-      `${abierto.miembros.length} ${plural(abierto.miembros.length, 'persona', 'personas')}`,
-      ultima && `actualizado ${haceCuanto(ultima)}`,
-    ]
-      .filter(Boolean)
-      .join(' · ')
+    bajada = `${abierto.miembros.length} ${plural(abierto.miembros.length, 'persona', 'personas')}`
   }
 
   // Lo que se ve ahora en el cuerpo: cuando cambia, entra de nuevo y arranca desde arriba.
@@ -357,7 +337,6 @@ export function GruposPanel({
             <DetalleGrupo
               grupo={abierto}
               yo={session.user.id}
-              mails={mails}
               fotos={fotos}
               invitados={invitados.get(abierto.id)?.size ?? 0}
               onInvitar={() => setVista({ tipo: 'sumarAlGrupo', id: abierto.id })}
@@ -560,7 +539,7 @@ function Llamado({
 }: {
   ico: ReactNode
   titulo: string
-  texto: string
+  texto?: string
   primario: { texto: string; onClick: () => void }
   secundario?: { texto: string; onClick: () => void }
 }) {
@@ -569,7 +548,7 @@ function Llamado({
       <span className="gr-llamado-ico">{ico}</span>
       <div className="gr-llamado-tx">
         <b>{titulo}</b>
-        <p>{texto}</p>
+        {texto && <p>{texto}</p>}
       </div>
       <div className="gr-acciones">
         <button className="btn" type="button" onClick={primario.onClick}>
@@ -632,7 +611,7 @@ function Inicio(props: {
               <li key={g.id} className="gr-entra" style={{ '--n': i } as CSSProperties}>
                 <button
                   type="button"
-                  className={'gr-gcard' + (juntas ? ' juntos' : '')}
+                  className={`gr-gcard ${tono(g.id)}` + (juntas ? ' juntos' : '')}
                   onClick={() => props.onAbrir(g.id)}
                 >
                   <span className="gr-gcard-arriba">
@@ -642,15 +621,14 @@ function Inicio(props: {
                     </span>
                   </span>
                   <b className="gr-gcard-nom">{g.nombre}</b>
-                  <small className="gr-gcard-quienes">{quienesTexto(g.miembros, yo)}</small>
                   {g.miembros.length < 2 ? (
-                    <span className="am-chip nada">Esperando que se sume alguien</span>
+                    <span className="am-chip nada">Solo vos</span>
                   ) : juntas ? (
                     <span className="am-chip juntos">
-                      <b>{juntas}</b> {plural(juntas, 'materia', 'materias')} para cursar con alguien
+                      <b>{juntas}</b> para cursar juntos
                     </span>
                   ) : (
-                    <span className="am-chip nada">Nada para cursar con vos por ahora</span>
+                    <span className="am-chip nada">Nada en común</span>
                   )}
                 </button>
               </li>
@@ -660,17 +638,22 @@ function Inicio(props: {
       )}
 
       {props.hayAmigos ? (
-        <Llamado
-          ico={<IcoGrupo />}
-          titulo={grupos && grupos.length > 0 ? 'Otro grupo' : 'Armá un grupo de cursada'}
-          texto="Invitá a tus amigos y vean qué materias pueden cursar juntos."
-          primario={{ texto: 'Crear un grupo', onClick: props.onCrear }}
-        />
+        grupos && grupos.length > 0 ? (
+          <button type="button" className="gr-nuevo" onClick={props.onCrear}>
+            + Crear otro grupo
+          </button>
+        ) : (
+          <Llamado
+            ico={<IcoGrupo />}
+            titulo="Armá un grupo de cursada"
+            texto="Vean qué pueden cursar juntos."
+            primario={{ texto: 'Crear un grupo', onClick: props.onCrear }}
+          />
+        )
       ) : (
         <Llamado
           ico={<IcoGrupo />}
-          titulo="Los grupos se arman entre amigos"
-          texto="Primero agregá a tus amigos con tu link; después los invitás a un grupo."
+          titulo="Primero sumá amigos"
           primario={{ texto: 'Agregar amigos', onClick: props.onAgregarAmigos }}
         />
       )}
@@ -950,7 +933,6 @@ function Personas({
 
 function Seccion({
   titulo,
-  ayuda,
   tipo,
   filas,
   yo,
@@ -959,8 +941,6 @@ function Seccion({
   onVerArbol,
 }: {
   titulo: string
-  /** una línea que dice qué es la lista */
-  ayuda: string
   /** cómo se marca la sección: 'todos' y 'conmigo' son tuyas; 'otras', no */
   tipo: 'todos' | 'conmigo' | 'otras'
   filas: FilaComun[]
@@ -976,7 +956,6 @@ function Seccion({
         <span className="gr-sec-marca" aria-hidden="true" />
         {titulo} <span className="gr-sec-n">{filas.length}</span>
       </h3>
-      <p className="gr-sec-ayuda">{ayuda}</p>
       <ul className="gr-mats">
         {filas.map((f, i) => (
           <li
@@ -1015,7 +994,6 @@ function Seccion({
 function DetalleGrupo({
   grupo,
   yo,
-  mails,
   fotos,
   invitados,
   onInvitar,
@@ -1027,8 +1005,6 @@ function DetalleGrupo({
   /** cuántas invitaciones tuyas a este grupo siguen sin respuesta */
   invitados: number
   onInvitar: () => void
-  /** el mail de quienes además son tus amigos (a los demás no se les ve) */
-  mails: ReadonlyMap<string, string>
   /** la foto de Google de cada integrante, si la tiene */
   fotos: ReadonlyMap<string, string>
   onSalir: () => void
@@ -1043,36 +1019,26 @@ function DetalleGrupo({
 
   return (
     <>
-      <div className={'gr-portada' + (conmigoN > 0 ? ' juntos' : '')}>
+      <div className={`gr-portada ${tono(grupo.id)}` + (conmigoN > 0 ? ' juntos' : '')}>
         <span className="am-banda" aria-hidden="true" />
         <Caras personas={grupo.miembros} fotos={fotos} max={6} tam="grande" />
         {n >= 2 &&
           (conmigoN > 0 ? (
             <p className="gr-portada-n">
-              <b>{conmigoN}</b> {plural(conmigoN, 'materia que podés', 'materias que podés')} cursar con
-              alguien del grupo
+              <b>{conmigoN}</b> para cursar juntos
             </p>
           ) : (
-            <p className="gr-portada-n">Por ahora no hay materias que puedas cursar con alguien del grupo.</p>
+            <p className="gr-portada-n">Nada en común por ahora</p>
           ))}
-        <div className="gr-invita">
-          <div className="gr-invita-tx">
-            <small>Sumá gente</small>
-            <span>
-              {invitados > 0
-                ? `${invitados} ${plural(invitados, 'invitación pendiente', 'invitaciones pendientes')}`
-                : 'Invitá a tus amigos al grupo'}
-            </span>
-          </div>
-          <button className="btn" type="button" onClick={onInvitar}>
-            Invitar amigos
-          </button>
-        </div>
+        <button className="btn ghost gr-portada-invitar" type="button" onClick={onInvitar}>
+          + Invitar amigos
+          {invitados > 0 && <span className="gr-sec-n">{invitados}</span>}
+        </button>
       </div>
 
       {n < 2 ? (
         <div className="gr-vacio">
-          <p>Todavía no se sumó nadie. Cuando tus amigos acepten la invitación, acá ven qué pueden cursar juntos.</p>
+          <p>Todavía no se sumó nadie.</p>
         </div>
       ) : filas.length === 0 ? (
         <div className="gr-vacio">
@@ -1082,7 +1048,6 @@ function DetalleGrupo({
         <>
           <Seccion
             titulo="Todo el grupo"
-            ayuda="La pueden cursar todos, vos también."
             tipo="todos"
             filas={todas}
             yo={yo}
@@ -1091,8 +1056,7 @@ function DetalleGrupo({
             onVerArbol={onVerArbol}
           />
           <Seccion
-            titulo="Vos con alguien del grupo"
-            ayuda="La tenés disponible vos y al menos otra persona."
+            titulo="Con vos"
             tipo="conmigo"
             filas={conmigo}
             yo={yo}
@@ -1101,8 +1065,7 @@ function DetalleGrupo({
             onVerArbol={onVerArbol}
           />
           <Seccion
-            titulo="Otros del grupo, sin vos"
-            ayuda="La pueden cursar otros; vos no la tenés disponible."
+            titulo="Sin vos"
             tipo="otras"
             filas={otras}
             yo={yo}
@@ -1124,15 +1087,8 @@ function DetalleGrupo({
                   {m.nombre}
                   {m.userId === yo && <span className="gr-vos">vos</span>}
                 </b>
-                {mails.get(m.userId) && <small className="gr-mail">{mails.get(m.userId)}</small>}
                 <small>
-                  {[
-                    m.carreras,
-                    `${m.disponibles.length} ${plural(m.disponibles.length, 'materia disponible', 'materias disponibles')}`,
-                    m.actualizadoAt && `actualizado ${haceCuanto(m.actualizadoAt)}`,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+                  {m.disponibles.length} {plural(m.disponibles.length, 'disponible', 'disponibles')}
                 </small>
               </span>
             </li>
