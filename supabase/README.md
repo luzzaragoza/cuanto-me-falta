@@ -37,6 +37,8 @@ automáticas: son pocas, se corren de a una y conviene ver el resultado de cada 
 | 27 | `026-facultad-obligatoria.sql` | `facultad_id` pasa a `not null` (el "contraer" de la 025). Si algún plan no tiene facultad, para y dice cuál | una vez · **DESPUÉS de deployar** el código de la 025 (antes, el alta vieja falla porque no la manda) |
 | 28 | `027-clase-por-materia.sql` | `pack_eleccion.clases`: el **número de clase** de cada materia en la que te inscribiste (`{código → número}`, opcional por materia; la forma la cuida `clases_validas`). `packs_de_mis_amigos()` lo devuelve a los amigos aceptados; `packs_conocidos()` no cambia (el resto de la carrera sigue viendo solo el número del pack). Desde acá la 020 tiene 37 chequeos | una vez · **ANTES de mergear** el código que la usa (la app vieja no la ve y no la pisa) |
 | 29 | `028-amigos-cursando.sql` | `amigo_lista.cursando`: las materias que tenés en «cursando» (`[{u, c, n}]`, hasta 100). `mis_amigos()` la devuelve al final, **solo de amigos aceptados y solo si esa persona aceptó la Privacidad 2026-12-06 o posterior**. Los grupos no la ven. Desde acá la 020 tiene 43 chequeos | una vez · **ANTES de mergear** el código que la usa (si no, tu lista para amigos deja de actualizarse; la app vieja no la ve) |
+| 30 | `029-registro-de-migraciones.sql` | Crea `interno.migracion` (una fila por migración que corrió, en un schema que la API no expone) y anota la 001–028 sin fecha, menos las `verificar-*`. Desde acá cada migración se anota sola | una vez · **se puede correr cuando quieras** |
+| 31 | `030-arreglar-admins-de.sql` | `admins_de()` deja de devolver `crear`/`editar`/`eliminar`, que borró la 011: desde entonces daba error y la lista de admins de `#admin` no cargaba. La app no cambia | una vez · después de la 029 · **se puede correr cuando quieras** |
 
 ### Por qué la 006 y la 007 (y la 010 y la 011) están separadas
 
@@ -48,6 +50,30 @@ el deploy— en la que la base y el código no se entienden. La 010 y la 011 rep
 los permisos por acción de `admin_uni`, y la 025 y la 026 con la facultad de cada plan.
 
 Todos son **re-ejecutables**: correrlos dos veces deja la base igual.
+
+## Qué migraciones corrieron (desde la 029)
+
+La base anota cada migración en `interno.migracion`. Para ver qué hay:
+
+```sql
+select numero, nombre, aplicada_at from interno.migracion order by numero;
+```
+
+Si el último número no es el del último archivo de esta carpeta (sin contar las
+`verificar-*`), falta correr algo. `aplicada_at` vacía = ya estaba antes de la 029.
+
+**Al escribir una migración nueva**, terminala así, adentro de la transacción:
+
+```sql
+insert into interno.migracion (numero, nombre) values ('031', 'nombre-del-archivo')
+on conflict (numero) do update set aplicada_at = now(), aplicada_por = current_user;
+
+commit;
+```
+
+El número y el nombre son los del archivo sin `.sql`. `src/data/migraciones.test.ts` frena
+el CI si falta esa línea, si no coincide con el archivo o si queda después del `commit`.
+Las `verificar-*` no se anotan: son pruebas, no cambian el esquema.
 
 ## Verificar que quedó bien
 
@@ -166,6 +192,6 @@ eso. La lectura del texto y el descarte de correlativas imposibles pasan en el n
 - **La tabla `progreso`** (el avance del alumno: 1 fila JSON por usuario, RLS
   `user_id = auth.uid()`). Se creó a mano en jul-2026 y **no se toca**: ningún rol nuevo
   la alcanza, y el panel agregado del futuro no va a leerla — va a leer vistas agregadas.
-- **La lista de cuentas.** `admins_de()` (008) devuelve el mail solo de quien YA está
+- **La lista de cuentas.** `admins_de()` (008, corregida en la 030) devuelve el mail solo de quien YA está
   habilitado en esa universidad. No hay forma de listar ni de buscar el padrón de
   `auth.users` desde el cliente, y así queda.
