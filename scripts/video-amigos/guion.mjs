@@ -16,7 +16,7 @@ export const FPS = 30
 export const COMPAS = 2.4 // segundos (cuatro tiempos de 0,6)
 /** El instante en que empieza un compás (y, si se pide, uno de sus cuatro tiempos). */
 export const T = (compas, tiempo = 0) => Math.round((compas * COMPAS + tiempo * (COMPAS / 4)) * 1000) / 1000
-export const DUR = 64.8 // segundos
+export const DUR = 56.6 // segundos
 
 /** La pantalla del celular que se graba: chica, para que entre entera en el video. */
 export const PANTALLA = { width: 390, height: 667 }
@@ -172,36 +172,9 @@ export function construirGuion() {
   frase(c5, 50.0, 'Qué pueden cursar todos juntos')
   enfocar(48.1, [195, 170], 1.4) //    lo que pueden cursar todos
 
-  // ── 6 · Inscripción: tu pack y tu número de clase ──
-  const c6 = 50.0
-  corte(c6)
-  toma(c6, 'volver')
-  enfocar(c6, undefined, NORMAL, { seco: true })
-  toque(50.6, 'inscripcion')
-  toma(50.7, 'insc')
-  recorrido(51.2, 'insc')
-  enfocar(52.1, 'mismo', 1.4) //       el pack de Sofi
-  toque(53.1, 'mismo')
-  toma(53.2, 'anotado') //             Tu pack · 1478
-  frase(53.2, 57.4, 'Para que tus amigos lo vean')
-  enfocar(53.7, [195, 325], 1.5) //    el número de clase
-  recorrido(53.7, 'clase')
-  toque(54.7, 'clase')
-  toma(54.8, cuadro('tclase', 0))
-  CLASE.split('').forEach((_, i) => {
-    const t = 55.0 + i * 0.15
-    toma(t, cuadro('tclase', i + 1))
-    sonido.push({ t: r3(t), tipo: 'tecla' })
-  })
-  enfocar(55.8, [195, 420], 1.4)
-  recorrido(55.8, 'guardarpack')
-  toque(56.6, 'guardar')
-  toma(56.8, 'misma') //               Programación II · misma clase
-  enfocar(56.8, [195, 250], 1.45)
-
   // ── 7 · El final: sin cortar. El celular se achica hacia arriba mostrando
   // cuánto te falta, y abajo aparece la pregunta, dada vuelta hacia quien mira ──
-  const C0 = 58.8
+  const C0 = 50.6
   toma(C0, 'hero') // "Llevás 11 de 52 · Te faltan 41 para recibirte"
   enfocar(C0, [195, 333], 0.6, { en: [520, 565], dur: 0.75 })
   const cierre = {
@@ -232,9 +205,6 @@ export function construirGuion() {
     { momento: 'Grupo', t: 42.3, nota: 'el nombre' },
     { momento: 'Grupo', t: 44.9, nota: 'a quién invitás' },
     { momento: 'Grupo', t: 49.5, nota: 'qué pueden cursar todos' },
-    { momento: 'Inscripción', t: 52.9, nota: 'el pack de tus amigos' },
-    { momento: 'Inscripción', t: 55.6, nota: 'tu número de clase' },
-    { momento: 'Inscripción', t: 58.3, nota: 'misma clase' },
     { momento: 'Final', t: DUR - 0.5 },
   ]
 
@@ -246,7 +216,7 @@ export function construirGuion() {
     compas: COMPAS,
     pantalla: PANTALLA,
     marcas: { app, cierre: C0 },
-    planos: [app, arbol, c3, c5, c6],
+    planos: [app, arbol, c3, c5],
     tomas,
     titulos,
     lupas: [],
