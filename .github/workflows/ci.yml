@@ -1,16 +1,31 @@
 name: CI (ramas)
 
 # El MISMO gate de calidad que deploy.yml, pero sin publicar nada: corre en cualquier
-# rama que no sea main y en los pull requests.
+# rama que no sea main (y su check se ve en el pull request).
 #
 # Por qué existe: deploy.yml solo se dispara en `push` a main, así que trabajar en una
 # rama —justo cuando más se rompen cosas— era trabajar sin red. Ahora una rama tiene el
 # mismo lint, los mismos tests y el mismo build; lo único que no hace es deployar.
+#
+# Solo `push`, sin `pull_request`: antes un push a una rama con PR abierto corría el CI
+# DOS veces (una por cada evento) y una cancelaba a la otra. El check de `push` igual
+# aparece en el PR, porque GitHub lo pega al commit. Lo que se pierde: no corre en PRs
+# que vengan de un fork (en un repo público, eso es hasta más seguro: código ajeno no
+# corre en nuestras Actions sin que lo miremos).
+#
+# `paths`: si el push solo toca docs/, video/ o los .md de la raíz (README, etc.), no
+# corre — no hay nada que lint, tests o build puedan romper. `.claude/**` se vuelve a
+# incluir al final a propósito: ahí están las skills, y `lint:skills` las revisa.
 on:
   push:
     branches-ignore: [main]
-  pull_request:
-    branches: [main]
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!video/**'
+      - '!*.md'
+      - '!LICENSE'
+      - '.claude/**'
 
 permissions:
   contents: read
@@ -26,7 +41,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run lint
