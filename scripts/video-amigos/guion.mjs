@@ -16,7 +16,7 @@ export const FPS = 30
 export const COMPAS = 2.4 // segundos (cuatro tiempos de 0,6)
 /** El instante en que empieza un compás (y, si se pide, uno de sus cuatro tiempos). */
 export const T = (compas, tiempo = 0) => Math.round((compas * COMPAS + tiempo * (COMPAS / 4)) * 1000) / 1000
-export const DUR = 72 // segundos
+export const DUR = 64.8 // segundos
 
 /** La pantalla del celular que se graba: chica, para que entre entera en el video. */
 export const PANTALLA = { width: 390, height: 667 }
@@ -141,74 +141,65 @@ export function construirGuion() {
   enfocar(36.6, [195, 300], 1.4) //    Cursan juntos · Programación II
 
   // ── 5 · Un grupo: lo creás, invitás, y ven qué pueden cursar todos ──
-  enfocar(39.0)
-  toque(40.1, 'grupos')
-  toma(40.2, 'grupos')
-  toque(41.0, 'crear')
-  toma(41.1, cuadro('tipeo', 0))
-  enfocar(41.2, [195, 150], 1.55) //   el nombre, tipeándose
+  // (de "Crear e invitar a 3" se corta directo al grupo armado: la pantalla de
+  // "3 invitaciones pendientes" no suma)
+  enfocar(38.6)
+  toque(39.4, 'grupos')
+  toma(39.5, 'grupos')
+  toque(40.2, 'crear')
+  toma(40.3, cuadro('tipeo', 0))
+  enfocar(40.4, [195, 150], 1.55) //   el nombre, tipeándose
   TIPEO.split('').forEach((_, i) => {
-    const t = 42.2 + i * 0.12
+    const t = 41.2 + i * 0.12
     toma(t, cuadro('tipeo', i + 1))
     sonido.push({ t: r3(t), tipo: 'tecla' })
   })
-  enfocar(43.5, [195, 260], 1.4) //    a quién invitás
-  recorrido(43.5, 'form')
-  ;[44.7, 45.4, 46.1].forEach((t, i) => {
+  enfocar(42.4, [195, 260], 1.4) //    a quién invitás
+  recorrido(42.4, 'form')
+  ;[43.4, 44.0, 44.6].forEach((t, i) => {
     toque(t, `tilde${i + 1}`)
     toma(t + 0.08, `tilde-${i + 1}`)
   })
-  enfocar(46.5, [195, 480], 1.4)
-  recorrido(46.6, 'enviar')
-  toque(47.6, 'enviar')
-  toma(47.7, 'creado') // "3 invitaciones pendientes"
-  // Corte: aceptaron (en la app real, cada uno desde su pestaña Grupos).
-  const c5 = 48.9
+  enfocar(45.0, [195, 480], 1.4)
+  recorrido(45.0, 'enviar')
+  toque(45.9, 'enviar')
+  const c5 = 46.2
   corte(c5)
   toma(c5, 'grupo')
   enfocar(c5, undefined, NORMAL, { seco: true })
-  recorrido(49.5, 'grupo')
-  enfocar(50.8, [195, 170], 1.4) //    lo que pueden cursar todos
+  recorrido(46.8, 'grupo')
+  enfocar(48.1, [195, 170], 1.4) //    lo que pueden cursar todos
 
   // ── 6 · Inscripción: tu pack y tu número de clase ──
-  const c6 = 53.0
+  const c6 = 50.0
   corte(c6)
   toma(c6, 'volver')
   enfocar(c6, undefined, NORMAL, { seco: true })
-  toque(53.6, 'inscripcion')
-  toma(53.7, 'insc')
-  frase(53.7, 57.0, 'Anotá tu pack y tu clase')
-  recorrido(54.3, 'insc')
-  enfocar(55.2, 'mismo', 1.4) //       el pack de Sofi
-  toque(56.3, 'mismo')
-  toma(56.4, 'anotado') //             Tu pack · 1478
-  enfocar(57.0, [195, 325], 1.5) //    el número de clase
-  recorrido(57.0, 'clase')
-  toque(58.1, 'clase')
-  toma(58.2, cuadro('tclase', 0))
+  toque(50.6, 'inscripcion')
+  toma(50.7, 'insc')
+  frase(50.7, 54.0, 'Anotá tu pack y tu clase')
+  recorrido(51.2, 'insc')
+  enfocar(52.1, 'mismo', 1.4) //       el pack de Sofi
+  toque(53.1, 'mismo')
+  toma(53.2, 'anotado') //             Tu pack · 1478
+  enfocar(53.7, [195, 325], 1.5) //    el número de clase
+  recorrido(53.7, 'clase')
+  toque(54.7, 'clase')
+  toma(54.8, cuadro('tclase', 0))
   CLASE.split('').forEach((_, i) => {
-    const t = 58.4 + i * 0.15
+    const t = 55.0 + i * 0.15
     toma(t, cuadro('tclase', i + 1))
     sonido.push({ t: r3(t), tipo: 'tecla' })
   })
-  enfocar(59.3, [195, 420], 1.4)
-  recorrido(59.3, 'guardarpack')
-  toque(60.2, 'guardar')
-  toma(60.4, 'misma') //               Misma clase en Programación II
-  enfocar(60.4, [195, 250], 1.45)
+  enfocar(55.8, [195, 420], 1.4)
+  recorrido(55.8, 'guardarpack')
+  toque(56.6, 'guardar')
+  toma(56.8, 'misma') //               Programación II · misma clase
+  enfocar(56.8, [195, 250], 1.45)
 
-  // ── 7 · Notas ──
-  enfocar(62.6)
-  toma(63.0, 'cerrado')
-  sonido.push({ t: 62.95, tipo: 'abre' })
-  toque(63.6, 'notas')
-  toma(63.7, 'notas')
-  sonido.push({ t: 63.7, tipo: 'abre' })
-  enfocar(64.0, [195, 160], 1.5) //    el promedio
-
-  // ── 8 · El final: sin cortar. El celular se achica hacia arriba mostrando
+  // ── 7 · El final: sin cortar. El celular se achica hacia arriba mostrando
   // cuánto te falta, y abajo aparece la pregunta, dada vuelta hacia quien mira ──
-  const C0 = 66.0
+  const C0 = 58.8
   toma(C0, 'hero') // "Llevás 11 de 52 · Te faltan 41 para recibirte"
   enfocar(C0, [195, 333], 0.6, { en: [520, 565], dur: 0.75 })
   const cierre = {
@@ -235,14 +226,13 @@ export function construirGuion() {
     { momento: 'Amigos', t: 30.5, nota: 'te anotás: Cursando' },
     { momento: 'Amigos', t: 32.6, nota: 'La cursa · Puede inscribirse' },
     { momento: 'Compañeros', t: 35.6, nota: 'la solicitud' },
-    { momento: 'Amigos', t: 38.4, nota: 'Cursan juntos' },
-    { momento: 'Grupo', t: 43.4, nota: 'el nombre' },
-    { momento: 'Grupo', t: 46.4, nota: 'a quién invitás' },
-    { momento: 'Grupo', t: 52.4, nota: 'qué pueden cursar todos' },
-    { momento: 'Inscripción', t: 56.1, nota: 'el pack de tus amigos' },
-    { momento: 'Inscripción', t: 59.1, nota: 'tu número de clase' },
-    { momento: 'Inscripción', t: 62.0, nota: 'misma clase' },
-    { momento: 'Notas', t: 65.4 },
+    { momento: 'Amigos', t: 38.0, nota: 'Cursan juntos' },
+    { momento: 'Grupo', t: 42.3, nota: 'el nombre' },
+    { momento: 'Grupo', t: 44.9, nota: 'a quién invitás' },
+    { momento: 'Grupo', t: 49.5, nota: 'qué pueden cursar todos' },
+    { momento: 'Inscripción', t: 52.9, nota: 'el pack de tus amigos' },
+    { momento: 'Inscripción', t: 55.6, nota: 'tu número de clase' },
+    { momento: 'Inscripción', t: 58.3, nota: 'misma clase' },
     { momento: 'Final', t: DUR - 0.5 },
   ]
 

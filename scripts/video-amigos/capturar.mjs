@@ -367,18 +367,6 @@ export async function capturar() {
   await foto('misma')
   textos.misma = (await page.locator('.pk-amigos').innerText()).replace(/\s+/g, ' ').slice(0, 300)
 
-  // ── 8. Las notas ──
-  await page.locator('.drawer button[aria-label="Cerrar"]').first().click({ force: true })
-  await page.waitForTimeout(1000)
-  await foto('cerrado')
-  const tabNotas = page.locator('.lat-tab-izq')
-  toques.notas = await centro(tabNotas)
-  await tabNotas.click({ force: true })
-  await page.locator('.drawer-prom').waitFor()
-  await page.waitForTimeout(1000)
-  await foto('notas')
-  textos.promedio = (await page.locator('.np-num').innerText()).trim()
-
   // ── 9. El inicio, para el cierre: cuánto te falta ──
   await page.locator('.drawer button[aria-label="Cerrar"]').first().click({ force: true })
   await page.waitForTimeout(800)
