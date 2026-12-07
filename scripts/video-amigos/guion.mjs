@@ -109,6 +109,7 @@ export function construirGuion() {
   corte(arbol)
   enfocar(arbol, undefined, NORMAL, { seco: true })
   recorrido(20.9, 'arbol') //          la cadena de Cálculo I, de 2° a 4° año
+  frase(arbol, 23.1, 'Tus correlativas, en un árbol')
   enfocar(23.2, 'otra', 1.4) //        la materia que se toca
   toque(24.3, 'otra')
   toma(24.4, cuadro('otra', 0))
@@ -168,6 +169,7 @@ export function construirGuion() {
   toma(c5, 'grupo')
   enfocar(c5, undefined, NORMAL, { seco: true })
   recorrido(46.8, 'grupo')
+  frase(c5, 50.0, 'Qué pueden cursar todos juntos')
   enfocar(48.1, [195, 170], 1.4) //    lo que pueden cursar todos
 
   // ── 6 · Inscripción: tu pack y tu número de clase ──
@@ -177,11 +179,11 @@ export function construirGuion() {
   enfocar(c6, undefined, NORMAL, { seco: true })
   toque(50.6, 'inscripcion')
   toma(50.7, 'insc')
-  frase(50.7, 54.0, 'Anotá tu pack y tu clase')
   recorrido(51.2, 'insc')
   enfocar(52.1, 'mismo', 1.4) //       el pack de Sofi
   toque(53.1, 'mismo')
   toma(53.2, 'anotado') //             Tu pack · 1478
+  frase(53.2, 57.4, 'Para que tus amigos lo vean')
   enfocar(53.7, [195, 325], 1.5) //    el número de clase
   recorrido(53.7, 'clase')
   toque(54.7, 'clase')
