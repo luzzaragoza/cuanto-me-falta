@@ -55,10 +55,20 @@
 
       /* ── La frase de arriba: franja oscura sobre papel limpio ── */
       /* La frase va debajo del celular, donde se leen los subtítulos. */
+      /* La franja de las frases: cuando hay una, la parte de abajo del cuadro se
+         vuelve papel liso (el celular se esconde detrás con un fundido) y el
+         texto va ahí, afuera del celular. */
+      #banda {
+        left: 0;
+        right: 0;
+        top: 1250px;
+        bottom: 0;
+        background: linear-gradient(rgba(245, 243, 238, 0), var(--papel) 90px);
+      }
       #titulo {
         left: 0;
         width: 1040px; /* centrada en 520, como el celular: lejos de la columna de TikTok */
-        top: 1372px;
+        top: 1366px;
         text-align: center;
         white-space: nowrap;
       }
@@ -70,8 +80,8 @@
         color: #fff;
         box-shadow: 0 10px 26px rgba(35, 32, 25, 0.22);
         font-family: 'Fraunces', serif;
-        font-size: 50px;
-        line-height: 58px;
+        font-size: 54px;
+        line-height: 62px;
         font-weight: 800;
       }
 
@@ -297,6 +307,7 @@
       <canvas id="fondo" width="1080" height="1920"></canvas>
       <canvas id="escena" width="1080" height="1920"></canvas>
       <canvas id="lupas" width="1080" height="1920"></canvas>
+      <div id="banda"></div>
       <div id="titulo"><span></span></div>
       <div id="gancho" class="pantalla">
         <div id="g-pregunta">
@@ -428,22 +439,33 @@
       const CENTRO_ZOOM = [520, 800]
       /** Lo que deja libre TikTok, de alto: ahí no puede quedar papel vacío. */
       const VISIBLE = [230, 1498]
+      /** Con una frase en pantalla, lo visible termina en su franja: lo importante queda arriba. */
+      const VISIBLE_CON_FRASE = 1340
       /** El foco, corregido: a lo ancho, siempre el centro del celular (nada de
        *  irse a un costado); de alto, sin dejar papel arriba ni abajo del celular
        *  dentro de lo visible (si el celular entra entero, va centrado). */
-      function encuadrado(k, f) {
+      function encuadrado(k, f, abajo = VISIBLE[1]) {
         const cam = G.camara.claves[0]
         const s = cam.k * k
         const H = G.pantalla.height
         const W = G.pantalla.width
         const min = (CENTRO_ZOOM[1] - VISIBLE[0]) / s //       el borde de arriba, no más abajo que 230
-        const max = H - (VISIBLE[1] - CENTRO_ZOOM[1]) / s //   el de abajo, no más arriba que 1498
+        const max = H - (abajo - CENTRO_ZOOM[1]) / s //         el de abajo, no más arriba que el límite
         const y = min <= max ? Math.min(max, Math.max(min, f[1])) : H / 2
         return [W / 2, y]
       }
       function encuadre(t) {
         const E = G.encuadres
-        const estado = (e) => (e.en ? { k: e.k, f: e.foco, en: e.en } : { k: e.k, f: encuadrado(e.k, e.foco), en: CENTRO_ZOOM })
+        // si mientras dura este encuadre aparece una frase, el límite de abajo es su franja
+        const conFrase = (e) => {
+          const sig = E[E.indexOf(e) + 1]
+          const fin = sig ? sig.t : G.dur
+          return G.titulos.some((ti) => ti.t0 < fin && ti.t1 > e.t)
+        }
+        const estado = (e) =>
+          e.en
+            ? { k: e.k, f: e.foco, en: e.en }
+            : { k: e.k, f: encuadrado(e.k, e.foco, conFrase(e) ? VISIBLE_CON_FRASE : VISIBLE[1]), en: CENTRO_ZOOM }
         if (!E.length || t < E[0].t) return E.length ? estado(E[0]) : { k: 1, f: [195, 333], en: CENTRO_ZOOM }
         let i = 0
         while (i + 1 < E.length && E[i + 1].t <= t) i++
@@ -722,6 +744,10 @@
         const eTi = ti ? r(0.8 + 0.2 * salta((t - ti.t0) / 0.38)) : 1
         const oTi = ti ? r(clamp((t - ti.t0) / 0.1) * clamp((ti.t1 - t) / 0.15)) : 0
         $('#titulo').style.opacity = oTi
+        // la franja: entra un poco antes que la frase y se va un poco después
+        const oBa = ti ? r(clamp((t - ti.t0 + 0.15) / 0.3) * clamp((ti.t1 - t + 0.15) / 0.3)) : 0
+        $('#banda').style.opacity = oBa
+        firma.push(oBa)
         $('#titulo span').style.transform = `scale(${eTi})`
         firma.push(ti?.texto, oTi, eTi)
         dibujarGancho(t, firma)

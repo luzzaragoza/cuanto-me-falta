@@ -100,7 +100,7 @@ export function construirGuion() {
   frase(16.0, 17.8, 'Lo que ya podés cursar')
 
   // ── 2 · El árbol de correlativas ──
-  enfocar(17.6, [195, 520], 1.45) //  qué necesita y qué habilita
+  enfocar(17.8, [195, 520], 1.45) //  qué necesita y qué habilita (cuando ya se fue la frase)
   toque(18.7, 'corr')
   toma(18.8, 'corr')
   toque(20.2, 'verArbol')
