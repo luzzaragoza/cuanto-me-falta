@@ -177,9 +177,12 @@ export function OptionsMenu({ onVerTutorial }: { onVerTutorial: () => void }) {
 
           {/* Versión: para saber si el dispositivo tiene la última (la PWA instalada
               puede quedar con una vieja en caché) y para que un reporte de feedback
-              venga con el dato. No es un botón: es una firma al pie. */}
+              venga con el dato. No es un botón: es una firma al pie. "sin medir" dice
+              que este navegador quedó fuera de las métricas (`?no-medir` o cuenta de
+              admin): es la forma de comprobarlo en el celu, que no tiene consola. */}
           <div className="menu-ver" title="Versión instalada en este dispositivo">
             v{__APP_VERSION__}
+            {Analytics.apagada() && ' · sin medir'}
           </div>
         </div>
       )}

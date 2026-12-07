@@ -101,12 +101,33 @@ ul.mats li{padding:10px 14px;border:1px solid var(--line);border-radius:12px;bac
 @media (max-width:560px){.migas{display:none}}
 `
 
+/**
+ * El script de Umami para estas páginas: la dirección del script y el id del sitio (los
+ * mismos de la app, salen de `.env.production` en `gen-paginas.mjs`). Sin él no se miden.
+ */
+export interface MedicionSeo {
+  src: string
+  sitio: string
+}
+
+/**
+ * Hasta el 7-dic estas páginas no cargaban Umami, y el `?carrera=` de su botón se borra
+ * antes de la pageview de la app: lo que llegaba desde Google era invisible de punta a
+ * punta. Ahora se ve la visita a cada página y el clic en su botón (`pagina_cta`, por el
+ * atributo `data-umami-event` del enlace). `data-domains`: solo cuenta en el dominio de
+ * verdad, nunca en una vista previa local. `umami.disabled` (`?no-medir`) también vale acá.
+ */
+function scriptMedicion(m: MedicionSeo): string {
+  return `<script defer src="${esc(m.src)}" data-website-id="${esc(m.sitio)}" data-domains="${new URL(ORIGEN).hostname}"></script>`
+}
+
 function documento(o: {
   titulo: string
   descripcion: string
   ruta: string
   cuerpo: string
   ld: unknown
+  medicion?: MedicionSeo
 }): string {
   const url = ORIGEN + o.ruta
   return `<!doctype html>
@@ -131,7 +152,7 @@ function documento(o: {
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&family=Fraunces:opsz,wght@9..144,600..900&family=Chivo+Mono:wght@400&display=swap" rel="stylesheet" />
 <style>${ESTILO}</style>
 <script type="application/ld+json">${jsonLd(o.ld)}</script>
-</head>
+${o.medicion ? `${scriptMedicion(o.medicion)}\n` : ''}</head>
 <body>
 <main>
 ${o.cuerpo}
@@ -168,6 +189,7 @@ export function paginaCarrera(
   plan: PlanDef,
   uni: Universidad,
   otras: readonly PlanDef[],
+  medicion?: MedicionSeo,
 ): { ruta: string; html: string } {
   const ruta = rutaCarrera(plan)
   const carrera = nombreLargo(plan.carrera)
@@ -234,7 +256,7 @@ export function paginaCarrera(
 <h1>Materias de ${esc(carrera)}</h1>
 <p class="bajada">Todas las materias del plan ${esc(plan.codigo)} (${plan.anio}) de ${esc(carrera)} en ${esc(uni.nombre)}, ordenadas por año y cuatrimestre, con las correlativas de cada una: qué necesitás aprobar antes y qué te habilita.</p>
 <div class="datos"><span>${obligatorias} materias</span>${optativas ? `<span>${optativas} optativa${optativas > 1 ? 's' : ''}</span>` : ''}<span>${anios.length} años</span><span>Plan ${esc(plan.codigo)}</span></div>
-<a class="cta" href="/?carrera=${encodeURIComponent(plan.id)}">Marcá tus materias y mirá cuánto te falta →</a>
+<a class="cta" href="/?carrera=${encodeURIComponent(plan.id)}" data-umami-event="pagina_cta" data-umami-event-pagina="carrera" data-umami-event-plan="${esc(plan.id)}">Marcá tus materias y mirá cuánto te falta →</a>
 </header>
 ${titulos}
 ${bloques}
@@ -252,6 +274,7 @@ ${aviso(uni.nombre)}`
         { nombre: uni.nombre, ruta: rutaUniversidad(uni) },
         { nombre: carrera, ruta },
       ]),
+      medicion,
     }),
   }
 }
@@ -260,6 +283,7 @@ ${aviso(uni.nombre)}`
 export function paginaUniversidad(
   uni: Universidad,
   planes: readonly PlanDef[],
+  medicion?: MedicionSeo,
 ): { ruta: string; html: string } {
   const ruta = rutaUniversidad(uni)
   const suyas = planes.filter((p) => p.universidad === uni.id)
@@ -279,7 +303,7 @@ ${suyas
   )
   .join('\n')}
 </ul>
-<a class="cta" href="/">Abrir ¿Cuánto me falta? →</a>
+<a class="cta" href="/" data-umami-event="pagina_cta" data-umami-event-pagina="universidad">Abrir ¿Cuánto me falta? →</a>
 ${aviso(uni.nombre)}`
   return {
     ruta,
@@ -289,6 +313,7 @@ ${aviso(uni.nombre)}`
       ruta,
       cuerpo,
       ld: migas([{ nombre: uni.nombre, ruta }]),
+      medicion,
     }),
   }
 }

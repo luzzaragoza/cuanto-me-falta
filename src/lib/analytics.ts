@@ -36,9 +36,67 @@ function urlConAuth(): boolean {
   return /[?&#](code|access_token|error_description)=/.test(location.search + location.hash)
 }
 
+// ── Dispositivos que no cuentan ──────────────────────────────────────────────────
+// Probar en producción ensucia justo lo que menos gente usa: en diciembre
+// `grupos_abierto` daba 87 en seis días con 4 personas en todas las tablas sociales.
+// La marca es la clave del PROPIO Umami (`umami.disabled`): con ella puesta, además de
+// que esta capa no emite, su script se calla solo — también en las páginas por carrera,
+// que lo cargan sin pasar por acá.
+const APAGADO_KEY = 'umami.disabled'
+
+function medicionApagada(): boolean {
+  try {
+    return inCliente() && !!localStorage.getItem(APAGADO_KEY)
+  } catch {
+    return false
+  }
+}
+
+function apagarMedicion(): void {
+  try {
+    localStorage.setItem(APAGADO_KEY, '1')
+  } catch {
+    /* sin storage: no hay dónde recordarlo */
+  }
+}
+
+/**
+ * `?no-medir` deja este navegador fuera de las métricas; `?medir` lo vuelve a sumar.
+ * El parámetro se saca de la barra (no queda en el historial ni en la pageview). La
+ * app instalada no tiene barra: ahí lo hace solo la cuenta (ver `state/auth.ts`).
+ */
+function tomarMedirDeLaUrl(): void {
+  if (!inCliente()) return
+  const params = new URLSearchParams(location.search)
+  const apagar = params.has('no-medir')
+  if (!apagar && !params.has('medir')) return
+  params.delete('no-medir')
+  params.delete('medir')
+  const resto = params.toString()
+  history.replaceState(history.state, '', location.pathname + (resto ? `?${resto}` : '') + location.hash)
+  try {
+    if (apagar) localStorage.setItem(APAGADO_KEY, '1')
+    else localStorage.removeItem(APAGADO_KEY)
+  } catch {
+    /* noop */
+  }
+}
+
+/**
+ * La fecha del día en la hora de ACÁ, 'YYYY-MM-DD'. Antes salía de `toISOString()`,
+ * que es UTC: en Argentina el día cambiaba a las 21 h, y quien entraba a las 20:50 y
+ * volvía a las 21:10 contaba como dos días y como `regreso`.
+ */
+function fechaLocal(d: Date = new Date()): string {
+  const dos = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`
+}
+
 /** Inyecta el script del proveedor. Llamar una sola vez, al arrancar la app. */
 function iniciarAnalytics(): void {
-  if (!inCliente() || esLocal()) return
+  if (!inCliente()) return
+  tomarMedirDeLaUrl() // antes que nada: también en local, así se puede probar
+  if (esLocal() || medicionApagada()) return
 
   // Aterrizando de un redirect de OAuth, la pageview inicial registraría la URL
   // con credenciales (?code= de PKCE). auth.ts la limpia apenas resuelve la
@@ -132,7 +190,7 @@ function flushPendientes(): void {
  */
 function emitirEvento(name: string, data?: Props): void {
   if (import.meta.env.DEV) console.debug('[track]', name, data ?? {})
-  if (!inCliente() || esLocal()) return
+  if (!inCliente() || esLocal() || medicionApagada()) return
   if (provider !== 'umami' && provider !== 'plausible') return
   try {
     const e: Evento = { name, data }
@@ -146,20 +204,48 @@ function emitirEvento(name: string, data?: Props): void {
  * Hitos de ACTIVACIÓN (la métrica que alimenta el Gate A). Se disparan una sola vez
  * por usuario, con un flag en localStorage: la 1ª materia que marca, y cuando llega a 5
  * (el umbral de "activado" del plan comercial). `marcadas` = materias no-pendientes.
+ * `plan` = el id del plan activo: la activación por carrera (no es un dato personal).
  */
-function emitirActivacion(marcadas: number): void {
+function emitirActivacion(marcadas: number, plan?: string): void {
   if (!inCliente()) return
+  const data = plan ? { plan } : undefined
   try {
     if (marcadas >= 1 && !localStorage.getItem('cmf-ev-primera')) {
       localStorage.setItem('cmf-ev-primera', '1')
-      emitirEvento('primera_materia')
+      emitirEvento('primera_materia', data)
     }
     if (marcadas >= 5 && !localStorage.getItem('cmf-ev-activado')) {
       localStorage.setItem('cmf-ev-activado', '1')
-      emitirEvento('activado')
+      emitirEvento('activado', data)
     }
   } catch {
     /* noop */
+  }
+}
+
+/**
+ * Un evento que cuenta UNA vez por dispositivo (`cmf-ev-<nombre>` en localStorage). Para
+ * pantallas que se pueden volver a montar sin que sea otra persona: la bienvenida se
+ * monta de nuevo al volver de Google, y en dev StrictMode la monta dos veces.
+ */
+function emitirUnaVez(name: string, data?: Props): void {
+  if (!inCliente()) return
+  try {
+    const clave = `cmf-ev-${name}`
+    if (localStorage.getItem(clave)) return
+    localStorage.setItem(clave, '1')
+  } catch {
+    /* sin storage no hay cómo recordarlo: se emite igual */
+  }
+  emitirEvento(name, data)
+}
+
+/** ¿Este dispositivo pisó la app por primera vez HOY? (lo fija `emitirSesion` al arrancar) */
+function esPrimerDiaDelDispositivo(): boolean {
+  try {
+    return inCliente() && localStorage.getItem('cmf-primer-dia') === fechaLocal()
+  } catch {
+    return false
   }
 }
 
@@ -237,7 +323,7 @@ function decidirLaSesion(hoy: string, s: SesionEstado): SesionDecision {
 function emitirSesion(): void {
   if (!inCliente()) return
   try {
-    const hoy = new Date().toISOString().slice(0, 10)
+    const hoy = fechaLocal()
     const d = decidirLaSesion(hoy, {
       primerDia: localStorage.getItem('cmf-primer-dia'),
       ultimoDia: localStorage.getItem('cmf-dia'),
@@ -276,9 +362,37 @@ export class Analytics {
     emitirEvento(name, data)
   }
 
-  /** Hitos de ACTIVACIÓN (la métrica del Gate A): 1ª materia marcada y llegar a 5. */
-  static activacion(marcadas: number): void {
-    emitirActivacion(marcadas)
+  /** Un evento que cuenta una sola vez por dispositivo (p. ej. `bienvenida_vista`). */
+  static unaVez(name: string, data?: Props): void {
+    emitirUnaVez(name, data)
+  }
+
+  /**
+   * Hitos de ACTIVACIÓN (la métrica del Gate A): 1ª materia marcada y llegar a 5, con
+   * el id del plan activo para poder leerla por carrera.
+   */
+  static activacion(marcadas: number, plan?: string): void {
+    emitirActivacion(marcadas, plan)
+  }
+
+  /** ¿Este dispositivo llegó hoy por primera vez? (para separar a la gente nueva) */
+  static esPrimerDia(): boolean {
+    return esPrimerDiaDelDispositivo()
+  }
+
+  /** ¿Este navegador está fuera de las métricas? (`?no-medir` o una cuenta de admin) */
+  static apagada(): boolean {
+    return medicionApagada()
+  }
+
+  /** Saca este navegador de las métricas, desde ya y para siempre (hasta `?medir`). */
+  static apagar(): void {
+    apagarMedicion()
+  }
+
+  /** La fecha de hoy en la hora local, 'YYYY-MM-DD' (separada para poder probarla). */
+  static fechaLocal(d?: Date): string {
+    return fechaLocal(d)
   }
 
   /** Señales de instalación como app: `pwa_instalada` y `pwa_abierta`. */

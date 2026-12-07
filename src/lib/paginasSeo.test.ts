@@ -48,6 +48,23 @@ describe('las páginas para Google', () => {
     expect(html).toContain('href="/?carrera=uade-ing-informatica"')
   })
 
+  it('con Umami se mide la visita y el clic en el botón, solo en el dominio de verdad', () => {
+    const umami = { src: 'https://cloud.umami.is/script.js', sitio: 'id-del-sitio' }
+    const carrera = paginaCarrera(info, uade, PLANES_BUNDLE, umami).html
+    expect(carrera).toContain(
+      '<script defer src="https://cloud.umami.is/script.js" data-website-id="id-del-sitio" data-domains="cuantomefalta.app"></script>',
+    )
+    // el clic en el botón es la conversión: Umami lo manda antes de navegar
+    expect(carrera).toMatch(
+      /<a class="cta" href="\/\?carrera=uade-ing-informatica" data-umami-event="pagina_cta" data-umami-event-pagina="carrera" data-umami-event-plan="uade-ing-informatica">/,
+    )
+    const uni = paginaUniversidad(uade, PLANES_BUNDLE, umami).html
+    expect(uni).toContain('data-website-id="id-del-sitio"')
+    expect(uni).toContain('data-umami-event="pagina_cta" data-umami-event-pagina="universidad"')
+    // sin proveedor (dev, CI): ni un script de afuera
+    expect(paginaCarrera(info, uade, PLANES_BUNDLE).html).not.toContain('data-website-id')
+  })
+
   it('enlaza a las otras carreras de la misma universidad, no a sí misma', () => {
     const { html } = paginaCarrera(info, uade, PLANES_BUNDLE)
     const otras = PLANES_BUNDLE.filter((p) => p.id !== info.id)

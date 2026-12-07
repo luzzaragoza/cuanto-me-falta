@@ -382,6 +382,75 @@ test('la bienvenida de primera visita pide el nombre y entra a la app', async ({
   await expect(page.locator('.head h1')).toHaveText('Luz')
 })
 
+// La bienvenida es la puerta de la gente nueva y hasta el 7-dic no medía nada. En dev
+// cada evento sale por `console.debug('[track]', nombre, datos)`: se escucha eso. No
+// supone backend: sin credenciales (CI) el paso 1 es solo "Empezar", sin la opción de
+// cuenta, así que acá se afirma lo que vale en los dos casos.
+test('la bienvenida deja rastro: la vista una vez por dispositivo, y con qué carrera entra', async ({
+  page,
+}) => {
+  const eventos: [string, Record<string, unknown>][] = []
+  page.on('console', async (msg) => {
+    if (msg.type() !== 'debug' || !msg.text().startsWith('[track]')) return
+    const [, nombre, datos] = await Promise.all(msg.args().map((a) => a.jsonValue()))
+    eventos.push([nombre as string, datos as Record<string, unknown>])
+  })
+  const sinPerfil = () => {
+    const raw = localStorage.getItem('plan-uade-v3')
+    if (raw) {
+      const d = JSON.parse(raw)
+      delete d.profile
+      localStorage.setItem('plan-uade-v3', JSON.stringify(d))
+    }
+  }
+  await page.addInitScript(sinPerfil)
+  await page.reload()
+
+  const welcome = page.locator('.welcome')
+  await welcome.getByRole('button', { name: 'Empezar' }).click()
+  await welcome.getByRole('button', { name: 'Seguir' }).click()
+  await page.getByRole('button', { name: /Empezá/ }).click()
+  await expect(welcome).toHaveCount(0)
+
+  await expect.poll(() => eventos.map(([n]) => n)).toContain('bienvenida_lista')
+  expect(eventos.filter(([n]) => n === 'bienvenida_vista')).toHaveLength(1)
+  expect(eventos.find(([n]) => n === 'bienvenida_lista')![1]).toEqual({
+    plan: 'uade-ing-informatica',
+    cuenta: 'sin',
+  })
+
+  // Vuelve a ver la bienvenida en el MISMO dispositivo (como al volver de Google): no es
+  // otra persona, así que la vista no se cuenta de nuevo.
+  // Se recorre entera de nuevo: `lista` sale DESPUÉS de donde saldría la vista, así que
+  // esperarla garantiza que la ausencia no es un mensaje que todavía no llegó.
+  eventos.length = 0
+  await page.reload()
+  await welcome.getByRole('button', { name: 'Empezar' }).click()
+  await welcome.getByRole('button', { name: 'Seguir' }).click()
+  await page.getByRole('button', { name: /Empezá/ }).click()
+  await expect.poll(() => eventos.map(([n]) => n)).toContain('bienvenida_lista')
+  expect(eventos.filter(([n]) => n === 'bienvenida_vista')).toHaveLength(0)
+})
+
+test('?no-medir deja este navegador fuera de las métricas, y ?medir lo vuelve a sumar', async ({
+  page,
+}) => {
+  await page.goto('/?no-medir')
+  // el parámetro no queda en la barra (ni en la pageview, ni en el historial)
+  await expect(page).toHaveURL(/\/$/)
+  // la marca es la del propio Umami: con ella, su script también se calla
+  expect(await page.evaluate(() => localStorage.getItem('umami.disabled'))).toBe('1')
+  // y se ve: es la forma de comprobarlo en el celu, que no tiene consola
+  await page.locator('.tool-btn').click()
+  await expect(page.locator('.menu-ver')).toContainText('sin medir')
+
+  await page.goto('/?medir')
+  await expect(page).toHaveURL(/\/$/)
+  expect(await page.evaluate(() => localStorage.getItem('umami.disabled'))).toBeNull()
+  await page.locator('.tool-btn').click()
+  await expect(page.locator('.menu-ver')).not.toContainText('sin medir')
+})
+
 // En un teléfono REAL: un iPhone con las barras de Safari deja 664px de alto, no los 844
 // de la pantalla. Ahí la bienvenida escondía "Seguir" debajo del pliegue, aplastaba el
 // campo del nombre a 20px, y el teclado se abría solo — con el "OK" del teclado entrando

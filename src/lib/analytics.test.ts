@@ -53,6 +53,23 @@ describe('decidirSesion — medir la vuelta-a-mirar', () => {
     expect(d.regreso).toBe(false)
   })
 
+  it('el día es el de ACÁ: a las 22 h de Argentina todavía es hoy, no mañana', () => {
+    // Antes salía de `toISOString()` (UTC) y el día cambiaba a las 21 h: quien entraba
+    // a las 20:50 y volvía a las 21:10 contaba como `regreso`. La zona se fija acá para
+    // que el test diga lo mismo en esta PC y en CI (que corre en UTC).
+    const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process!.env
+    const antes = env.TZ
+    env.TZ = 'America/Argentina/Buenos_Aires'
+    try {
+      const noche = new Date('2026-12-08T01:30:00Z') // 7-dic, 22:30 en Argentina
+      expect(noche.toISOString().slice(0, 10)).toBe('2026-12-08') // lo que medía antes
+      expect(Analytics.fechaLocal(noche)).toBe('2026-12-07')
+    } finally {
+      if (antes === undefined) delete env.TZ
+      else env.TZ = antes
+    }
+  })
+
   it('ya había regresado antes: cuenta el día pero NO repite regreso', () => {
     const d = Analytics.decidirSesion('2026-07-25', {
       primerDia: '2026-07-21',
