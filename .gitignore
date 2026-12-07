@@ -22,6 +22,6 @@ playwright/.cache/
 # Logs
 npm-debug.log*
 
-# Intermedios del video de TikTok (capturas, cuadros, audio): se regeneran
-video/tmp/
-video/tmp-amigos/
+# Salida de los videos de TikTok (mp4, hojas, intermedios): se regeneran
+# con scripts/video y scripts/video-amigos, y no se versionan.
+video/
