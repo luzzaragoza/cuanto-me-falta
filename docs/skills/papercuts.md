@@ -69,3 +69,12 @@ Cada uno tiene un número (PC-NNN, el siguiente al último), la skill y su versi
 - Qué lo arreglaría: que la skill diga qué hacer en la PC local: el lint lo corre CI al pushear la rama, y el PR se abre con un link de compare prellenado o con el botón de la app. O instalar `gh` en esa PC (decisión de Luz).
 - Cómo lo esquivé: push de la rama (CI corre en toda rama que no sea `main`) y el PR por `compare/main...<rama>?expand=1&title=…&body=…`.
 - También 2026-12-07: Luz decidió instalar `gh` en esa PC (winget, `GitHub.cli`) y entró con `gh auth login --web`. Ojo: en `cmd` el `&` de PowerShell da "no se esperaba en este momento". El lint sigue bloqueado.
+
+### PC-008 · publicar@2 · "Los scripts de publicar no existen"
+- Fecha: 2026-12-08
+- Estado: arreglado (PR de este cambio) → `publicar` versión 3: rutas completas en los comandos, el linter las valida y `verificar-sitio.sh` tiene plan B con `gh api`.
+- Qué intenté: los pasos 6 a 8 de `publicar` (merge del PR #30).
+- Qué esperaba: correr `scripts/esperar-checks.sh`, `scripts/mergear.sh` y `scripts/verificar-sitio.sh` tal cual.
+- Qué pasó: desde la raíz del repo, `scripts/` es la carpeta de la app y ahí no están: viven en `.claude/skills/publicar/scripts/`. Un agente los hizo a mano; otro (PR #38) los encontró. Además, en la nube `verificar-sitio.sh` no puede abrir cuantomefalta.app (el proxy da 403).
+- Qué lo arreglaría: escribir la ruta desde la raíz en cada comando (como ya hacía `probar-pantallas`), que el linter controle esas rutas, y verificar con el deployment de `github-pages` cuando el sitio no se puede abrir.
+- Cómo lo esquivé: `gh api` a mano para los checks, el merge y el estado del deploy.

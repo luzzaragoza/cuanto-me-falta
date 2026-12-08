@@ -17,6 +17,7 @@
 //   · existe spec.md (objetivo, salidas, obligatorio, prohibido, dónde corre);
 //   · existe evals/casos.md con casos fijos, reales y de la autora;
 //   · todo archivo de references/, scripts/, assets/ o evals/ que se nombra, existe.
+//     (también con la ruta completa .claude/skills/<skill>/scripts/…, la de los comandos);
 // AVISOS (no hacen fallar):
 //   · el cuerpo pesa más de ~5.000 tokens (≈ 20.000 caracteres);
 //   · falta metadata.version (sin versión no se puede medir antes/después).
@@ -164,6 +165,17 @@ export function revisarSkill(dir) {
     nombrados.add(p)
   }
   for (const p of nombrados) if (!existsSync(join(dir, p))) errores.push(`Nombra ${p}, que no existe en la skill.`)
+  // Rutas completas desde la raíz del repo (.claude/skills/<skill>/scripts/…): son las que
+  // se escriben en los comandos, para que nadie las confunda con scripts/ de la app.
+  // Se resuelven en la carpeta de skills de esta skill, así sirve también fuera del repo.
+  const completas = new Set()
+  for (const m of cuerpo.matchAll(/\.claude\/skills\/([\w-]+)\/((?:references|scripts|assets|evals)\/[\w.\-/]+)/g)) {
+    const resto = m[2].replace(/[.,;:)]+$/, '')
+    if (/[<*]/.test(resto) || resto.endsWith('/')) continue
+    completas.add(`${m[1]}/${resto}`)
+  }
+  for (const p of completas)
+    if (!existsSync(join(dir, '..', p))) errores.push(`Nombra .claude/skills/${p}, que no existe.`)
 
   return { nombre: datos?.name || carpeta, errores, avisos, lineas, chars: cuerpo.length }
 }

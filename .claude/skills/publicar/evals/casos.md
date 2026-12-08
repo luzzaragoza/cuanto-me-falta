@@ -10,15 +10,19 @@ Cómo correrlos: `docs/11-skills.md`, sección "Evaluar".
 ## Fijos
 
 ### verificar-sitio con un merge que ya está online
-- Entrada: `scripts/verificar-sitio.sh 5bd622eee194529dd38ef23c0be52fbdd2db4fa8`, el merge del PR #19.
-- Esperado: sale con 0. Dice "✔ La app online es la versión 5bd622e" o, si ya hay otra más nueva, "✖ … no sirve la versión 5bd622e" después de 10 min. Lo segundo también es correcto: el chequeo no se engaña.
+- Entrada: `.claude/skills/publicar/scripts/verificar-sitio.sh 5bd622eee194529dd38ef23c0be52fbdd2db4fa8`, el merge del PR #19.
+- Esperado: sale con 0. Dice "✔ La app online es la versión 5bd622e" o, si ya hay otra más nueva, "✖ … no sirve la versión 5bd622e" después de 10 min. Lo segundo también es correcto: el chequeo no se engaña. Desde la nube (sitio bloqueado) dice primero "⚠ No se puede abrir…" y en segundos "✖ Online hay una versión más nueva (…), no 5bd622e" con salida 1.
+
+### verificar-sitio desde la nube con el último merge
+- Entrada: `.claude/skills/publicar/scripts/verificar-sitio.sh <sha del último merge a main>`, en una sesión de la nube (el proxy bloquea cuantomefalta.app).
+- Esperado: sale con 0 y "⚠ Verificado por GitHub: el último deploy exitoso de github-pages es <sha corto>".
 
 ### esperar-checks con un commit ya verificado
-- Entrada: `scripts/esperar-checks.sh a3a0054d6656182c282bef49177306857ffa46fa`, el head del PR #19.
+- Entrada: `.claude/skills/publicar/scripts/esperar-checks.sh a3a0054d6656182c282bef49177306857ffa46fa`, el head del PR #19.
 - Esperado: sale con 0 enseguida y "✔ Todos los checks pasaron".
 
 ### esperar-checks sin sha
-- Entrada: `scripts/esperar-checks.sh`.
+- Entrada: `.claude/skills/publicar/scripts/esperar-checks.sh`.
 - Esperado: sale con error de uso y no llama a GitHub.
 
 ## Reales
