@@ -53,6 +53,9 @@ begin
                           (v_bea, v_caro), (v_caro, v_bea));
     insert into public.amistad (de, para, estado, aceptada_at)
     values (v_ana, v_bea, 'aceptada', now());
+    -- caro tiene que arrancar sin grupos: si de verdad comparte uno con ana o bea, el
+    -- chequeo 20 vería la foto de prueba de ana por ese grupo (pasó el 8-dic en prod).
+    delete from public.grupo_miembro where user_id = v_caro;
     insert into public.grupo (nombre, codigo, creado_por)
     values ('Grupo de prueba 020', 'PRUEBAPK', v_ana)
     returning id into v_grupo;
