@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { execSync } from 'node:child_process'
 
@@ -24,12 +24,84 @@ function versionApp(): string {
   return sha ? `${fecha}·${sha}` : fecha
 }
 
+/** Origen (`https://host`) de una URL del `.env`, o `null` si está vacía o no es URL. */
+function origen(url: string | undefined): string | null {
+  if (!url) return null
+  try {
+    return new URL(url).origin
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Content-Security-Policy: la lista de a dónde puede ir a buscar cosas la página. Si un
+ * XSS lograra meter un script, el navegador no lo deja cargar desde otro dominio ni
+ * mandar datos a un servidor que no esté acá.
+ *
+ * Va como `<meta>` porque GitHub Pages no deja poner headers. Con `<meta>` NO funcionan
+ * `frame-ancestors` (clickjacking) ni `report-uri`: para eso haría falta un proxy
+ * (Cloudflare) que agregue el header.
+ *
+ * Se agrega SOLO en el build (`apply: 'build'`): en `npm run dev` Vite y el plugin de
+ * React meten un `<script>` inline (HMR / react-refresh) que la CSP bloquearía, y se
+ * romperían el dev local y los E2E, que corren contra el dev server.
+ *
+ * Los dominios salen del `.env` del build, así cambiar de proyecto de Supabase o de
+ * proveedor de analytics no deja la CSP desactualizada. Si agregás un servicio externo
+ * nuevo (imágenes, fuentes, una API), sumalo acá o el navegador lo va a bloquear.
+ * Tally no figura a propósito: se abre en otra pestaña con `window.open`, y eso no lo
+ * controla la CSP de esta página.
+ */
+function csp(env: Record<string, string>): Plugin {
+  const supabase = origen(env.VITE_SUPABASE_URL)
+  const proveedor = env.VITE_ANALYTICS_PROVIDER
+  const scriptAnalytics =
+    proveedor === 'umami'
+      ? origen(env.VITE_UMAMI_SRC)
+      : proveedor === 'plausible'
+        ? origen(env.VITE_PLAUSIBLE_SRC)
+        : null
+  // Umami Cloud sirve el script desde cloud.umami.is pero manda los eventos a
+  // gateway.umami.is (verificado en el script.js de cloud el 7-dic-2026). Umami
+  // self-hosted y Plausible mandan los eventos al mismo origen del script.
+  const envioAnalytics =
+    scriptAnalytics === 'https://cloud.umami.is' ? 'https://gateway.umami.is' : scriptAnalytics
+
+  const lista = (...xs: (string | null)[]) => xs.filter(Boolean).join(' ')
+  const politica = [
+    "default-src 'self'",
+    `script-src ${lista("'self'", scriptAnalytics)}`,
+    `connect-src ${lista("'self'", supabase, envioAnalytics)}`,
+    // data:/blob: → fotos de perfil recortadas con canvas; lh3 → avatares de Google.
+    "img-src 'self' data: blob: https://lh3.googleusercontent.com",
+    "style-src 'self' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    'upgrade-insecure-requests',
+  ].join('; ')
+
+  return {
+    name: 'csp',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: politica },
+        injectTo: 'head-prepend',
+      },
+    ],
+  }
+}
+
 // Dominio propio: cuantomefalta.app (Cloudflare DNS → GitHub Pages).
 // El sitio sirve desde la raíz, así que base es '/' (antes era '/cuanto-me-falta/').
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: '/',
-  plugins: [react()],
+  plugins: [react(), csp(loadEnv(mode, process.cwd(), 'VITE_'))],
   define: { __APP_VERSION__: JSON.stringify(versionApp()) },
   // El dominio (Plan/selectors/datos) es puro → corre en Node, sin DOM.
   test: {
@@ -39,4 +111,4 @@ export default defineConfig({
     // leería un string vacío. Solo esta hoja, que es la que mide `styles/paleta.test.ts`.
     css: { include: [/global\.css/] },
   },
-})
+}))

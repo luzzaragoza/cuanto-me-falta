@@ -6,17 +6,17 @@ La aplicación maneja el dato más sensible de un estudiante — su avance real 
 
 | Nivel | Herramienta | Qué protege | Cantidad |
 |---|---|---|---|
-| Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 462 tests |
+| Unitario | Vitest | Las reglas de dominio (`Plan`, `Store`, `DB`, `Avance`), el editor de planes (`Borrador`, `Diff`, `Pasos`, `Historial`), la **validación** (`Validacion`), la sincronización (`RemoteData`), el plano del árbol (`arbolPlano`), el **registro de datos académicos** (`Registro`), los **permisos** (`SesionAdmin`), el **repositorio** contra Supabase (`RepositorioPlanes`), los **grupos**, el **alta de plan** y la **paleta** | 480 tests |
 | Integridad de datos | Vitest | Que los planes **reales** del repo pasen el validador sin errores | 16 tests |
-| End-to-end | Playwright (Chromium) | Los flujos reales del usuario en el navegador, en escritorio y en teléfono | 28 escenarios |
+| End-to-end | Playwright (Chromium) | Los flujos reales del usuario en el navegador, en escritorio y en teléfono | 30 escenarios |
 | Estático | TypeScript estricto + oxlint | Tipos y errores de código antes de ejecutar | — |
 | Skills de los agentes | `npm run lint:skills` | Que cada skill de `.claude/skills` tenga cuándo usarla, pasos numerados, tabla "Si algo falla", spec y evals ([11-skills](11-skills.md)) | 3 skills |
 
-En total, **506 tests automatizados** (478 de Vitest y 28 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
+En total, **526 tests automatizados** (496 de Vitest y 30 de Playwright) que corren en cada push. Ninguna versión se publica si alguno falla.
 
 > El comando que chequea los tipos es **`tsc -b`**, no `tsc --noEmit`: el `tsconfig.json` raíz es *solution-style* (`"files": []` + referencias), así que `--noEmit` sale en cero **sin mirar una línea**. Es el que corre `npm run build`.
 
-## 6.2 Tests unitarios (462)
+## 6.2 Tests unitarios (480)
 
 Gracias a que el dominio es TypeScript puro y orientado a objetos (ADR-03 y ADR-13), se testea sin navegador y en milisegundos:
 
@@ -38,6 +38,7 @@ Gracias a que el dominio es TypeScript puro y orientado a objetos (ADR-03 y ADR-
 - **Packs (29, `packs.test.ts`):** el año de la inscripción que viene según la fecha (el pack es anual: desde agosto, el año siguiente), de qué cuatrimestre se pregunta «¿en qué materias te inscribiste?» (hasta junio del año lectivo el 1°; desde el 1 de julio, y en un año que ya pasó, el 2°), el número tal como lo dictan (espacios, ceros adelante) y lo que no es un número (`3T1621B`), el año sugerido (el de la mayoría de tus disponibles; empate, el menor), lo que entra de la red (`PackElegido.desde`, con sus materias: sin lista o con basura queda vacía y el pack no se pierde), las materias (solo códigos, sin repetir, hasta 30), con cuáles arranca la lista (las de ese año y ese cuatrimestre que te faltan, sin optativas; las anuales con el 1°), cuáles se marcan «cursando» (solo las de ese cuatrimestre que estaban pendientes: ni las del otro ni lo aprobado o de final), que guardar las de un cuatrimestre conserva las del otro, las que dos amigos tienen en común, el número de clase (cómo se limpia, qué no entra, que de la red solo quedan las de materias de la lista y que una clave `__proto__` queda como dato), «misma clase» (en las dos listas y con el mismo número), «cursan juntos» (otro pack con las mismas materias NO es juntos; la clase manda sobre el pack; solo del mismo plan y año lectivo) y los números de la carrera agrupados por año, sin repetidos.
 - **Alta de plan (15, `altaPlan.test.ts`):** la lectura del texto pegado (ADR-19) con un listado armado como los PDF reales: los encabezados ordenan lo que viene abajo, el código va adelante o entre paréntesis (también los numéricos sueltos, como en UTN), las optativas se reconocen por el nombre, el ruido de la facultad se descarta, y una materia con "año" en el nombre no se confunde con un encabezado. De las correlativas: por código o por nombre sin importar mayúsculas ni acentos, varias formas de escribirlas, lo que no coincide queda aparte y **las imposibles no se cargan** (RN-23).
 - **Instalar (8):** a quién se le vuelve a ofrecer instalar la app: "Ahora no" la pausa 10 días (y después vuelve; una fecha ilegible no la bloquea) y "No mostrar más" es definitivo, sobrevive a recargar, respeta el descarte del aviso viejo de iOS y, con el almacenamiento bloqueado, no se ofrece (no habría cómo recordar la respuesta).
+- **Navegador de una app (18, `navegadorApp.test.ts`):** reconoce el navegador que traen adentro Instagram, Threads, Facebook, Messenger, TikTok y LinkedIn (en iPhone y en Android, con user agents de verdad), Messenger antes que Facebook aunque los dos digan `FBAN`, y que Safari, Chrome, Samsung Internet y Chrome de escritorio **no** se confundan con ninguno; y el link `intent://` que abre Chrome desde Android conserva la ruta y los `utm` del posteo.
 - **Páginas para Google (9, `paginasSeo.test.ts`):** la dirección de cada carrera (sin tildes, «Lic.» como «licenciatura», sin choques), que cada materia obligatoria esté con su código y sus correlativas, el título y el aviso de que no es oficial, el botón con `?carrera=`, los enlaces a las otras carreras, que con Umami configurado la página cargue el script solo para el dominio de verdad y el botón lleve `data-umami-event="pagina_cta"` con la carrera (y que sin proveedor no cargue nada), que un nombre con HTML no rompa la página ni el JSON-LD, y el `sitemap.xml`.
 - **Paleta (12, `paleta.test.ts`):** lee los tokens reales de `global.css` y mide las dos reglas de §5.4: que los colores de estado se distingan entre sí (ΔE2000 con vista normal, protanopia y deuteranopia; la implementación se valida contra la tabla de referencia publicada) y que se lean con contraste WCAG sobre el papel, la tarjeta y sus propios fondos.
 - **Optativas (5, `optativas.test.ts`):** la lista de UADE de cada carrera (Anexo I RD 89/25): hay una para cada plan con optativas y ninguna de un plan que no existe, las cantidades son las del PDF sin los nombres repetidos, cada una con código válido y nombre sin quedar en mayúsculas ni pasarse del largo, el orden alfabético castellano (la Á va con la A) y el buscador (sin tildes ni mayúsculas, por palabras o por código).
@@ -54,7 +55,7 @@ Dos verificaciones cubren el registro completo (los ids de plan son únicos; el 
 
 Agregar una carrera nueva es agregar datos — y estos tests la validan automáticamente sin escribir un test más: el archivo recorre el registro completo de planes.
 
-## 6.4 Tests end-to-end (28)
+## 6.4 Tests end-to-end (30)
 
 Playwright ejercita la aplicación real en Chromium, como un usuario. Los escenarios marcados *(teléfono)* emulan una pantalla de celular:
 
@@ -86,6 +87,8 @@ Playwright ejercita la aplicación real en Chromium, como un usuario. Los escena
 26. El link de una página por carrera (`?carrera=`) abre la app en esa carrera, solo la primera vez.
 27. **La bienvenida deja rastro en las métricas:** `bienvenida_vista` una sola vez por dispositivo (volver a verla, como al volver de Google, no la cuenta de nuevo) y `bienvenida_lista` con la carrera elegida y si entró con cuenta. Escucha el `console.debug('[track]', …)` que la capa de analítica emite en dev, y no supone backend.
 28. **`?no-medir` deja el navegador fuera de las métricas** y `?medir` lo vuelve a sumar: el parámetro sale de la barra, la marca es `umami.disabled` (la del propio Umami) y el pie del menú dice "sin medir".
+29. *(iPhone, dentro de Instagram)* **La bienvenida dice cómo abrirla en Safari** sin tapar cómo entrar: ningún botón para entrar queda tapado por otro (con la lista de funciones, a 664 de alto, «Empezar sin cuenta» tapaba a Google), la vista lleva `app` y «Copiar el link» copia la dirección y emite `abrir_afuera`.
+30. *(Android, dentro de Instagram)* **La hoja de instalar ofrece abrirla en Chrome**, con un link `intent://`: antes ahí no se ofrecía nada.
 
 Cubren de punta a punta los flujos principales: primer ingreso y elección de carrera (CU-01), estados y aviso de correlativas (CU-03), notas y promedio (CU-04), árbol de correlativas (CU-06), materias compartidas entre carreras (RN-13), resumen en PDF (CU-11), tutorial (CU-12), marcado por año (RN-15), el origen de los datos académicos (ADR-11) y el acceso a la administración (ADR-12). Lo que necesita una sesión de Google —sincronizar, los grupos, editar un plan— no corre acá (§6.6).
 
@@ -97,8 +100,8 @@ Cada push a `main` dispara el pipeline en GitHub Actions. El **gate de calidad**
 %% svg:pipeline
 flowchart LR
     P["push a main"] --> L["lint · oxlint"]
-    L --> U["unit + integridad · vitest · 478"]
-    U --> E["end-to-end · Playwright · 28"]
+    L --> U["unit + integridad · vitest · 496"]
+    U --> E["end-to-end · Playwright · 30"]
     E --> B["build · tsc + Vite"]
     B --> D["deploy · GitHub Pages"]
     L -. falla .-> X["❌ no se publica"]
@@ -108,12 +111,16 @@ flowchart LR
 
 Detalles del pipeline (`.github/workflows/deploy.yml`):
 
-- Node 20 con caché de dependencias (`npm ci` reproducible).
+- Node 24 (LTS activo) con caché de dependencias (`npm ci` reproducible).
 - Playwright instala Chromium dentro del runner para los e2e.
 - El build corre `tsc -b` (chequeo completo de tipos) antes de Vite.
 - El artefacto `dist/` se publica en GitHub Pages mediante el flujo oficial de Actions, con concurrencia controlada (un deploy a la vez).
 
-**El mismo gate corre en las ramas** (`.github/workflows/ci.yml`): en cualquier rama que no sea `main` y en los *pull requests*, con los mismos pasos pero **sin desplegar**. Antes, el gate solo existía en el push a `main`, así que trabajar en una rama era trabajar sin red — y como cada push a `main` publica en producción, el trabajo con idas y vueltas (un rediseño, por ejemplo) necesita una rama que igual esté vigilada.
+**El mismo gate corre en las ramas** (`.github/workflows/ci.yml`): en cada push a una rama que no sea `main`, con los mismos pasos pero **sin desplegar**. Solo escucha `push` (no `pull_request`), para no correr dos veces por commit: el check igual aparece en el *pull request* porque queda pegado al commit. Si el push solo toca `docs/`, `video/` o los `.md` de la raíz, no corre; `.claude/` (las skills) sí. Antes, el gate solo existía en el push a `main`, así que trabajar en una rama era trabajar sin red — y como cada push a `main` publica en producción, el trabajo con idas y vueltas (un rediseño, por ejemplo) necesita una rama que igual esté vigilada.
+
+**Dependencias** (`.github/dependabot.yml`): Dependabot revisa npm y las Actions todos los lunes. Los minor/patch llegan juntos en un PR; los major, de a uno. Espera 7 días desde que sale una versión antes de proponerla (`cooldown`), como defensa contra paquetes comprometidos.
+
+**Content-Security-Policy**: la agrega `vite.config.ts` como `<meta>` solo en el build (en dev rompería el script inline de React/Vite). Permite el propio dominio, Supabase, Umami, Google Fonts y los avatares de Google; los dominios salen del `.env`. Limitación: por `<meta>` no hay `frame-ancestors` (clickjacking), porque GitHub Pages no deja poner headers.
 
 ## 6.6 Verificaciones que no viven en CI
 

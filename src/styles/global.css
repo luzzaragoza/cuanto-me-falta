@@ -2417,6 +2417,48 @@ mark {
   font-size: 15px;
   color: var(--tinta-tx);
 }
+/* Llegó desde el navegador de una app (7-dic, los posteos de Instagram): la misma nota
+   pegada que la invitación, porque es lo mismo — algo que tiene que leer antes de
+   elegir cómo entrar. No es un error: no va en rojo ni en el tono de aviso. */
+.w-afuera {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: var(--tinta-bg-3);
+  border: 1px solid var(--tinta-bg-2);
+  border-radius: var(--r-md);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-align: left;
+}
+.w-afuera > b {
+  font-size: 15px;
+  color: var(--tinta-tx);
+}
+.w-afuera span {
+  text-wrap: pretty;
+}
+.btn.ghost.w-afuera-btn {
+  margin-top: 8px;
+  min-height: 36px;
+  height: auto;
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+/* los tres puntos del menú de la app, con el peso de un botón: es lo que hay que buscar */
+.afuera-puntos {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--tinta-bg-2);
+  color: var(--tinta-tx);
+  font-weight: 800;
+  line-height: 1.2;
+}
 /* sin la lista de funciones, el aire que la separaba del botón lo pone esto (y el
    halo del botón fijo en el celu no tapa la bajada) */
 .w-tag + .btn.w-go {
@@ -3426,6 +3468,10 @@ mark {
   transition:
     background 0.13s ease,
     border-color 0.13s ease;
+}
+/* un link con cara de botón ("Abrir en Chrome" es un link `intent://`): sin subrayado */
+a.btn {
+  text-decoration: none;
 }
 .btn:hover {
   background: var(--tinta-fuerte);

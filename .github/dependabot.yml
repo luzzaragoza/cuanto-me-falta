@@ -1,0 +1,40 @@
+# Dependabot: revisa una vez por semana si hay versiones nuevas de las dependencias y
+# abre PRs para actualizarlas. Cada PR pasa por el CI como cualquier otro cambio.
+#
+# - Agrupado: los minor/patch van juntos en UN PR por ecosistema; los major (que pueden
+#   romper cosas) llegan cada uno en su PR, para revisarlos de a uno.
+# - cooldown: no propone una versión hasta que tenga 7 días publicada. Los paquetes
+#   comprometidos (supply-chain) casi siempre se detectan y se retiran en esos días.
+# - Las alertas de seguridad (Dependabot security updates) NO esperan el cooldown.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: America/Argentina/Buenos_Aires
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      npm-menores:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: 'deps'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: America/Argentina/Buenos_Aires
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: 'ci'
