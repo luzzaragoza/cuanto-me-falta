@@ -470,6 +470,9 @@ test.describe('en el teléfono', () => {
     await page.reload()
     const welcome = page.locator('.welcome')
     const alto = page.viewportSize()!.height
+    // en un navegador de verdad no hay aviso de "abrila en Safari"
+    await expect(welcome.locator('.w-tag')).toBeVisible()
+    await expect(welcome.getByRole('note')).toHaveCount(0)
 
     // el botón principal de cada paso se ve sin scrollear
     const botonAdentro = async () => {
@@ -529,6 +532,93 @@ test.describe('con el teléfono acostado', () => {
     const zoom = (await page.locator('.tv-zoom').boundingBox())!
     const info = (await page.locator('.tv-ley-btn').boundingBox())!
     expect(zoom.y).toBeGreaterThanOrEqual(info.y + info.height)
+  })
+})
+
+// Quien toca el link de un posteo cae en el navegador de la app (7-dic, los posteos de
+// Instagram): ahí no se puede instalar y lo que marque sin cuenta queda adentro de esa
+// app. La bienvenida y la hoja de instalar le dicen cómo salir a Safari o a Chrome.
+const UA_INSTAGRAM_IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 357.0.0.25.101 (iPhone14,5; iOS 18_1; es_AR; es; scale=3.00; 1170x2532; 657321254)'
+const UA_INSTAGRAM_ANDROID =
+  'Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.107 Mobile Safari/537.36 Instagram 357.0.0.25.101 Android (34/14; 450dpi; 1080x2340; samsung; SM-A546E; a54x; s5e8835; es_US; 657321260)'
+
+test.describe('desde el navegador de Instagram en un iPhone', () => {
+  test.use({
+    viewport: { width: 390, height: 664 },
+    hasTouch: true,
+    isMobile: true,
+    userAgent: UA_INSTAGRAM_IPHONE,
+  })
+
+  test('la bienvenida dice cómo abrirla en Safari, sin tapar cómo entrar', async ({ page, context }) => {
+    const eventos: [string, Record<string, unknown>][] = []
+    page.on('console', async (msg) => {
+      if (msg.type() !== 'debug' || !msg.text().startsWith('[track]')) return
+      const [, nombre, datos] = await Promise.all(msg.args().map((a) => a.jsonValue()))
+      eventos.push([nombre as string, datos as Record<string, unknown>])
+    })
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.addInitScript(() => {
+      const raw = localStorage.getItem('plan-uade-v3')
+      if (raw) {
+        const d = JSON.parse(raw)
+        delete d.profile
+        localStorage.setItem('plan-uade-v3', JSON.stringify(d))
+      }
+    })
+    await page.reload()
+
+    const welcome = page.locator('.welcome')
+    const nota = welcome.getByRole('note')
+    await expect(nota).toContainText('Estás en el navegador de Instagram')
+    await expect(nota).toContainText('abrila en Safari')
+    // Los botones para entrar se ven enteros y ninguno tapa al otro. Con la lista de
+    // funciones, a 664 de alto el naipe scrolleaba, los dos botones quedaban pegados
+    // al pie y "Empezar sin cuenta" tapaba a Google. Sin backend (CI) hay uno solo.
+    for (const boton of await welcome.locator('.btn.w-go').all()) {
+      await expect(boton).toBeInViewport({ ratio: 1 })
+      const encima = await boton.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        const arriba = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+        return arriba !== null && el.contains(arriba)
+      })
+      expect(encima, `nada tapa a "${await boton.innerText()}"`).toBe(true)
+    }
+
+    // la vista dice de qué app viene, y el botón del aviso copia el link para Safari
+    await expect
+      .poll(() => eventos.find(([n]) => n === 'bienvenida_vista')?.[1])
+      .toEqual({ invitado: false, app: 'instagram' })
+    await nota.getByRole('button', { name: 'Copiar el link' }).click()
+    await expect(nota.getByRole('button')).toHaveText('Copiado: pegalo en Safari')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      await page.evaluate(() => location.origin + '/'),
+    )
+    await expect
+      .poll(() => eventos.find(([n]) => n === 'abrir_afuera')?.[1])
+      .toEqual({ app: 'instagram', desde: 'bienvenida', como: 'copiar' })
+  })
+})
+
+test.describe('desde el navegador de Instagram en Android', () => {
+  test.use({
+    viewport: { width: 390, height: 664 },
+    hasTouch: true,
+    isMobile: true,
+    userAgent: UA_INSTAGRAM_ANDROID,
+  })
+
+  // Antes, en Android adentro de Instagram no había nada que ofrecer (no llega
+  // `beforeinstallprompt`), y en iPhone la hoja decía "Compartir → Agregar a inicio",
+  // que ahí no existe. Ahora la hoja ofrece salir, con un link que abre Chrome.
+  test('la hoja de instalar ofrece abrirla en Chrome', async ({ page }) => {
+    const hoja = page.getByRole('dialog', { name: 'Instalar la app' })
+    await expect(hoja).toContainText('Desde Instagram no se puede instalar', { timeout: 10_000 })
+    await expect(hoja.getByRole('link', { name: 'Abrir en Chrome' })).toHaveAttribute(
+      'href',
+      /^intent:\/\/localhost:\d+\/#Intent;scheme=http;package=com\.android\.chrome;end$/,
+    )
   })
 })
 

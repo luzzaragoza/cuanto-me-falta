@@ -14,6 +14,8 @@ import { Auth } from '../state/auth'
 import { useSyncEstado } from '../state/sync'
 import { RemoteData } from '../lib/sync'
 import { Analytics } from '../lib/analytics'
+import { NavegadorApp } from '../lib/navegadorApp'
+import { BotonAfuera, ComoAbrirAfuera } from './AbrirAfuera'
 
 const EstadosIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -87,6 +89,13 @@ const tactil = () => typeof window !== 'undefined' && window.matchMedia('(pointe
  * Quien vuelve con una cuenta que ya tenía avance en la nube no llega a `lista`: la
  * sincronización baja su avance y recarga. Ese caso es `cuenta` menos las `lista` con
  * cuenta, y del otro lado lo confirma `auth.users` en la base.
+ *
+ * Quien llega desde el navegador de una app (el link de un posteo de Instagram) ve
+ * arriba cómo abrirla en Safari o Chrome (7-dic, ver `lib/navegadorApp.ts`): desde ahí
+ * no se puede instalar y lo que marque sin cuenta queda adentro de esa app. No es un
+ * paso más: Google y "sin cuenta" siguen ahí, para quien prefiere quedarse. La vista
+ * lleva `app`, y el botón del aviso mide `abrir_afuera`. Con una invitación el aviso
+ * no sale: la invitación se leyó al cargar y no viajaría a Safari.
  */
 export function Welcome({ onClose, invitado = false }: { onClose: () => void; invitado?: boolean }) {
   const session = useSession()
@@ -94,6 +103,7 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
   const [name, setName] = useState('')
   const [planId, setPlanId] = useState(PlanActivo.id())
   const [entrando, setEntrando] = useState(false)
+  const [enApp] = useState(() => (invitado ? null : NavegadorApp.detectar()))
 
   const sync = useSyncEstado()
   const metaGoogle = session?.user.user_metadata as
@@ -103,7 +113,7 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
 
   // se monta de nuevo al volver de Google: `unaVez` hace que cuente una sola vez
   useEffect(() => {
-    Analytics.unaVez('bienvenida_vista', { invitado })
+    Analytics.unaVez('bienvenida_vista', enApp ? { invitado, app: enApp.app } : { invitado })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
@@ -213,6 +223,16 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
                 Entrá con Google para mandarle la solicitud y ver qué materias pueden cursar juntos.
               </p>
             )}
+            {enApp && (
+              <div className="w-afuera" role="note">
+                <b>Estás en el navegador de {enApp.nombre}</b>
+                <span>
+                  Para instalarla, <ComoAbrirAfuera en={enApp} />.
+                  {authHabilitado && ` Sin cuenta, lo que marques acá queda solo en ${enApp.nombre}.`}
+                </span>
+                <BotonAfuera en={enApp} desde="bienvenida" className="btn ghost w-afuera-btn" />
+              </div>
+            )}
             <span className="w-logo">
               <Logo size={52} />
             </span>
@@ -220,8 +240,11 @@ export function Welcome({ onClose, invitado = false }: { onClose: () => void; in
             <p className="w-tag">El avance de tu carrera, de un vistazo.</p>
 
             {/* invitado, la lista de qué hace la app se va: en el celu empujaba el botón
-                de Google fuera de la pantalla, y ese botón es a lo que vino */}
-            {!(invitado && authHabilitado && !session) && <div className="w-features">
+                de Google fuera de la pantalla, y ese botón es a lo que vino. Con el aviso
+                de la app pasa lo mismo (medido a 390×664: Google quedaba tapado por
+                "Empezar sin cuenta", los dos pegados al pie), y quien viene de un posteo
+                ya sabe qué hace la app. */}
+            {!(invitado && authHabilitado && !session) && !enApp && <div className="w-features">
               {FEATURES.map(({ Icon, t }) => (
                 <div className="w-feat" key={t}>
                   <span className="w-feat-ic">

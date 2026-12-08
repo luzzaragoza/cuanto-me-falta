@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Instalar } from '../lib/instalar'
+import { NavegadorApp } from '../lib/navegadorApp'
+import { BotonAfuera, ComoAbrirAfuera } from './AbrirAfuera'
 import { Analytics } from '../lib/analytics'
 import { useExitAnimation } from '../hooks/useExitAnimation'
 import { Logo } from './Logo'
@@ -27,6 +29,11 @@ const IconShare = () => (
  * con `beforeinstallprompt` hay un botón que instala de verdad; en iOS solo se puede
  * explicar el gesto, así que el botón primario cierra y el texto cuenta los pasos.
  *
+ * Dentro del navegador de una app (Instagram, TikTok…) no se puede instalar: ahí la
+ * hoja dice cómo abrirla en Safari o Chrome, y su botón es el de `BotonAfuera`. Antes
+ * le decía a un iPhone en Instagram que tocara Compartir → Agregar a inicio, que ahí
+ * no existe.
+ *
  * Tres salidas, y la diferencia entre dos de ellas importa: **"Ahora no" es un
  * después** (vuelve a aparecer a los 10 días: antes era en la apertura siguiente, y
  * molestaba) y "No mostrar más" es
@@ -36,6 +43,7 @@ const IconShare = () => (
  */
 export function InstalarSheet({ onClose }: { onClose: (motivo: 'luego' | 'nunca') => void }) {
   const [conBoton] = useState(() => Instalar.conBoton())
+  const [enApp] = useState(() => NavegadorApp.detectar())
   // El motivo se decide al tocar y se entrega al terminar la animación de salida.
   // Cerrar por afuera (clic en el fondo, Escape) es un "después": no es una respuesta.
   const motivo = useRef<'luego' | 'nunca'>('luego')
@@ -76,7 +84,11 @@ export function InstalarSheet({ onClose }: { onClose: (motivo: 'luego' | 'nunca'
           </span>
           <div className="hoja-tx">
             <div className="hoja-tit">Tenela a mano</div>
-            {conBoton ? (
+            {enApp ? (
+              <p>
+                Desde {enApp.nombre} no se puede instalar. Para tenerla en el inicio, <ComoAbrirAfuera en={enApp} />.
+              </p>
+            ) : conBoton ? (
               <p>Abrila como una app. Funciona sin internet.</p>
             ) : (
               <p>
@@ -98,9 +110,13 @@ export function InstalarSheet({ onClose }: { onClose: (motivo: 'luego' | 'nunca'
             <button className="lnk" type="button" onClick={() => cerrarCon('luego')}>
               Ahora no
             </button>
-            <button className="btn" type="button" onClick={() => void instalar()}>
-              {conBoton ? 'Instalar' : 'Listo'}
-            </button>
+            {enApp ? (
+              <BotonAfuera en={enApp} desde="instalar" className="btn" />
+            ) : (
+              <button className="btn" type="button" onClick={() => void instalar()}>
+                {conBoton ? 'Instalar' : 'Listo'}
+              </button>
+            )}
           </div>
         </div>
       </div>
