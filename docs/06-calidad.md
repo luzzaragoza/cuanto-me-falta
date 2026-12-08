@@ -111,12 +111,16 @@ flowchart LR
 
 Detalles del pipeline (`.github/workflows/deploy.yml`):
 
-- Node 20 con caché de dependencias (`npm ci` reproducible).
+- Node 24 (LTS activo) con caché de dependencias (`npm ci` reproducible).
 - Playwright instala Chromium dentro del runner para los e2e.
 - El build corre `tsc -b` (chequeo completo de tipos) antes de Vite.
 - El artefacto `dist/` se publica en GitHub Pages mediante el flujo oficial de Actions, con concurrencia controlada (un deploy a la vez).
 
-**El mismo gate corre en las ramas** (`.github/workflows/ci.yml`): en cualquier rama que no sea `main` y en los *pull requests*, con los mismos pasos pero **sin desplegar**. Antes, el gate solo existía en el push a `main`, así que trabajar en una rama era trabajar sin red — y como cada push a `main` publica en producción, el trabajo con idas y vueltas (un rediseño, por ejemplo) necesita una rama que igual esté vigilada.
+**El mismo gate corre en las ramas** (`.github/workflows/ci.yml`): en cada push a una rama que no sea `main`, con los mismos pasos pero **sin desplegar**. Solo escucha `push` (no `pull_request`), para no correr dos veces por commit: el check igual aparece en el *pull request* porque queda pegado al commit. Si el push solo toca `docs/`, `video/` o los `.md` de la raíz, no corre; `.claude/` (las skills) sí. Antes, el gate solo existía en el push a `main`, así que trabajar en una rama era trabajar sin red — y como cada push a `main` publica en producción, el trabajo con idas y vueltas (un rediseño, por ejemplo) necesita una rama que igual esté vigilada.
+
+**Dependencias** (`.github/dependabot.yml`): Dependabot revisa npm y las Actions todos los lunes. Los minor/patch llegan juntos en un PR; los major, de a uno. Espera 7 días desde que sale una versión antes de proponerla (`cooldown`), como defensa contra paquetes comprometidos.
+
+**Content-Security-Policy**: la agrega `vite.config.ts` como `<meta>` solo en el build (en dev rompería el script inline de React/Vite). Permite el propio dominio, Supabase, Umami, Google Fonts y los avatares de Google; los dominios salen del `.env`. Limitación: por `<meta>` no hay `frame-ancestors` (clickjacking), porque GitHub Pages no deja poner headers.
 
 ## 6.6 Verificaciones que no viven en CI
 
