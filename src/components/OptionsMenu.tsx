@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { store } from '../state/store'
 import { Archivo } from '../lib/io'
 import { Analytics } from '../lib/analytics'
+import { Instalar } from '../lib/instalar'
 
 // URL del formulario de feedback (Tally). Si no está configurada, no se muestra el botón.
 const feedbackUrl = (import.meta.env as Record<string, string | undefined>).VITE_FEEDBACK_URL
@@ -46,9 +47,12 @@ const IcoTutorial = () => (
   </span>
 )
 const IcoFeedback = ico('M20 14a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z')
+// Flecha que baja a una bandeja: "traer a este dispositivo". Es la misma bandeja de
+// exportar/importar, pero con la flecha VERTICAL: acá sí se trata de bajar algo.
+const IcoInstalar = ico(BANDEJA, 'M12 3v11M7.5 9.5L12 14l4.5-4.5')
 const IcoReiniciar = ico('M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5')
 
-export function OptionsMenu({ onVerTutorial }: { onVerTutorial: () => void }) {
+export function OptionsMenu({ onVerTutorial, onInstalar }: { onVerTutorial: () => void; onInstalar: () => void }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -162,6 +166,22 @@ export function OptionsMenu({ onVerTutorial }: { onVerTutorial: () => void }) {
             <IcoTutorial />
             Ver el tutorial
           </button>
+          {/* La puerta fija para instalar. Sin esto la única era la invitación, y
+              quien tocaba "No mostrar más" (o todavía no había vuelto otro día) no
+              tenía cómo. Se pregunta al abrir el menú: el navegador avisa que se puede
+              instalar después de cargar, y deja de poder una vez instalada. */}
+          {Instalar.sePuede() && (
+            <button
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                onInstalar()
+              }}
+            >
+              <IcoInstalar />
+              Instalar la app
+            </button>
+          )}
           {feedbackUrl && (
             <button role="menuitem" onClick={openFeedback}>
               <IcoFeedback />

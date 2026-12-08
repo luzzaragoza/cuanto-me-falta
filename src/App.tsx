@@ -208,6 +208,7 @@ export function App() {
   // materia), y ahí la hoja se superponía con el selector: dos cosas pidiendo
   // atención sobre la misma acción.
   const [instalarPendiente, setInstalarPendiente] = useState(false)
+  const [hojaDesdeMenu, setHojaDesdeMenu] = useState(false)
   const nombre = db.profile?.name?.trim() || 'Mi plan de carrera'
 
   // el tour corre una sola vez, ya con un perfil y sin modales abiertos
@@ -228,22 +229,35 @@ export function App() {
       /* modo incógnito, etc. */
     }
     setTourSeen(true)
-    // El cierre del tutorial es el momento de ofrecer instalar: recién ahí la
-    // persona sabe para qué sirve la app. Solo si el navegador tiene algo que
-    // ofrecer y si no dijo que no. Queda PENDIENTE, no se muestra ya: el efecto
-    // de más abajo espera a que no haya nada más abierto.
-    if (Instalar.ofrecer()) setInstalarPendiente(true)
+    // Acá antes se ofrecía instalar: era la primera visita, a los dos minutos de
+    // conocer la app, y salía demasiado rápido (8-dic). Ahora la invitación espera a
+    // que la persona vuelva otro día (ver `Instalar.esOtroDia`).
   }
-  const cerrarInstalar = (motivo: 'luego' | 'nunca') => {
+  const cerrarInstalar = (motivo: 'luego' | 'nunca' | 'cerrar') => {
     if (motivo === 'nunca') Instalar.noOfrecerMas()
-    else Instalar.posponer()
+    else if (motivo === 'luego') Instalar.posponer()
+    // 'cerrar': la abrió ella desde el menú, cerrarla no es una respuesta
     setInstalarSheet(false)
+    setHojaDesdeMenu(false)
+  }
+  // "Instalar la app" del menú. Con el botón de verdad (Chromium) va directo al
+  // diálogo del navegador: la hoja sería un paso de más para algo que ya pidió. Donde
+  // solo se puede explicar el gesto (iOS, navegador de Instagram…) abre la hoja.
+  const instalarDesdeMenu = () => {
+    Analytics.evento('instalar_menu')
+    if (Instalar.conBoton()) {
+      void Instalar.pedir().then((ok) => ok && Instalar.noOfrecerMas())
+      return
+    }
+    setHojaDesdeMenu(true)
+    setInstalarSheet(true)
   }
 
-  // Quien contestó "ahora no" vuelve a verla al abrir la app, pasados 10 días. El tutorial tiene su
-  // propio momento (`closeTour`), así que acá se sale si todavía va a correr: si no,
-  // en la primera visita se ofrecería dos veces.
+  // Al abrir la app, la invitación llega sola solo si la persona volvió OTRO día que
+  // el primero (y no dijo "no mostrar más", ni "ahora no" hace menos de 10 días).
+  // Nunca en la primera visita: ni mientras corre el tutorial ni al terminarlo.
   useEffect(() => {
+    Instalar.registrarVisita(tourSeen)
     if (!tourSeen) return
     const t = setTimeout(() => {
       if (Instalar.ofrecer()) setInstalarPendiente(true)
@@ -409,7 +423,7 @@ export function App() {
               </div>
             </div>
           </div>
-          <OptionsMenu onVerTutorial={() => setTourSeen(false)} />
+          <OptionsMenu onVerTutorial={() => setTourSeen(false)} onInstalar={instalarDesdeMenu} />
         </header>
 
         {modal === 'closed' && <SyncAviso />}
@@ -449,7 +463,7 @@ export function App() {
 
         {showTour && <Tour pasos={pasosTour} onClose={closeTour} onMark={marcarPrimera} />}
 
-        {instalarSheet && <InstalarSheet onClose={cerrarInstalar} />}
+        {instalarSheet && <InstalarSheet onClose={cerrarInstalar} desdeMenu={hojaDesdeMenu} />}
 
         {modal === 'welcome' && (
           <Welcome onClose={() => setModal('closed')} invitado={invitacion?.tipo === 'amigo'} />
