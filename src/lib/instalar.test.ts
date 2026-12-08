@@ -82,3 +82,52 @@ describe('Instalar · a quién se le vuelve a ofrecer', () => {
     expect(() => Instalar.noOfrecerMas()).not.toThrow()
   })
 })
+
+// 8-dic: el aviso salía apenas terminaba el tutorial, a los dos minutos de conocer la
+// app. Ahora espera a que la persona vuelva OTRO día (otra fecha, no 24 horas).
+describe('Instalar · solo cuando vuelve otro día', () => {
+  // mediodía y casi medianoche, hora local: la fecha es la del calendario de la persona
+  const lunes = new Date(2026, 11, 7, 12).getTime()
+  const lunesNoche = new Date(2026, 11, 7, 23, 50).getTime()
+  const martesTemprano = new Date(2026, 11, 8, 0, 10).getTime()
+
+  it('la primera visita no cuenta como otro día', () => {
+    Instalar.registrarVisita(false, lunes)
+    expect(Instalar.esOtroDia(lunes)).toBe(false)
+    expect(Instalar.esOtroDia(lunesNoche)).toBe(false)
+  })
+
+  it('al día siguiente sí, aunque no hayan pasado 24 horas', () => {
+    Instalar.registrarVisita(false, lunesNoche)
+    expect(Instalar.esOtroDia(martesTemprano)).toBe(true)
+  })
+
+  it('las visitas siguientes no corren el primer día', () => {
+    Instalar.registrarVisita(false, lunes)
+    Instalar.registrarVisita(false, martesTemprano)
+    expect(Instalar.esOtroDia(martesTemprano)).toBe(true)
+  })
+
+  // quien ya usaba la app antes de esta regla ya volvió muchas veces: no espera más
+  it('quien ya conocía la app (vio el tutorial) no tiene que esperar', () => {
+    Instalar.registrarVisita(true, lunes)
+    expect(Instalar.esOtroDia(lunes)).toBe(true)
+  })
+
+  it('sin día anotado no se ofrece', () => {
+    expect(Instalar.esOtroDia(lunes)).toBe(false)
+  })
+
+  it('con el storage bloqueado no rompe ni se ofrece', () => {
+    globalThis.localStorage = {
+      getItem: () => {
+        throw new Error('bloqueado')
+      },
+      setItem: () => {
+        throw new Error('bloqueado')
+      },
+    } as unknown as Storage
+    expect(() => Instalar.registrarVisita(false, lunes)).not.toThrow()
+    expect(Instalar.esOtroDia(lunes)).toBe(false)
+  })
+})

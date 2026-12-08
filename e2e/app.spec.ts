@@ -620,6 +620,22 @@ test.describe('desde el navegador de Instagram en Android', () => {
       /^intent:\/\/localhost:\d+\/#Intent;scheme=http;package=com\.android\.chrome;end$/,
     )
   })
+
+  // La puerta fija: aunque haya dicho "No mostrar más", desde el menú la puede pedir.
+  // Abierta así no ofrece "Ahora no" ni "No mostrar más": la pidió ella.
+  test('"Instalar la app" del menú abre la hoja aunque haya dicho que no', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('cmf-instalar', 'nunca'))
+    await page.reload()
+    await page.getByRole('button', { name: 'Opciones' }).click()
+    await page.getByRole('menuitem', { name: 'Instalar la app' }).click()
+    const hoja = page.getByRole('dialog', { name: 'Instalar la app' })
+    await expect(hoja).toContainText('Desde Instagram no se puede instalar')
+    await expect(hoja.getByRole('button', { name: 'No mostrar más' })).toHaveCount(0)
+    await hoja.getByRole('button', { name: 'Cerrar' }).click()
+    await expect(hoja).toHaveCount(0)
+    // cerrarla no anotó ninguna respuesta nueva
+    expect(await page.evaluate(() => localStorage.getItem('cmf-instalar-hasta'))).toBeNull()
+  })
 })
 
 test('elegir otra carrera en la bienvenida carga ese plan', async ({ page }) => {
@@ -785,6 +801,12 @@ test('el tutorial (coach marks) corre en la primera visita y no vuelve', async (
 
   // quedó marcado como visto → no vuelve
   expect(await page.evaluate(() => localStorage.getItem('cmf-tour-visto'))).toBe('1')
+
+  // y la invitación a instalar NO sale en la primera visita (8-dic: salía apenas se
+  // marcaba la primera materia). Espera a que vuelva otro día.
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(4500) // más que los 3,5 s del aviso al abrir
+  await expect(page.getByRole('dialog', { name: 'Instalar la app' })).toHaveCount(0)
 })
 
 test('el interruptor de año aprueba el año entero y se puede deshacer', async ({ page }) => {

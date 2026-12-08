@@ -17,9 +17,13 @@ const IconShare = () => (
 )
 
 /**
- * La invitación a instalar, al cerrar el tutorial. Es el último paso del onboarding:
- * el momento en que alguien ya vio para qué sirve la app es cuando tiene sentido
+ * La invitación a instalar. Sale sola cuando la persona VUELVE otro día (no en la
+ * primera visita: ver `Instalar.esOtroDia`), o cuando la pide desde el menú ("Instalar
+ * la app"). Volver es la señal de que la app le sirve, y recién ahí tiene sentido
  * pedirle un lugar en su pantalla de inicio — antes es pedir sin haber dado nada.
+ *
+ * Abierta desde el menú (`desdeMenu`) no tiene "Ahora no" ni "No mostrar más": nadie
+ * le ofreció nada, la pidió ella. Cerrarla no anota ninguna respuesta.
  *
  * Reemplaza a la franja fija que vivía arriba de todo: esa aparecía en cada visita
  * hasta que la descartaras, y ocupaba lugar en la pantalla del 100% de la gente para
@@ -41,12 +45,21 @@ const IconShare = () => (
  * tocando afuera sin querer— valía como "no" definitivo: la invitación se gastaba en
  * el peor momento posible, que es cuando la persona todavía no la leyó.
  */
-export function InstalarSheet({ onClose }: { onClose: (motivo: 'luego' | 'nunca') => void }) {
+type Motivo = 'luego' | 'nunca' | 'cerrar'
+
+export function InstalarSheet({
+  onClose,
+  desdeMenu = false,
+}: {
+  onClose: (motivo: Motivo) => void
+  desdeMenu?: boolean
+}) {
   const [conBoton] = useState(() => Instalar.conBoton())
   const [enApp] = useState(() => NavegadorApp.detectar())
   // El motivo se decide al tocar y se entrega al terminar la animación de salida.
   // Cerrar por afuera (clic en el fondo, Escape) es un "después": no es una respuesta.
-  const motivo = useRef<'luego' | 'nunca'>('luego')
+  // Desde el menú, ni eso: la abrió ella, así que cerrarla no anota nada.
+  const motivo = useRef<Motivo>(desdeMenu ? 'cerrar' : 'luego')
   const { closing, requestClose, onExitEnd } = useExitAnimation(() => onClose(motivo.current))
 
   useEffect(() => {
@@ -57,7 +70,7 @@ export function InstalarSheet({ onClose }: { onClose: (motivo: 'luego' | 'nunca'
     return () => document.removeEventListener('keydown', onKey)
   }, [requestClose])
 
-  const cerrarCon = (m: 'luego' | 'nunca') => {
+  const cerrarCon = (m: Motivo) => {
     motivo.current = m
     requestClose()
   }
@@ -97,19 +110,27 @@ export function InstalarSheet({ onClose }: { onClose: (motivo: 'luego' | 'nunca'
             )}
           </div>
           <div className="hoja-acts">
-            <button
-              className="lnk hoja-nunca"
-              type="button"
-              onClick={() => {
-                Analytics.evento('instalar_nunca')
-                cerrarCon('nunca')
-              }}
-            >
-              No mostrar más
-            </button>
-            <button className="lnk" type="button" onClick={() => cerrarCon('luego')}>
-              Ahora no
-            </button>
+            {desdeMenu ? (
+              <button className="lnk" type="button" onClick={() => cerrarCon('cerrar')}>
+                Cerrar
+              </button>
+            ) : (
+              <>
+                <button
+                  className="lnk hoja-nunca"
+                  type="button"
+                  onClick={() => {
+                    Analytics.evento('instalar_nunca')
+                    cerrarCon('nunca')
+                  }}
+                >
+                  No mostrar más
+                </button>
+                <button className="lnk" type="button" onClick={() => cerrarCon('luego')}>
+                  Ahora no
+                </button>
+              </>
+            )}
             {enApp ? (
               <BotonAfuera en={enApp} desde="instalar" className="btn" />
             ) : (

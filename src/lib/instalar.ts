@@ -36,6 +36,27 @@ const DIA_MS = 24 * 60 * 60 * 1000
  * escribe nunca más, así que la clave se muere sola con el tiempo.
  */
 const CLAVE_VIEJA = 'cmf-aviso-ios'
+/**
+ * El día (fecha local, `AAAA-MM-DD`) en que este navegador abrió la app por primera
+ * vez. La invitación nunca sale ese día: recién cuando la persona VUELVE otro día
+ * (8-dic, a Luz le parecía que el aviso salía demasiado rápido: aparecía apenas se
+ * terminaba el tutorial, a los dos minutos de conocer la app). Volver es la señal de
+ * que le sirve; recién ahí tiene sentido pedirle un lugar en la pantalla de inicio.
+ */
+const CLAVE_DIA = 'cmf-instalar-desde'
+/**
+ * Lo que se anota para quien ya usaba la app antes de que existiera esta regla: ya
+ * volvió muchas veces, así que no se le agrega una espera. Ordena antes que cualquier
+ * fecha real, así que `esOtroDia` le contesta que sí.
+ */
+const DIA_VIEJO = '0000-00-00'
+
+/** Fecha LOCAL (no UTC: a la noche en Argentina UTC ya es mañana). */
+function fechaLocal(ahora: number): string {
+  const d = new Date(ahora)
+  const dos = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`
+}
 
 /** El evento de Chromium. No está en los tipos estándar del DOM. */
 interface PromptEvent extends Event {
@@ -99,9 +120,42 @@ export const Instalar = {
     }
   },
 
-  /** ¿Corresponde ofrecerlo ahora? Lo que el navegador permite Y lo que ella dijo. */
+  /**
+   * Anota el primer día, si todavía no está. Se llama en cada carga; solo escribe la
+   * primera vez. `yaConocia` es para quien ya usaba la app antes de esta regla (ya vio
+   * el tutorial): a esa persona no se le hace esperar un día más.
+   */
+  registrarVisita(yaConocia: boolean, ahora: number = Date.now()): void {
+    try {
+      if (localStorage.getItem(CLAVE_DIA)) return
+      localStorage.setItem(CLAVE_DIA, yaConocia ? DIA_VIEJO : fechaLocal(ahora))
+    } catch {
+      /* storage bloqueado: ahí ya no se ofrece (ver `rechazado`) */
+    }
+  },
+
+  /**
+   * ¿Volvió otro día? Otra FECHA del calendario, no 24 horas: quien entra a la noche
+   * y vuelve a la mañana ya volvió. Sin día anotado se contesta que no (lo normal es
+   * que `registrarVisita` ya haya corrido; si no corrió, mejor no ofrecer que ofrecer
+   * de más).
+   */
+  esOtroDia(ahora: number = Date.now()): boolean {
+    try {
+      const desde = localStorage.getItem(CLAVE_DIA)
+      return desde !== null && desde < fechaLocal(ahora)
+    } catch {
+      return false
+    }
+  },
+
+  /**
+   * ¿Corresponde ofrecerlo SOLO, sin que lo pida? Lo que el navegador permite, lo que
+   * ella dijo, y que no sea el primer día. Desde el menú no se pregunta esto: ahí lo
+   * pidió ella (ver `sePuede`).
+   */
   ofrecer(): boolean {
-    return !this.rechazado() && this.sePuede()
+    return !this.rechazado() && this.esOtroDia() && this.sePuede()
   },
 
   /** ¿Ya corre instalada (agregada a inicio)? Ahí no hay nada que ofrecer. */
