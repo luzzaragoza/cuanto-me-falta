@@ -18,6 +18,8 @@
 //                       Ver fixtures.mjs para la forma de cada cosa.
 //   --completa          captura de la página entera (ojo: el plan mide 5 años)
 //   --nombre <prefijo>  prefijo de los archivos (por defecto "cap")
+//   --ua <texto>        otro user agent (p. ej. el del navegador de Instagram, que la
+//                       app reconoce y le muestra otra cosa)
 //
 // Al final imprime un JSON con los archivos, los errores de la página y lo que la app
 // pidió sin mock. Sale con 1 si hubo errores de JavaScript en la página.
@@ -58,6 +60,7 @@ const sesion = !args.includes('--sin-sesion')
 const completa = args.includes('--completa')
 const pasosArg = op('--pasos')
 const datosArg = op('--datos')
+const ua = op('--ua')
 
 // La versión de la Privacidad sale del código: si se sube, las capturas no se tapan
 // con el aviso de "aceptá la nueva política".
@@ -81,7 +84,7 @@ const browser = await chromium.launch({ executablePath: exe })
 const resultado = { archivos: [], errores: [], sinMock: [] }
 try {
   for (const tamano of tamanos) {
-    const ctx = await browser.newContext(TAMANOS[tamano])
+    const ctx = await browser.newContext({ ...TAMANOS[tamano], ...(ua ? { userAgent: ua } : {}) })
     const page = await ctx.newPage()
     page.on('pageerror', (e) => resultado.errores.push(`[${tamano}] ${e.message}`))
     page.on('console', (m) => {

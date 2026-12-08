@@ -12,6 +12,8 @@
 // evento llega apenas carga la página, mucho antes de que se monte nada, y si no
 // hay quien lo escuche en ese momento se pierde para siempre.
 
+import { NavegadorApp } from './navegadorApp'
+
 /**
  * Dónde queda anotado que ya no hay que ofrecer más. Solo se escribe cuando la
  * persona lo dice: "No mostrar más", o cuando ya la instaló.
@@ -117,11 +119,13 @@ export const Instalar = {
 
   /**
    * ¿Tiene sentido ofrecer instalar? Sí cuando el navegador nos dio el evento, o
-   * cuando es iOS en el navegador (ahí se explica el gesto a mano).
+   * cuando es iOS en el navegador (ahí se explica el gesto a mano). Y dentro del
+   * navegador de una app (Instagram, TikTok…): ahí no se puede instalar, pero se
+   * ofrece salir a Safari o Chrome, que es el paso que falta para poder hacerlo.
    */
   sePuede(): boolean {
     if (this.instalada()) return false
-    return guardado !== null || this.esIOS()
+    return guardado !== null || this.esIOS() || NavegadorApp.detectar() !== null
   },
 
   /** Dispara el diálogo del navegador. Devuelve si el usuario aceptó. */
