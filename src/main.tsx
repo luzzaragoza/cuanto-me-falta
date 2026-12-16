@@ -2,8 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/global.css'
 import './styles/tema-original.css'
+import './styles/temas-oscuros.css'
 import { Root } from './Root.tsx'
 import { Analytics } from './lib/analytics'
+import { Apariencia } from './lib/apariencia'
 import { Sync } from './state/sync'
 import { Grupos } from './state/grupos'
 import { Amigos } from './state/amigos'
@@ -12,6 +14,7 @@ import { RefrescoDePlanes } from './state/planesRemoto'
 import { store } from './state/store'
 import { toast } from './lib/toast'
 
+Apariencia.iniciar() // el tema de este aparato (el <head> ya lo puso; esto escucha cambios)
 Analytics.iniciar() // inyecta el proveedor (registra el flush de la cola en su load)
 Analytics.pwa() // instalación/uso como app instalada (no-op sin analytics)
 Analytics.sesion() // retención: día activo + regreso (la vuelta-a-mirar)

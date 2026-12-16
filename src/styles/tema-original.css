@@ -61,6 +61,12 @@
   --resalta-fuerte: #d9b54a;
   --resalta-suave: #fbf3d9;
 
+  --sombra-rgb: 35, 32, 25;
+  /* la entrada al árbol: tinta marrón con un brillo dorado */
+  --promo-a: #3a332a;
+  --promo-b: #1d1a15;
+  --promo-brillo: rgba(195, 146, 0, 0.28);
+
   --toast-bg: rgba(35, 32, 25, 0.95);
   --toast-tx: #f7f3ea;
   --velo-tour: rgba(35, 32, 25, 0.6);
@@ -70,7 +76,7 @@
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 18px;
-  --sombra-2: 0 1px 2px rgba(var(--ink-rgb), 0.05), 0 8px 24px -6px rgba(var(--ink-rgb), 0.1);
+  --sombra-2: 0 1px 2px rgba(var(--sombra-rgb), 0.05), 0 8px 24px -6px rgba(var(--sombra-rgb), 0.1);
 }
 
 /* ── Cabecera: el nombre en Fraunces negra y la regla de tinta debajo ── */
@@ -177,8 +183,8 @@
 /* ── El árbol: tinta marrón con un brillo dorado ── */
 :root[data-tema='original'] .nt-arbol {
   background:
-    radial-gradient(110% 150% at 100% 0%, rgba(195, 146, 0, 0.28) 0%, transparent 58%),
-    linear-gradient(150deg, #3a332a 0%, #1d1a15 100%);
+    radial-gradient(110% 150% at 100% 0%, var(--promo-brillo) 0%, transparent 58%),
+    linear-gradient(150deg, var(--promo-a) 0%, var(--promo-b) 100%);
 }
 :root[data-tema='original'] .nt-t {
   font-weight: 800;

@@ -16,6 +16,26 @@
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <meta name="theme-color" content="#f5f3ee" />
+    <!-- El tema, ANTES de que cargue React: si no, a la noche la app abre clara y medio
+         segundo después se pone oscura. Repite la decisión de src/lib/apariencia.ts
+         (mismas claves y colores: lo controla apariencia.test.ts). La CSP del build lo
+         deja correr por su hash, que calcula vite.config.ts: no hace falta tocarla. -->
+    <script>
+      (function () {
+        try {
+          var r = document.documentElement
+          var barra = { cafe: '#171410', grafito: '#121212', marino: '#0f1322' }
+          var modo = localStorage.getItem('cmf-modo')
+          var oscuro = localStorage.getItem('cmf-oscuro')
+          if (!barra[oscuro]) oscuro = 'cafe'
+          r.dataset.tema = 'original'
+          if (modo === 'oscuro' || (modo !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+            r.dataset.oscuro = oscuro
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', barra[oscuro])
+          }
+        } catch (e) {}
+      })()
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
