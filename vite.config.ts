@@ -110,5 +110,14 @@ export default defineConfig(({ mode }) => ({
     // Vitest vacía todo import de CSS (aun con `?raw`): sin esto, la guardia de la paleta
     // leería un string vacío. Solo esta hoja, que es la que mide `styles/paleta.test.ts`.
     css: { include: [/global\.css/] },
+    // Cobertura (`npm run test:coverage`): qué líneas de src/ ejecutan los tests unitarios.
+    // La usa ci.yml para el comentario del PR (scripts/comentar-cobertura.mjs). Las
+    // pantallas (.tsx) entran pero dan ~0 %: las prueban los E2E, que no se miden acá.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.ts', 'src/**/*.d.ts'],
+      reporter: ['text-summary', 'json-summary'],
+    },
   },
 }))

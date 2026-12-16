@@ -19,5 +19,8 @@ test-results/
 playwright-report/
 playwright/.cache/
 
+# Cobertura de tests (npm run test:coverage)
+coverage/
+
 # Logs
 npm-debug.log*
