@@ -51,9 +51,10 @@ jobs:
       - run: npm run lint:skills
       # Los mismos tests unitarios, midiendo además qué líneas de src/ ejecutan.
       - run: npm run test:coverage
-      # Para la comparación "vs main": se baja main al lado y se mide con la MISMA
-      # configuración (la de esta rama) y las mismas dependencias (node_modules prestado),
-      # así la diferencia sale solo del código. Si falla, el comentario va sin comparación.
+      # Para la comparación "vs main": se baja main al lado y se mide con SU propia
+      # configuración (los tests de main van con la config de main) y las dependencias de
+      # esta rama (node_modules prestado, para no pagar otro npm ci). Si falla, el
+      # comentario va sin comparación: informa, no frena.
       - name: Cobertura de main (para comparar)
         continue-on-error: true
         run: |
@@ -61,7 +62,7 @@ jobs:
           git worktree add ../main-base FETCH_HEAD
           ln -s "$GITHUB_WORKSPACE/node_modules" ../main-base/node_modules
           cd ../main-base
-          npx vitest run --coverage --config "$GITHUB_WORKSPACE/vite.config.ts" --root .
+          npx vitest run --coverage
       - name: Comentario de cobertura en el PR
         env:
           GH_TOKEN: ${{ github.token }}

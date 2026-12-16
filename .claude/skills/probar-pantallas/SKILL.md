@@ -2,7 +2,7 @@
 name: probar-pantallas
 description: "Mira la app ¿Cuánto me falta? de verdad, con sesión iniciada y amigos de mentira, en compu (1440), ventana achicada (1000) y celu (iPhone 13): saca capturas de cada estado, hace clics y junta los errores de JavaScript. Usala siempre que un cambio toque la interfaz, cuando Luz pida capturas, \"mostrame cómo queda\" u opciones de diseño, o antes de decir que algo visual anda."
 metadata:
-  version: "3"
+  version: "4"
 ---
 
 # Probar en pantallas
@@ -14,15 +14,17 @@ La app tiene tres formas: compu, ventana achicada y celu, y lo que anda en una s
 1. **Decidir qué mirar.** Cada estado que cambió es una captura: el panel abierto, el botón con el aviso, el modal. Si hay que hacer clics, copiá `scripts/ejemplo-pasos.mjs` al scratchpad y escribí los clics. Buscá los elementos por rol y nombre (`getByRole('button', { name: … })`), no por clase. Llamá a `captura('nombre')` en cada estado. Si el estado necesita otros datos (una invitación, cero amigos), escribí un archivo para `--datos` que cambie `db` (la forma de cada cosa está en `scripts/fixtures.mjs`). Verificá: hay una captura por estado que cambió.
 2. **Sacar las capturas.**
    ```bash
-   node .claude/skills/probar-pantallas/scripts/capturas.mjs --out <scratchpad>/capturas [--pasos <archivo>] [--tamanos compu,celu] [--datos <archivo>] [--sin-sesion] [--ruta /x] [--ua <user agent>]
+   node .claude/skills/probar-pantallas/scripts/capturas.mjs --out <scratchpad>/capturas [--pasos <archivo>] [--tamanos compu,celu] [--datos <archivo>] [--sin-sesion] [--ruta /x] [--ua <user agent>] [--tema claro|cafe|grafito|marino|todos]
    ```
-   Tarda unos 10 segundos. Verificá: sale con 0 y el JSON final tiene `"errores": []` y `"sinMock": []`.
+   La app tiene cuatro temas (la clara y tres oscuros, desde el 15-dic): si el cambio toca colores, fondos, bordes o sombras, sacalas con `--tema todos` (los archivos llevan el tema en el nombre: `cap-cafe-celu-inicio.png`). Sin `--tema` sale la clara.
+   Tarda unos 10 segundos por tema. Verificá: sale con 0 y el JSON final tiene `"errores": []` y `"sinMock": []`.
 3. **Mirarlas todas** con la herramienta de ver imágenes, no solo una. Buscá en cada tamaño:
    - textos cortados o encimados;
    - scroll horizontal;
    - botones tapados por la barra de abajo;
    - esquinas cuadradas donde van redondeadas;
-   - que se vea la identidad original (Fraunces, crema, tinta).
+   - que se vea la identidad original (Fraunces, crema, tinta);
+   - en los oscuros: nada que quede blanco o crema de golpe (un color escrito a mano en vez de un token), sombras que parezcan halos claros, y texto oscuro sobre fondo oscuro.
 
    Verificá: podés decir qué viste en cada tamaño.
 4. **Si algo se ve mal, arreglarlo y volver al paso 2** con el mismo `--pasos`, para comparar.

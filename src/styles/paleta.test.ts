@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import css from './global.css?raw'
+import oscuros from './temas-oscuros.css?raw'
 
 // Guardia de la PALETA: que los estados se sigan distinguiendo por color.
 //
@@ -180,3 +181,70 @@ describe('paleta · la hoja del PDF', () => {
     })
   }
 })
+
+// ── Los temas oscuros (15-dic) ─────────────────────────────────────────────────────
+// La misma vara, tema por tema: cada bloque de temas-oscuros.css se mide con SUS
+// valores. Además de lo de arriba, en oscuro se mide lo que en claro se daba por
+// hecho: el texto contra el fondo, el botón principal (que se invierte) y el texto
+// resaltado (que en oscuro lleva --ink claro sobre un dorado apagado).
+const TEMAS_OSCUROS = ['cafe', 'grafito', 'marino'] as const
+
+const bloqueOscuro = (tema: string): string => {
+  const inicio = oscuros.indexOf(`[data-oscuro='${tema}'] {`)
+  if (inicio < 0) throw new Error(`no encontré el tema ${tema} en temas-oscuros.css`)
+  return oscuros.slice(inicio, oscuros.indexOf('}', inicio))
+}
+
+const tokenDe = (bloque: string, nombre: string): Color => {
+  const m = bloque.match(new RegExp(`--${nombre}:\\s*(#[0-9a-fA-F]{6})\\b`))
+  if (!m) throw new Error(`no encontré --${nombre}`)
+  return new Color(m[1])
+}
+
+for (const tema of TEMAS_OSCUROS) {
+  describe(`paleta · tema oscuro ${tema}`, () => {
+    const t = (nombre: string) => tokenDe(bloqueOscuro(tema), nombre)
+    const [ap, fi, cu] = [t('ap'), t('fi'), t('cu')]
+
+    for (const vision of VISIONES) {
+      it(`cursando se separa de aprobada y de final (${vision})`, () => {
+        expect(cu.distancia(ap, vision)).toBeGreaterThanOrEqual(DISTINTOS)
+        expect(cu.distancia(fi, vision)).toBeGreaterThanOrEqual(DISTINTOS)
+        expect(t('peligro').distancia(cu, vision)).toBeGreaterThanOrEqual(DISTINTOS)
+        expect(t('aviso').distancia(cu, vision)).toBeGreaterThanOrEqual(DISTINTOS)
+      })
+    }
+
+    it('aprobada y final se separan con la vista normal', () => {
+      expect(ap.distancia(fi)).toBeGreaterThanOrEqual(DISTINTOS)
+    })
+
+    it('los colores de estado se ven sobre el fondo y la tarjeta (3:1)', () => {
+      for (const estado of [ap, fi, cu]) {
+        expect(estado.contraste(t('paper'))).toBeGreaterThanOrEqual(3)
+        expect(estado.contraste(t('card'))).toBeGreaterThanOrEqual(3)
+      }
+      // el ✓ (en --sobre-color) sobre el verde de aprobada
+      expect(t('sobre-color').contraste(ap)).toBeGreaterThanOrEqual(3)
+    })
+
+    it('el texto de cada estado se lee sobre su fondo (4.5:1)', () => {
+      for (const s of ['ap', 'fi', 'cu']) expect(t(`${s}-tx`).contraste(t(`${s}-bg`))).toBeGreaterThanOrEqual(4.5)
+      expect(t('cu-medio').contraste(t('cu-bg-2'))).toBeGreaterThanOrEqual(4.5)
+      expect(t('peligro').contraste(t('peligro-bg'))).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it('el texto se lee: principal 7:1 (AAA), secundario 4.5:1', () => {
+      for (const fondo of ['paper', 'card']) {
+        expect(t('ink').contraste(t(fondo))).toBeGreaterThanOrEqual(7)
+        expect(t('soft').contraste(t(fondo))).toBeGreaterThanOrEqual(4.5)
+      }
+    })
+
+    it('el botón principal, el dorado y el resaltado se leen (4.5:1)', () => {
+      expect(t('sobre-color').contraste(t('tinta'))).toBeGreaterThanOrEqual(4.5)
+      expect(t('oro-tx').contraste(t('card'))).toBeGreaterThanOrEqual(4.5)
+      expect(t('ink').contraste(t('resalta'))).toBeGreaterThanOrEqual(4.5)
+    })
+  })
+}

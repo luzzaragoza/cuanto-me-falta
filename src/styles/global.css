@@ -87,6 +87,10 @@
   --ink-rgb: 21, 27, 51;
   --paper-rgb: 246, 245, 241;
   --tinta-rgb: 36, 56, 138;
+  /* Sombras y velos (el fondo de los modales). En claro son de la tinta; en los temas
+     oscuros, negras: una sombra del color del texto sería un halo claro. Por eso no
+     usan --ink-rgb, que en oscuro es crema. */
+  --sombra-rgb: 21, 27, 51;
   /* Las bandas de año del árbol (la alternancia clara/oscura del fondo). */
   --tv-banda-rgb: 222, 220, 212;
 
@@ -150,6 +154,28 @@
   /* El esqueleto del árbol en reposo: las correlativas, tenues. No usa `--line`
      porque tiene que leerse sobre las tarjetas, no entre ellas. */
   --tv-arista: #b4b3ab;
+  /* La materia en reposo y la ficha de abajo del celu. En claro la materia es la
+     tarjeta y la ficha va invertida (oscura, para leerse como control); los temas
+     oscuros las redefinen: ahí la materia se levanta un tono sobre la banda y la
+     ficha es una hoja elevada, no un bloque crema. */
+  --tv-nodo-bg: var(--card);
+  --tv-nodo-line: var(--line-marca);
+  --ficha-bg: var(--ink);
+  --ficha-tx: var(--sobre-color);
+  --ficha-tx-suave: rgba(var(--paper-rgb), 0.68);
+  --ficha-x-bg: rgba(var(--paper-rgb), 0.14);
+  --ficha-x-hover: rgba(var(--paper-rgb), 0.26);
+  --ficha-borde: transparent;
+  /* La entrada al árbol en el inicio: una tarjeta de la marca. */
+  --promo-a: var(--tinta);
+  --promo-b: var(--tinta-fuerte);
+  --promo-tx: var(--sobre-color);
+  --promo-brillo: rgba(var(--blanco-rgb), 0.16);
+  --promo-nodo: var(--card);
+  --promo-cta-bg: var(--card);
+  --promo-cta-tx: var(--tinta);
+  /* Las materias pendientes del mapa del inicio. */
+  --mapa-pend: var(--sunk);
 
   /* La CADENA del árbol: un color por sentido, plano. Son la versión "tarjeta"
      de --lk y --hb, que siguen siendo los dueños del significado. */
@@ -162,10 +188,10 @@
 
   /* Sombras: dos, y las dos cortas. Lo que flota (menús, hojas) y lo que apenas
      se despega del papel. Nada de halos de 60px. */
-  --sombra-1: 0 1px 2px rgba(var(--ink-rgb), 0.06);
+  --sombra-1: 0 1px 2px rgba(var(--sombra-rgb), 0.06);
   /* Las tarjetas grandes (el hero, las entradas del tablero): apoyadas, no flotando. */
-  --sombra-2: 0 1px 2px rgba(var(--ink-rgb), 0.05), 0 6px 20px rgba(var(--ink-rgb), 0.06);
-  --sombra-pop: 0 2px 6px rgba(var(--ink-rgb), 0.08), 0 14px 34px rgba(var(--ink-rgb), 0.16);
+  --sombra-2: 0 1px 2px rgba(var(--sombra-rgb), 0.05), 0 6px 20px rgba(var(--sombra-rgb), 0.06);
+  --sombra-pop: 0 2px 6px rgba(var(--sombra-rgb), 0.08), 0 14px 34px rgba(var(--sombra-rgb), 0.16);
 }
 
 * {
@@ -540,7 +566,7 @@ mark {
   height: 20px;
   flex: none;
   border-radius: var(--r-xs);
-  background: var(--sunk);
+  background: var(--mapa-pend);
 }
 .mapa-fila .aprobada {
   background: var(--ap);
@@ -597,7 +623,7 @@ mark {
   box-shadow: inset 0 0 0 1.5px var(--cu);
 }
 .counts .d-pe {
-  background: var(--sunk);
+  background: var(--mapa-pend);
 }
 .counts .d-av {
   background: var(--resalta);
@@ -1012,7 +1038,7 @@ mark {
   line-height: 1.35;
   text-align: left;
   white-space: nowrap;
-  box-shadow: 0 6px 18px rgba(var(--ink-rgb), 0.18);
+  box-shadow: 0 6px 18px rgba(var(--sombra-rgb), 0.18);
   opacity: 0;
   transform: translateY(3px);
   pointer-events: none;
@@ -1512,9 +1538,9 @@ mark {
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  background: var(--card);
+  background: var(--tv-nodo-bg);
   color: var(--ink);
-  border: 1px solid var(--line-marca);
+  border: 1px solid var(--tv-nodo-line);
   box-shadow: var(--sombra-1);
   transition:
     opacity 0.13s ease,
@@ -1550,7 +1576,7 @@ mark {
   background: var(--tinta);
   color: var(--sobre-color);
   border: 1.5px solid var(--tinta-fuerte);
-  box-shadow: 0 12px 32px rgba(var(--ink-rgb), 0.22);
+  box-shadow: 0 12px 32px rgba(var(--sombra-rgb), 0.22);
 }
 .tv-nodo.sel .tv-nodo-badge {
   background: rgba(var(--paper-rgb), 0.22);
@@ -1560,13 +1586,13 @@ mark {
   background: var(--cad-up-bg);
   border: 1.5px solid var(--cad-up-line);
   color: var(--cad-up-tx);
-  box-shadow: 0 3px 10px rgba(var(--ink-rgb), 0.16);
+  box-shadow: 0 3px 10px rgba(var(--sombra-rgb), 0.16);
 }
 .tv-nodo.down {
   background: var(--cad-down-bg);
   border: 1.5px solid var(--cad-down-line);
   color: var(--cad-down-tx);
-  box-shadow: 0 3px 10px rgba(var(--ink-rgb), 0.16);
+  box-shadow: 0 3px 10px rgba(var(--sombra-rgb), 0.16);
 }
 .tv-nodo.dim {
   opacity: 0.18;
@@ -1692,7 +1718,7 @@ mark {
   background: rgba(var(--paper-rgb), 0.94);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(var(--ink-rgb), 0.1);
-  box-shadow: 0 12px 30px rgba(var(--ink-rgb), 0.16);
+  box-shadow: 0 12px 30px rgba(var(--sombra-rgb), 0.16);
   animation: velo 0.13s ease;
 }
 .tv-ley-item {
@@ -1771,7 +1797,7 @@ mark {
   background: rgba(var(--paper-rgb), 0.9);
   backdrop-filter: blur(6px);
   border-color: rgba(var(--ink-rgb), 0.1);
-  box-shadow: 0 6px 18px rgba(var(--ink-rgb), 0.12);
+  box-shadow: 0 6px 18px rgba(var(--sombra-rgb), 0.12);
 }
 .tv-zbtn {
   width: 28px;
@@ -1864,7 +1890,7 @@ mark {
   background: rgba(var(--paper-rgb), 0.9);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(var(--ink-rgb), 0.1);
-  box-shadow: 0 6px 18px rgba(var(--ink-rgb), 0.12);
+  box-shadow: 0 6px 18px rgba(var(--sombra-rgb), 0.12);
   font-size: 12.5px;
   line-height: 1.35;
   color: var(--soft);
@@ -1878,9 +1904,10 @@ mark {
   pointer-events: auto;
   padding: 12px 14px 12px 18px;
   border-radius: var(--r-lg);
-  background: var(--ink);
-  color: var(--sobre-color);
-  box-shadow: 0 12px 30px rgba(var(--ink-rgb), 0.28);
+  background: var(--ficha-bg);
+  color: var(--ficha-tx);
+  border: 1px solid var(--ficha-borde);
+  box-shadow: 0 12px 30px rgba(var(--sombra-rgb), 0.28);
   animation: barra 0.17s ease;
 }
 .tv-ficha-top {
@@ -1908,7 +1935,7 @@ mark {
 }
 .tv-ficha-cuando {
   font-size: 11.5px;
-  color: rgba(var(--paper-rgb), 0.68);
+  color: var(--ficha-tx-suave);
   margin-top: 3px;
 }
 .tv-ficha-x {
@@ -1920,14 +1947,14 @@ mark {
   padding: 0;
   border: 0;
   border-radius: var(--r-sm);
-  background: rgba(var(--paper-rgb), 0.14);
-  color: var(--sobre-color);
+  background: var(--ficha-x-bg);
+  color: var(--ficha-tx);
   font-size: 19px;
   line-height: 1;
   cursor: pointer;
 }
 .tv-ficha-x:hover {
-  background: rgba(var(--paper-rgb), 0.26);
+  background: var(--ficha-x-hover);
 }
 .tv-ficha-pills {
   display: flex;
@@ -3085,7 +3112,7 @@ mark {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  box-shadow: 0 20px 50px rgba(var(--ink-rgb), 0.34);
+  box-shadow: 0 20px 50px rgba(var(--sombra-rgb), 0.34);
   padding: 18px 19px 15px;
   z-index: 101;
   animation: tour-in 0.18s ease;
@@ -3252,7 +3279,7 @@ mark {
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(var(--ink-rgb), 0.44);
+  background: rgba(var(--sombra-rgb), 0.44);
   display: none;
   place-items: center;
   z-index: 90;
@@ -3527,15 +3554,15 @@ a.btn {
   border: 0;
   border-radius: var(--r-lg);
   background:
-    radial-gradient(120% 160% at 100% 0%, rgba(var(--blanco-rgb), 0.16) 0%, transparent 55%),
-    linear-gradient(150deg, var(--tinta) 0%, var(--tinta-fuerte) 100%);
-  color: var(--sobre-color);
+    radial-gradient(120% 160% at 100% 0%, var(--promo-brillo) 0%, transparent 55%),
+    linear-gradient(150deg, var(--promo-a) 0%, var(--promo-b) 100%);
+  color: var(--promo-tx);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
   box-shadow:
-    0 1px 2px rgba(var(--tinta-rgb), 0.22),
-    0 10px 26px -6px rgba(var(--tinta-rgb), 0.34);
+    0 1px 2px rgba(var(--sombra-rgb), 0.22),
+    0 10px 26px -6px rgba(var(--sombra-rgb), 0.34);
   transition:
     transform 0.16s ease,
     box-shadow 0.16s ease;
@@ -3544,8 +3571,8 @@ a.btn {
 .nt-arbol:hover {
   transform: translateY(-1px);
   box-shadow:
-    0 1px 2px rgba(var(--tinta-rgb), 0.22),
-    0 16px 34px -8px rgba(var(--tinta-rgb), 0.42);
+    0 1px 2px rgba(var(--sombra-rgb), 0.22),
+    0 16px 34px -8px rgba(var(--sombra-rgb), 0.42);
 }
 .nt-arbol:active {
   transform: scale(0.99);
@@ -3578,8 +3605,8 @@ a.btn {
   height: 34px;
   padding: 0 12px 0 14px;
   border-radius: 999px;
-  background: var(--card);
-  color: var(--tinta);
+  background: var(--promo-cta-bg);
+  color: var(--promo-cta-tx);
   font-size: 13.5px;
   font-weight: 700;
   box-shadow: 0 2px 6px rgba(var(--negro-rgb), 0.16);
@@ -3616,8 +3643,8 @@ a.btn {
   stroke: var(--cad-down-line);
 }
 .nt-mini .mn-c {
-  fill: var(--card);
-  stroke: var(--card);
+  fill: var(--promo-nodo);
+  stroke: var(--promo-nodo);
 }
 @media (max-width: 620px) {
   .nt-arbol {
@@ -3749,8 +3776,8 @@ a.btn {
   font-family: var(--sans);
   cursor: pointer;
   box-shadow:
-    0 1px 2px rgba(var(--ink-rgb), 0.08),
-    0 12px 28px -8px rgba(var(--ink-rgb), 0.34);
+    0 1px 2px rgba(var(--sombra-rgb), 0.08),
+    0 12px 28px -8px rgba(var(--sombra-rgb), 0.34);
   animation: lat-aparece 0.25s ease;
   transition:
     transform 0.16s ease,
@@ -3765,8 +3792,8 @@ a.btn {
 .lat-barra:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 1px 2px rgba(var(--ink-rgb), 0.08),
-    0 16px 32px -10px rgba(var(--ink-rgb), 0.4);
+    0 1px 2px rgba(var(--sombra-rgb), 0.08),
+    0 16px 32px -10px rgba(var(--sombra-rgb), 0.4);
 }
 .lat-ico {
   display: grid;
@@ -3876,8 +3903,8 @@ a.btn {
   font-family: var(--sans);
   cursor: pointer;
   box-shadow:
-    0 1px 2px rgba(var(--ink-rgb), 0.08),
-    0 12px 28px -8px rgba(var(--ink-rgb), 0.34);
+    0 1px 2px rgba(var(--sombra-rgb), 0.08),
+    0 12px 28px -8px rgba(var(--sombra-rgb), 0.34);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   animation: lat-aparece 0.25s ease;
@@ -4072,6 +4099,73 @@ body:has(.lat-tab) .toaster {
   height: 1px;
   background: var(--line);
   margin: 6px 10px;
+}
+/* Apariencia (15-dic): el modo en un control de tres, y abajo los tres oscuros como
+   muestras. Va adentro del menú porque es algo que se toca una vez: un botón suelto en
+   la cabecera ensuciaría la pantalla principal. */
+.apa {
+  padding: 2px 6px 8px;
+}
+.apa-tit {
+  padding: 2px 4px 6px;
+}
+.apa-modos {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--sunk);
+}
+.menu .apa-modos button {
+  flex: 1;
+  justify-content: center;
+  padding: 7px 6px;
+  font-size: 13px;
+  border-radius: calc(var(--r-md) - 3px);
+  color: var(--soft);
+}
+.menu .apa-modos button[aria-checked='true'] {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--sombra-1);
+}
+.apa-oscuros {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.apa-lbl {
+  flex: none;
+  padding: 0 6px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.menu .apa-oscuros button {
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 2px;
+  font-size: 12px;
+  color: var(--soft);
+}
+.menu .apa-oscuros button[aria-checked='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* La muestra: el fondo del tema con un punto de su acento. */
+.apa-oscuros i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--m-acento) 0 4px, var(--m-fondo) 4.5px);
+  box-shadow: inset 0 0 0 1px rgba(var(--blanco-rgb), 0.14);
+}
+.apa-oscuros button[aria-checked='true'] i {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 3.5px var(--ink);
 }
 /* La versión: fecha del último commit + hash corto. Seleccionable, para poder
    pegarla en un reporte. */
@@ -5310,7 +5404,7 @@ body:has(.lat-tab) .toaster {
   position: fixed;
   inset: 0;
   z-index: 92;
-  background: rgba(var(--ink-rgb), 0.44);
+  background: rgba(var(--sombra-rgb), 0.44);
   display: flex;
   justify-content: flex-end;
   animation: ov-fade-in 0.2s ease;
@@ -7337,7 +7431,7 @@ small.gr-mail {
   position: fixed;
   inset: 0;
   z-index: 96;
-  background: rgba(var(--ink-rgb), 0.4);
+  background: rgba(var(--sombra-rgb), 0.4);
   display: flex;
   align-items: flex-end;
   animation: ov-fade-in 0.2s ease;
@@ -8819,7 +8913,7 @@ small.gr-mail {
 .alta-seg button.on {
   background: var(--card);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(var(--ink-rgb), 0.14);
+  box-shadow: 0 1px 2px rgba(var(--sombra-rgb), 0.14);
 }
 
 .alta-texto {

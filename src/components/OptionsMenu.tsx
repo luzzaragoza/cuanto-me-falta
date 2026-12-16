@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { store } from '../state/store'
 import { Archivo } from '../lib/io'
 import { Analytics } from '../lib/analytics'
 import { Instalar } from '../lib/instalar'
+import { Apariencia, MODOS, OSCUROS } from '../lib/apariencia'
 
 // URL del formulario de feedback (Tally). Si no está configurada, no se muestra el botón.
 const feedbackUrl = (import.meta.env as Record<string, string | undefined>).VITE_FEEDBACK_URL
@@ -51,6 +52,56 @@ const IcoFeedback = ico('M20 14a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 
 // exportar/importar, pero con la flecha VERTICAL: acá sí se trata de bajar algo.
 const IcoInstalar = ico(BANDEJA, 'M12 3v11M7.5 9.5L12 14l4.5-4.5')
 const IcoReiniciar = ico('M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5')
+
+/**
+ * Apariencia (15-dic): el modo y cuál de los tres oscuros. Elegir NO cierra el menú:
+ * el cambio se ve en el momento, atrás, y se puede seguir probando. Se guarda en este
+ * aparato (ver lib/apariencia).
+ */
+function AparienciaMenu() {
+  const pref = useSyncExternalStore(Apariencia.suscribir, Apariencia.getSnapshot)
+  return (
+    <div className="apa">
+      <div className="apa-lbl apa-tit" aria-hidden="true">
+        Apariencia
+      </div>
+      <div className="apa-modos" role="group" aria-label="Apariencia">
+        {MODOS.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            role="menuitemradio"
+            aria-checked={pref.modo === m.id}
+            onClick={() => {
+              Analytics.evento('apariencia_modo', { modo: m.id })
+              Apariencia.elegir({ modo: m.id })
+            }}
+          >
+            {m.nombre}
+          </button>
+        ))}
+      </div>
+      <div className="apa-oscuros" role="group" aria-label="Tema oscuro">
+        <span className="apa-lbl">Oscuro</span>
+        {OSCUROS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            role="menuitemradio"
+            aria-checked={pref.oscuro === o.id}
+            onClick={() => {
+              Analytics.evento('apariencia_oscuro', { oscuro: o.id })
+              Apariencia.elegir({ oscuro: o.id })
+            }}
+          >
+            <i aria-hidden="true" style={{ '--m-fondo': o.fondo, '--m-acento': o.acento } as CSSProperties} />
+            {o.nombre}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export function OptionsMenu({ onVerTutorial, onInstalar }: { onVerTutorial: () => void; onInstalar: () => void }) {
   const [open, setOpen] = useState(false)
@@ -156,6 +207,7 @@ export function OptionsMenu({ onVerTutorial, onInstalar }: { onVerTutorial: () =
 
           <div className="menu-sep" />
           <div className="menu-kicker">La app</div>
+          <AparienciaMenu />
           <button
             role="menuitem"
             onClick={() => {

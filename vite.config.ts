@@ -2,6 +2,7 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { execSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 
 /**
  * Versión visible en la app: fecha del último commit + su hash corto (calendario, no
@@ -69,9 +70,15 @@ function csp(env: Record<string, string>): Plugin {
     scriptAnalytics === 'https://cloud.umami.is' ? 'https://gateway.umami.is' : scriptAnalytics
 
   const lista = (...xs: (string | null)[]) => xs.filter(Boolean).join(' ')
-  const politica = [
+  // Los <script> inline del index.html (hoy, el que pone el tema oscuro antes de que
+  // cargue React) se habilitan por su hash: si alguien cambia una coma del script, el
+  // hash cambia solo en el próximo build. Nada de 'unsafe-inline'.
+  const hashes = (html: string) =>
+    [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+      .map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`)
+  const politica = (html: string) => [
     "default-src 'self'",
-    `script-src ${lista("'self'", scriptAnalytics)}`,
+    `script-src ${lista("'self'", ...hashes(html), scriptAnalytics)}`,
     `connect-src ${lista("'self'", supabase, envioAnalytics)}`,
     // data:/blob: → fotos de perfil recortadas con canvas; lh3 → avatares de Google.
     "img-src 'self' data: blob: https://lh3.googleusercontent.com",
@@ -86,13 +93,17 @@ function csp(env: Record<string, string>): Plugin {
   return {
     name: 'csp',
     apply: 'build',
-    transformIndexHtml: () => [
-      {
-        tag: 'meta',
-        attrs: { 'http-equiv': 'Content-Security-Policy', content: politica },
-        injectTo: 'head-prepend',
-      },
-    ],
+    // `post`: el hash se calcula sobre el HTML final, el que va a leer el navegador.
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => [
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Content-Security-Policy', content: politica(html) },
+          injectTo: 'head-prepend',
+        },
+      ],
+    },
   }
 }
 
@@ -108,8 +119,8 @@ export default defineConfig(({ mode }) => ({
     environment: 'node',
     include: ['src/**/*.test.ts'],
     // Vitest vacía todo import de CSS (aun con `?raw`): sin esto, la guardia de la paleta
-    // leería un string vacío. Solo esta hoja, que es la que mide `styles/paleta.test.ts`.
-    css: { include: [/global\.css/] },
+    // leería un string vacío. Solo las hojas que mide `styles/paleta.test.ts`.
+    css: { include: [/global\.css/, /temas-oscuros\.css/] },
     // Cobertura (`npm run test:coverage`): qué líneas de src/ ejecutan los tests unitarios.
     // La usa ci.yml para el comentario del PR (scripts/comentar-cobertura.mjs). Las
     // pantallas (.tsx) entran pero dan ~0 %: las prueban los E2E, que no se miden acá.

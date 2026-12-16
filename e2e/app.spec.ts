@@ -940,3 +940,38 @@ test('el link de una página de carrera (?carrera=) abre la app en esa carrera, 
   await page.goto('/?carrera=no-existe')
   expect(await page.evaluate(() => localStorage.getItem('cmf-plan-activo'))).toBeNull()
 })
+
+test('Apariencia: el tema se elige en el menú, se guarda en el aparato y abre sin destello', async ({
+  page,
+}) => {
+  const raiz = page.locator('html')
+  // Playwright abre en claro: Automático → la clara
+  await expect(raiz).not.toHaveAttribute('data-oscuro')
+
+  await page.getByRole('button', { name: 'Opciones' }).click()
+  await page.getByRole('menuitemradio', { name: 'Oscuro', exact: true }).click()
+  await expect(raiz).toHaveAttribute('data-oscuro', 'cafe') // Café es el de por defecto
+  await page.getByRole('menuitemradio', { name: 'Marino' }).click()
+  await expect(raiz).toHaveAttribute('data-oscuro', 'marino')
+  // elegir no cierra el menú (el cambio se ve atrás) y la barra del celu acompaña
+  await expect(page.locator('.menu')).toBeVisible()
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0f1322')
+
+  // al volver a abrir, el <head> ya lo pone ANTES de que cargue React
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      ;(window as unknown as { temprano: string }).temprano = document.documentElement.dataset.oscuro ?? ''
+    })
+  })
+  await page.reload()
+  expect(await page.evaluate(() => (window as unknown as { temprano: string }).temprano)).toBe('marino')
+
+  // Claro manda aunque el sistema esté en oscuro
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.getByRole('button', { name: 'Opciones' }).click()
+  await page.getByRole('menuitemradio', { name: 'Claro' }).click()
+  await expect(raiz).not.toHaveAttribute('data-oscuro')
+  // y Automático sigue al sistema
+  await page.getByRole('menuitemradio', { name: 'Automático' }).click()
+  await expect(raiz).toHaveAttribute('data-oscuro', 'marino')
+})
