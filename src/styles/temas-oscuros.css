@@ -1,0 +1,395 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   TEMAS OSCUROS (15-dic). Tres, para elegir: Café de noche (el de por defecto), Grafito
+   y oro, y Marino. Los eligió Luz mirando capturas de la app real; la comparación está
+   en el artifact "Modo oscuro: propuestas".
+
+   CÓMO SE PRENDEN: `src/lib/apariencia.ts` decide (Automático sigue al sistema; Claro y
+   Oscuro mandan) y pone `<html data-oscuro="cafe|grafito|marino">`. El script del
+   <head> de index.html hace lo mismo ANTES de que cargue React, para que no haya un
+   destello claro al abrir. Sin el atributo, la app es la clara de siempre.
+
+   QUÉ SE REDEFINE: solo tokens. Cada bloque pisa los de :root[data-tema='original']
+   (tiene un atributo más, así que gana sin importar el orden). Las piezas que en oscuro
+   necesitan otra cosa que un color invertido —las sombras, la materia del árbol, la
+   ficha del celu, la entrada al árbol, los puntos pendientes del mapa— tienen su
+   propio token en global.css justamente para poder cambiarlas acá.
+
+   SOLO EN PANTALLA: `@media screen`. El PDF del resumen reusa --ink, --tinta y los
+   estados; impreso tiene que salir siempre claro, porque es papel.
+
+   LAS MIDE `paleta.test.ts`, igual que a la clara: contraste WCAG y que aprobada,
+   final y cursando se distingan, también con daltonismo. Un color nuevo acá que no
+   pase, rompe el CI.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+@media screen {
+
+  /* CAFÉ DE NOCHE · el oscuro por defecto. El papel cálido y la tinta marrón de la
+   identidad original, de noche. */
+  :root[data-tema='original'][data-oscuro='cafe'] {
+    color-scheme: dark;
+
+    /* Superficies y texto */
+    --paper: #171410;
+    --card: #221e18;
+    --sunk: #2b261f;
+    --card-hover: #27231c;
+    --line: #352f26;
+    --line-fuerte: #4a4237;
+    --line-marca: #3d372d;
+    --pprev-bg: #1e1b16;
+    --pprev-tx: #a1988a;
+    --ink: #f1ebdf;
+    --soft: #b3aa99;
+
+    /* La marca: lo que se toca. En oscuro se invierte: botón claro, letra oscura */
+    --tinta: #efe6d2;
+    --tinta-fuerte: #d8ccb3;
+    --tinta-tx: #efe6d2;
+    --tinta-bg: #2a241c;
+    --tinta-bg-2: #372f24;
+    --tinta-bg-3: #1d1a14;
+    --sobre-color: #1b1712;
+
+    /* El dorado y el resaltador (siempre fondo, con --ink encima) */
+    --oro: #e0b43a;
+    --oro-tx: #ecc865;
+    --oro-bg: #2a2314;
+    --oro-bg-2: #3b3016;
+    --oro-line: #6e5822;
+    --resalta: #6e5416;
+    --resalta-fuerte: #91711f;
+    --resalta-suave: #2c2414;
+
+    /* Estados: la misma familia que en claro, aclarada para el fondo oscuro */
+    --ap: #3fae78;
+    --ap-bg: #162a20;
+    --ap-tx: #9adcb9;
+    --cu: #a481f2;
+    --cu-bg: #241c38;
+    --cu-bg-2: #30254c;
+    --cu-medio: #c9b2ff;
+    --cu-tx: #dccdff;
+    --cu-line: #4e3d7e;
+    --fi: #ec8040;
+    --fi-bg: #33200f;
+    --fi-tx: #f7bc90;
+
+    /* Correlativas */
+    --lk: #ec8040;
+    --lk-bg: #3a2414;
+    --lk-tx: #f7bc90;
+    --lk-bg-suave: #26190f;
+    --lk-line: #6e3f1d;
+    --hb: #3fae78;
+    --hb-bg: #183024;
+    --hb-tx: #9adcb9;
+    --hb-bg-suave: #14221a;
+    --hb-line: #2f5a43;
+    --avail-tx: #9adcb9;
+    --avail-bg: #183024;
+    --avail-line: #2f5a43;
+
+    /* Peligro y avisos */
+    --peligro: #f0726a;
+    --peligro-bg: #361a1a;
+    --peligro-line: #6d2d2b;
+    --peligro-fuerte: #f48c84;
+    --aviso: #e0a73a;
+    --aviso-bg: #30260f;
+    --aviso-tx: #f3cf86;
+
+    /* La cadena del árbol */
+    --cad-up-bg: #3a2414;
+    --cad-up-line: #e07a2f;
+    --cad-up-tx: #f8c9a4;
+    --cad-down-bg: #183024;
+    --cad-down-line: #4fa67d;
+    --cad-down-tx: #a6e3c3;
+
+    /* Los -rgb (rgba() no acepta un var() de color) */
+    --ink-rgb: 241, 235, 223;
+    --paper-rgb: 23, 20, 16;
+    --tinta-rgb: 239, 230, 210;
+    --sombra-rgb: 0, 0, 0;
+
+    /* El árbol: la banda de cada año apenas más clara que el fondo, y la materia un
+       tono arriba de la banda, con borde: si no, se pierde contra ella. */
+    --tv-banda-rgb: 32, 28, 22;
+    --tv-arista: #5a5246;
+    --tv-nodo-bg: var(--sunk);
+    --tv-nodo-line: var(--line-fuerte);
+    /* La ficha del celu: en claro va invertida; acá es una hoja elevada con borde. */
+    --ficha-bg: #3a3329;
+    --ficha-tx: var(--ink);
+    --ficha-tx-suave: var(--soft);
+    --ficha-x-bg: rgba(var(--ink-rgb), 0.08);
+    --ficha-x-hover: rgba(var(--ink-rgb), 0.16);
+    --ficha-borde: var(--line-fuerte);
+    /* La entrada al árbol del inicio: una tarjeta un tono arriba, no un bloque crema. */
+    --promo-a: #2e281f;
+    --promo-b: #1f1b15;
+    --promo-tx: var(--ink);
+    --promo-brillo: rgba(var(--blanco-rgb), 0.06);
+    --promo-nodo: var(--ink);
+    --promo-cta-bg: var(--tinta);
+    --promo-cta-tx: var(--sobre-color);
+    /* Las pendientes del mapa: con --sunk casi no se ven sobre la tarjeta. */
+    --mapa-pend: var(--line-fuerte);
+
+    --toast-bg: #3a3329f2;
+    --toast-tx: var(--ink);
+    --velo-tour: rgba(0, 0, 0, 0.62);
+    --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --sombra-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    --sombra-pop: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 34px rgba(0, 0, 0, 0.55);
+  }
+
+  /* GRAFITO Y ORO · un negro neutro, como el de iOS y Android, con el dorado como
+   color de los botones. */
+  :root[data-tema='original'][data-oscuro='grafito'] {
+    color-scheme: dark;
+
+    /* Superficies y texto */
+    --paper: #121212;
+    --card: #1d1d1d;
+    --sunk: #272727;
+    --card-hover: #222222;
+    --line: #2f2f2f;
+    --line-fuerte: #474747;
+    --line-marca: #393939;
+    --pprev-bg: #191919;
+    --pprev-tx: #9c9c9c;
+    --ink: #ededed;
+    --soft: #a8a8a8;
+
+    /* La marca: lo que se toca. En oscuro se invierte: botón claro, letra oscura */
+    --tinta: #e3b53c;
+    --tinta-fuerte: #c99c22;
+    --tinta-tx: #ecc865;
+    --tinta-bg: #272217;
+    --tinta-bg-2: #3a3016;
+    --tinta-bg-3: #1a1814;
+    --sobre-color: #161310;
+
+    /* El dorado y el resaltador (siempre fondo, con --ink encima) */
+    --oro: #e3b53c;
+    --oro-tx: #ecc865;
+    --oro-bg: #29241a;
+    --oro-bg-2: #3a3016;
+    --oro-line: #6e5822;
+    --resalta: #6e5416;
+    --resalta-fuerte: #91711f;
+    --resalta-suave: #2a2416;
+
+    /* Estados: la misma familia que en claro, aclarada para el fondo oscuro */
+    --ap: #3fae78;
+    --ap-bg: #162a20;
+    --ap-tx: #9adcb9;
+    --cu: #a481f2;
+    --cu-bg: #241c38;
+    --cu-bg-2: #30254c;
+    --cu-medio: #c9b2ff;
+    --cu-tx: #dccdff;
+    --cu-line: #4e3d7e;
+    --fi: #ec8040;
+    --fi-bg: #33200f;
+    --fi-tx: #f7bc90;
+
+    /* Correlativas */
+    --lk: #ec8040;
+    --lk-bg: #3a2414;
+    --lk-tx: #f7bc90;
+    --lk-bg-suave: #26190f;
+    --lk-line: #6e3f1d;
+    --hb: #3fae78;
+    --hb-bg: #183024;
+    --hb-tx: #9adcb9;
+    --hb-bg-suave: #14221a;
+    --hb-line: #2f5a43;
+    --avail-tx: #9adcb9;
+    --avail-bg: #183024;
+    --avail-line: #2f5a43;
+
+    /* Peligro y avisos */
+    --peligro: #f0726a;
+    --peligro-bg: #361a1a;
+    --peligro-line: #6d2d2b;
+    --peligro-fuerte: #f48c84;
+    --aviso: #e0a73a;
+    --aviso-bg: #30260f;
+    --aviso-tx: #f3cf86;
+
+    /* La cadena del árbol */
+    --cad-up-bg: #3a2414;
+    --cad-up-line: #e07a2f;
+    --cad-up-tx: #f8c9a4;
+    --cad-down-bg: #183024;
+    --cad-down-line: #4fa67d;
+    --cad-down-tx: #a6e3c3;
+
+    /* Los -rgb (rgba() no acepta un var() de color) */
+    --ink-rgb: 237, 237, 237;
+    --paper-rgb: 18, 18, 18;
+    --tinta-rgb: 227, 181, 60;
+    --sombra-rgb: 0, 0, 0;
+
+    /* El árbol: la banda de cada año apenas más clara que el fondo, y la materia un
+       tono arriba de la banda, con borde: si no, se pierde contra ella. */
+    --tv-banda-rgb: 28, 28, 28;
+    --tv-arista: #555555;
+    --tv-nodo-bg: var(--sunk);
+    --tv-nodo-line: var(--line-fuerte);
+    /* La ficha del celu: en claro va invertida; acá es una hoja elevada con borde. */
+    --ficha-bg: #333333;
+    --ficha-tx: var(--ink);
+    --ficha-tx-suave: var(--soft);
+    --ficha-x-bg: rgba(var(--ink-rgb), 0.08);
+    --ficha-x-hover: rgba(var(--ink-rgb), 0.16);
+    --ficha-borde: var(--line-fuerte);
+    /* La entrada al árbol del inicio: una tarjeta un tono arriba, no un bloque crema. */
+    --promo-a: #2a2a2a;
+    --promo-b: #1a1a1a;
+    --promo-tx: var(--ink);
+    --promo-brillo: rgba(var(--blanco-rgb), 0.06);
+    --promo-nodo: var(--ink);
+    --promo-cta-bg: var(--tinta);
+    --promo-cta-tx: var(--sobre-color);
+    /* Las pendientes del mapa: con --sunk casi no se ven sobre la tarjeta. */
+    --mapa-pend: var(--line-fuerte);
+
+    --toast-bg: #333333f2;
+    --toast-tx: var(--ink);
+    --velo-tour: rgba(0, 0, 0, 0.62);
+    --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --sombra-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    --sombra-pop: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 34px rgba(0, 0, 0, 0.55);
+  }
+
+  /* MARINO · el azul del logo. Los botones van crema y no amarillos: el amarillo
+   saturado en un botón grande vibra de noche (decidido con Luz el 15-dic). */
+  :root[data-tema='original'][data-oscuro='marino'] {
+    color-scheme: dark;
+
+    /* Superficies y texto */
+    --paper: #0f1322;
+    --card: #182038;
+    --sunk: #212a45;
+    --card-hover: #1c2440;
+    --line: #28304d;
+    --line-fuerte: #3e4770;
+    --line-marca: #323b5e;
+    --pprev-bg: #141a2d;
+    --pprev-tx: #97a0bd;
+    --ink: #e9ecf5;
+    --soft: #a5adc6;
+
+    /* La marca: lo que se toca. En oscuro se invierte: botón claro, letra oscura */
+    --tinta: #eef0f7;
+    --tinta-fuerte: #d3d8e8;
+    --tinta-tx: #eef0f7;
+    --tinta-bg: #1e2643;
+    --tinta-bg-2: #2a3459;
+    --tinta-bg-3: #151b31;
+    --sobre-color: #151b33;
+
+    /* El dorado y el resaltador (siempre fondo, con --ink encima) */
+    --oro: #f2cc1c;
+    --oro-tx: #ffe270;
+    --oro-bg: #252a2c;
+    --oro-bg-2: #383722;
+    --oro-line: #6b6024;
+    --resalta: #5e5420;
+    --resalta-fuerte: #857526;
+    --resalta-suave: #232731;
+
+    /* Estados: la misma familia que en claro, aclarada para el fondo oscuro */
+    --ap: #3fae78;
+    --ap-bg: #162a20;
+    --ap-tx: #9adcb9;
+    --cu: #a481f2;
+    --cu-bg: #241c38;
+    --cu-bg-2: #30254c;
+    --cu-medio: #c9b2ff;
+    --cu-tx: #dccdff;
+    --cu-line: #4e3d7e;
+    --fi: #ec8040;
+    --fi-bg: #33200f;
+    --fi-tx: #f7bc90;
+
+    /* Correlativas */
+    --lk: #ec8040;
+    --lk-bg: #3a2414;
+    --lk-tx: #f7bc90;
+    --lk-bg-suave: #26190f;
+    --lk-line: #6e3f1d;
+    --hb: #3fae78;
+    --hb-bg: #183024;
+    --hb-tx: #9adcb9;
+    --hb-bg-suave: #14221a;
+    --hb-line: #2f5a43;
+    --avail-tx: #9adcb9;
+    --avail-bg: #183024;
+    --avail-line: #2f5a43;
+
+    /* Peligro y avisos */
+    --peligro: #f0726a;
+    --peligro-bg: #361a1a;
+    --peligro-line: #6d2d2b;
+    --peligro-fuerte: #f48c84;
+    --aviso: #e0a73a;
+    --aviso-bg: #30260f;
+    --aviso-tx: #f3cf86;
+
+    /* La cadena del árbol */
+    --cad-up-bg: #3a2414;
+    --cad-up-line: #e07a2f;
+    --cad-up-tx: #f8c9a4;
+    --cad-down-bg: #183024;
+    --cad-down-line: #4fa67d;
+    --cad-down-tx: #a6e3c3;
+
+    /* Los -rgb (rgba() no acepta un var() de color) */
+    --ink-rgb: 233, 236, 245;
+    --paper-rgb: 15, 19, 34;
+    --tinta-rgb: 238, 240, 247;
+    --sombra-rgb: 0, 0, 0;
+
+    /* El árbol: la banda de cada año apenas más clara que el fondo, y la materia un
+       tono arriba de la banda, con borde: si no, se pierde contra ella. */
+    --tv-banda-rgb: 24, 31, 52;
+    --tv-arista: #4a5378;
+    --tv-nodo-bg: var(--sunk);
+    --tv-nodo-line: var(--line-fuerte);
+    /* La ficha del celu: en claro va invertida; acá es una hoja elevada con borde. */
+    --ficha-bg: #2a3356;
+    --ficha-tx: var(--ink);
+    --ficha-tx-suave: var(--soft);
+    --ficha-x-bg: rgba(var(--ink-rgb), 0.08);
+    --ficha-x-hover: rgba(var(--ink-rgb), 0.16);
+    --ficha-borde: var(--line-fuerte);
+    /* La entrada al árbol del inicio: una tarjeta un tono arriba, no un bloque crema. */
+    --promo-a: #24305a;
+    --promo-b: #161d38;
+    --promo-tx: var(--ink);
+    --promo-brillo: rgba(var(--blanco-rgb), 0.06);
+    --promo-nodo: var(--ink);
+    --promo-cta-bg: var(--tinta);
+    --promo-cta-tx: var(--sobre-color);
+    /* Las pendientes del mapa: con --sunk casi no se ven sobre la tarjeta. */
+    --mapa-pend: var(--line-fuerte);
+
+    --toast-bg: #2a3356f2;
+    --toast-tx: var(--ink);
+    --velo-tour: rgba(0, 0, 0, 0.62);
+    --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --sombra-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    --sombra-pop: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 34px rgba(0, 0, 0, 0.55);
+  }
+
+  /* La entrada al árbol lleva borde: sin la sombra fuerte del claro, el borde la
+     despega del fondo. */
+  :root[data-tema='original'][data-oscuro] .nt-arbol {
+    border: 1px solid var(--line);
+  }
+}
