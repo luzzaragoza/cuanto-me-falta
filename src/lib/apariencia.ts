@@ -27,20 +27,23 @@ export interface Preferencia {
 export const CLAVE_MODO = 'cmf-modo'
 export const CLAVE_OSCURO = 'cmf-oscuro'
 
-export const MODOS: { id: Modo; nombre: string }[] = [
-  { id: 'auto', nombre: 'Automático' },
-  { id: 'claro', nombre: 'Claro' },
-  { id: 'oscuro', nombre: 'Oscuro' },
+export const MODOS: { id: Modo; nombre: string; detalle: string }[] = [
+  { id: 'auto', nombre: 'Automático', detalle: 'Como tu celu o compu' },
+  { id: 'claro', nombre: 'Claro', detalle: 'Siempre de día' },
+  { id: 'oscuro', nombre: 'Oscuro', detalle: 'Siempre de noche' },
 ]
 
 /**
- * Los tres oscuros. `fondo` es también el color de la barra del celu (theme-color) y
- * `acento` el de la muestra del selector. Los colores salen de temas-oscuros.css.
+ * Los tres oscuros. `fondo` es también el color de la barra del celu (theme-color).
+ * `acento`, `tarjeta` y `borde` dibujan la mini captura de cada tema en el selector
+ * de Apariencia, que tiene que verse con SUS colores aunque la app esté en otro tema.
+ * Salen de temas-oscuros.css: apariencia.test.ts comprueba que `fondo`, `tarjeta` y
+ * `borde` sean su --paper, --card y --line-fuerte.
  */
-export const OSCUROS: { id: Oscuro; nombre: string; fondo: string; acento: string }[] = [
-  { id: 'cafe', nombre: 'Café', fondo: '#171410', acento: '#efe6d2' },
-  { id: 'grafito', nombre: 'Grafito', fondo: '#121212', acento: '#e3b53c' },
-  { id: 'marino', nombre: 'Marino', fondo: '#0f1322', acento: '#ffe45c' },
+export const OSCUROS: { id: Oscuro; nombre: string; fondo: string; acento: string; tarjeta: string; borde: string }[] = [
+  { id: 'cafe', nombre: 'Café', fondo: '#171410', acento: '#efe6d2', tarjeta: '#221e18', borde: '#4a4237' },
+  { id: 'grafito', nombre: 'Grafito', fondo: '#121212', acento: '#e3b53c', tarjeta: '#1d1d1d', borde: '#474747' },
+  { id: 'marino', nombre: 'Marino', fondo: '#0f1322', acento: '#ffe45c', tarjeta: '#182038', borde: '#3e4770' },
 ]
 
 /** La barra del celu en la clara: el papel del tema original. */
