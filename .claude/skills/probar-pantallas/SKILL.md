@@ -2,7 +2,7 @@
 name: probar-pantallas
 description: "Mira la app ¿Cuánto me falta? de verdad, con sesión iniciada y amigos de mentira, en compu (1440), ventana achicada (1000) y celu (iPhone 13): saca capturas de cada estado, hace clics y junta los errores de JavaScript. Usala siempre que un cambio toque la interfaz, cuando Luz pida capturas, \"mostrame cómo queda\" u opciones de diseño, o antes de decir que algo visual anda."
 metadata:
-  version: "4"
+  version: "5"
 ---
 
 # Probar en pantallas
@@ -17,8 +17,8 @@ La app tiene tres formas: compu, ventana achicada y celu, y lo que anda en una s
    node .claude/skills/probar-pantallas/scripts/capturas.mjs --out <scratchpad>/capturas [--pasos <archivo>] [--tamanos compu,celu] [--datos <archivo>] [--sin-sesion] [--ruta /x] [--ua <user agent>] [--tema claro|cafe|grafito|marino|todos]
    ```
    La app tiene cuatro temas (la clara y tres oscuros, desde el 15-dic): si el cambio toca colores, fondos, bordes o sombras, sacalas con `--tema todos` (los archivos llevan el tema en el nombre: `cap-cafe-celu-inicio.png`). Sin `--tema` sale la clara.
-   Tarda unos 10 segundos por tema. Verificá: sale con 0 y el JSON final tiene `"errores": []` y `"sinMock": []`.
-3. **Mirarlas todas** con la herramienta de ver imágenes, no solo una. Buscá en cada tamaño:
+   Tarda unos 10 segundos por tema. Después de cada captura, `scripts/encimados.mjs` mide con el navegador si algún texto se pisa con otro texto, con una caja que está encima o con un anillo (`box-shadow` u `outline`, que se dibujan por fuera y no ocupan lugar). Verificá: sale con 0 y el JSON final tiene `"errores": []`, `"sinMock": []` y `"encimados": []`.
+3. **Mirarlas todas** con la herramienta de ver imágenes, no solo una. Una captura entera se achica al verla: lo que cambiaste miralo además recortado y ampliado (`locator('.x').screenshot()` en los pasos, o un recorte con PIL). Nunca des algo por arreglado porque el código dice el valor nuevo: mirá la captura de después. Buscá en cada tamaño:
    - textos cortados o encimados;
    - scroll horizontal;
    - botones tapados por la barra de abajo;
@@ -37,6 +37,7 @@ Antes de arrancar, mirá en `docs/skills/papercuts.md` si hay papercuts abiertos
 | Qué pasa | Qué hacer |
 |---|---|
 | `"sinMock"` no está vacío | La app pidió algo que el Supabase falso no conoce. Agregalo en `scripts/fixtures.mjs`, junto a los parecidos, con datos de mentira, y volvé a correr. No lo ignores: la pantalla sale con datos faltantes. |
+| `"encimados"` no está vacío | Cada línea dice qué texto, con qué choca y cuántos px. Mirá esa zona ampliada y arreglalo. Excepción conocida: en el árbol del celu, el control de zoom flota sobre el lienzo que se mueve y puede tapar una materia atenuada (`div.tv-zoom.vertical`, 2 px): es a propósito. |
 | `"errores"` tiene un error de JavaScript | Es un error de la app (o del mock, si devuelve una forma distinta a la de Supabase). Leé el mensaje, buscá dónde se rompe en `src/` y arreglalo antes de seguir. |
 | Aparece el aviso de privacidad tapando todo | Cambió el lugar de `Consentimiento.VERSION` en `src/lib/sync.ts`. Actualizá la expresión regular de `capturas.mjs`. |
 | `getByRole(...)` no encuentra el botón (timeout) | Mirá la captura `inicio` de ese tamaño: el botón puede no existir ahí (en compu son esquinas, en celu una barra). Ajustá el paso por `tamano`. |

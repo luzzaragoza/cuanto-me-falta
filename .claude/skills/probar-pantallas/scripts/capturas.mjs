@@ -33,6 +33,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { fixtures, montar } from './fixtures.mjs'
+import { buscarEncimados } from './encimados.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const TAMANOS = {
@@ -92,7 +93,7 @@ const base = server.resolvedUrls.local[0].replace(/\/$/, '')
 const exe = process.env.CHROMIUM_PATH || (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
 const browser = await chromium.launch({ executablePath: exe })
 
-const resultado = { archivos: [], errores: [], sinMock: [] }
+const resultado = { archivos: [], errores: [], sinMock: [], encimados: [] }
 try {
   for (const tema of temas)
   for (const tamano of tamanos) {
@@ -119,6 +120,8 @@ try {
       const f = join(OUT, `${nombre}-${tema ? `${tema}-` : ''}${tamano}-${que}.png`)
       await page.screenshot({ path: f, fullPage: completa })
       resultado.archivos.push(f)
+      for (const e of await buscarEncimados(page))
+        resultado.encimados.push(`[${donde} ${que}] "${e.texto}" choca con ${e.choca} (${e.px} px)`)
     }
     if (pasos) await pasos(page, { tamano, log, captura })
     else await captura('inicio')

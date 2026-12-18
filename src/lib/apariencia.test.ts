@@ -93,4 +93,12 @@ describe('Apariencia · el script del <head> dice lo mismo', () => {
       expect(bloque.match(/--paper:\s*(#[0-9a-f]{6})/)?.[1]).toBe(o.fondo)
     }
   })
+
+  it('la muestra de cada oscuro usa los colores de su tema', () => {
+    for (const o of OSCUROS) {
+      const bloque = oscurosCss.slice(oscurosCss.indexOf(`[data-oscuro='${o.id}'] {`))
+      expect(bloque.match(/--card:\s*(#[0-9a-f]{6})/)?.[1]).toBe(o.tarjeta)
+      expect(bloque.match(/--line-fuerte:\s*(#[0-9a-f]{6})/)?.[1]).toBe(o.borde)
+    }
+  })
 })

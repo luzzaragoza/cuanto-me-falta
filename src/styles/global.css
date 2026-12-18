@@ -4100,72 +4100,239 @@ body:has(.lat-tab) .toaster {
   background: var(--line);
   margin: 6px 10px;
 }
-/* Apariencia (15-dic): el modo en un control de tres, y abajo los tres oscuros como
-   muestras. Va adentro del menú porque es algo que se toca una vez: un botón suelto en
-   la cabecera ensuciaría la pantalla principal. */
-.apa {
-  padding: 2px 6px 8px;
-}
-.apa-tit {
-  padding: 2px 4px 6px;
-}
-.apa-modos {
-  display: flex;
-  padding: 3px;
-  border-radius: var(--r-md);
-  background: var(--sunk);
-}
-.menu .apa-modos button {
-  flex: 1;
-  justify-content: center;
-  padding: 7px 6px;
-  font-size: 13px;
-  border-radius: calc(var(--r-md) - 3px);
-  color: var(--soft);
-}
-.menu .apa-modos button[aria-checked='true'] {
-  background: var(--card);
-  color: var(--ink);
-  font-weight: 600;
-  box-shadow: var(--sombra-1);
-}
-.apa-oscuros {
+/* Lo elegido, a la derecha de una fila del menú (Apariencia: "Oscuro · Café ›"). */
+.menu-valor {
+  margin-left: auto;
+  padding-left: 12px;
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 6px;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--soft);
+  white-space: nowrap;
 }
-.apa-lbl {
+
+/* ----- hoja de Apariencia (18-dic) -----
+   Abajo en el celu, al centro en compu. El velo es más liviano que el de otros modales
+   para que el cambio de tema se vea atrás mientras se elige. z-index por encima de la
+   barra de abajo y de las esquinas. */
+.apa-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: end center;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: rgba(var(--sombra-rgb), 0.3);
+  animation: ov-fade-in 0.2s ease;
+}
+.apa-velo.closing {
+  animation: ov-fade-out 0.2s ease forwards;
+  pointer-events: none;
+}
+@media (min-width: 700px) {
+  .apa-velo {
+    place-items: center;
+  }
+}
+.apa-hoja {
+  width: min(100%, 420px);
+  padding: 20px 20px 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--sombra-pop);
+  animation: sheet-in 0.22s ease;
+}
+.apa-velo.closing .apa-hoja {
+  animation: sheet-out 0.2s ease forwards;
+}
+.apa-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.apa-top h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+}
+.apa-x {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.apa-x:hover {
+  background: var(--pprev-bg);
+}
+
+/* Los tres modos: filas con ícono, nombre, una línea que lo explica y ✓. */
+.apa-modos {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.apa-modos button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.apa-modos button:first-child {
+  border-top: 0;
+}
+.apa-modos button:hover {
+  background: var(--pprev-bg);
+}
+.apa-modos button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+.apa-modos button[aria-checked='true'] {
+  font-weight: 700;
+}
+.apa-modos button[aria-checked='true'] .mi-ico {
+  color: var(--ink);
+}
+.apa-modo-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.apa-modo-tx small {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.apa-check {
+  margin-left: auto;
   flex: none;
-  padding: 0 6px 0 4px;
+}
+
+/* Los tres oscuros: una mini captura con los colores de cada uno. */
+.apa-sub {
+  padding: 16px 0 10px;
   font-size: 12px;
   font-weight: 600;
   color: var(--soft);
 }
-.menu .apa-oscuros button {
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 2px;
-  font-size: 12px;
-  color: var(--soft);
+.apa-sub span {
+  font-weight: 400;
 }
-.menu .apa-oscuros button[aria-checked='true'] {
+.apa-temas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+/* display:flex explícito y gap de 10 px: el anillo de la elegida (box-shadow de 4 px)
+   se dibuja por fuera de la muestra y no ocupa lugar; sin este aire tapa el nombre. */
+.apa-temas button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--soft);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  text-align: center;
+  cursor: pointer;
+}
+.apa-temas button[aria-checked='true'] {
   color: var(--ink);
   font-weight: 600;
 }
-/* La muestra: el fondo del tema con un punto de su acento. */
-.apa-oscuros i {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--m-acento) 0 4px, var(--m-fondo) 4.5px);
-  box-shadow: inset 0 0 0 1px rgba(var(--blanco-rgb), 0.14);
+.apa-temas button:focus-visible {
+  outline: none;
 }
-.apa-oscuros button[aria-checked='true'] i {
+.apa-nombre {
+  line-height: 1.2;
+}
+.apa-muestra {
+  position: relative;
+  display: block;
+  height: 62px;
+  border-radius: 9px;
+  background: var(--m-fondo);
+  border: 1px solid var(--m-borde);
+  overflow: hidden;
+  transition: box-shadow 0.13s;
+}
+.apa-temas button[aria-checked='true'] .apa-muestra,
+.apa-temas button:focus-visible .apa-muestra {
   box-shadow:
     0 0 0 2px var(--card),
-    0 0 0 3.5px var(--ink);
+    0 0 0 4px var(--ink);
+}
+.apa-m-tarjeta {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  height: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 5px;
+  border-radius: 4px;
+  background: var(--m-tarjeta);
+  border: 1px solid var(--m-borde);
+}
+/* La fila verde es el color de "aprobada", igual en los tres oscuros. */
+.apa-m-tarjeta b {
+  display: block;
+  width: 70%;
+  height: 3px;
+  border-radius: 2px;
+  background: #3fae78;
+}
+.apa-m-tarjeta b + b {
+  width: 45%;
+  background: var(--m-borde);
+}
+.apa-m-boton {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  width: 26px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--m-acento);
+}
+.apa-pie {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .apa-velo,
+  .apa-hoja,
+  .apa-velo.closing .apa-hoja {
+    animation: none;
+  }
 }
 /* La versión: fecha del último commit + hash corto. Seleccionable, para poder
    pegarla en un reporte. */

@@ -941,21 +941,40 @@ test('el link de una página de carrera (?carrera=) abre la app en esa carrera, 
   expect(await page.evaluate(() => localStorage.getItem('cmf-plan-activo'))).toBeNull()
 })
 
-test('Apariencia: el tema se elige en el menú, se guarda en el aparato y abre sin destello', async ({
+test('Apariencia: el tema se elige en su hoja, se guarda en el aparato y abre sin destello', async ({
   page,
 }) => {
   const raiz = page.locator('html')
+  const hoja = page.getByRole('dialog', { name: 'Apariencia' })
+  const abrir = async () => {
+    await page.getByRole('button', { name: 'Opciones' }).click()
+    await page.getByRole('menuitem', { name: /Apariencia/ }).click()
+    await expect(hoja).toBeVisible()
+  }
   // Playwright abre en claro: Automático → la clara
   await expect(raiz).not.toHaveAttribute('data-oscuro')
 
+  // la fila del menú dice lo elegido; abrirla cierra el menú y abre la hoja
   await page.getByRole('button', { name: 'Opciones' }).click()
-  await page.getByRole('menuitemradio', { name: 'Oscuro', exact: true }).click()
+  await expect(page.getByRole('menuitem', { name: /Apariencia/ })).toContainText('Automático')
+  await page.getByRole('menuitem', { name: /Apariencia/ }).click()
+  await expect(page.locator('.menu')).toBeHidden()
+  await expect(hoja.getByRole('radio', { name: /Automático/ })).toBeFocused()
+
+  await hoja.getByRole('radio', { name: /Oscuro/ }).click()
   await expect(raiz).toHaveAttribute('data-oscuro', 'cafe') // Café es el de por defecto
-  await page.getByRole('menuitemradio', { name: 'Marino' }).click()
+  await hoja.getByRole('radio', { name: 'Marino' }).click()
   await expect(raiz).toHaveAttribute('data-oscuro', 'marino')
-  // elegir no cierra el menú (el cambio se ve atrás) y la barra del celu acompaña
-  await expect(page.locator('.menu')).toBeVisible()
+  // elegir no cierra la hoja (el cambio se ve atrás) y la barra del celu acompaña
+  await expect(hoja).toBeVisible()
+  await expect(hoja.getByRole('radio', { name: 'Marino' })).toHaveAttribute('aria-checked', 'true')
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0f1322')
+  // con el teclado: las flechas eligen dentro del grupo, Escape cierra y el foco vuelve al ☰
+  await page.keyboard.press('ArrowLeft')
+  await expect(raiz).toHaveAttribute('data-oscuro', 'grafito')
+  await page.keyboard.press('Escape')
+  await expect(hoja).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Opciones' })).toBeFocused()
 
   // al volver a abrir, el <head> ya lo pone ANTES de que cargue React
   await page.addInitScript(() => {
@@ -964,14 +983,18 @@ test('Apariencia: el tema se elige en el menú, se guarda en el aparato y abre s
     })
   })
   await page.reload()
-  expect(await page.evaluate(() => (window as unknown as { temprano: string }).temprano)).toBe('marino')
+  expect(await page.evaluate(() => (window as unknown as { temprano: string }).temprano)).toBe('grafito')
 
   // Claro manda aunque el sistema esté en oscuro
   await page.emulateMedia({ colorScheme: 'dark' })
-  await page.getByRole('button', { name: 'Opciones' }).click()
-  await page.getByRole('menuitemradio', { name: 'Claro' }).click()
+  await abrir()
+  await hoja.getByRole('radio', { name: /Claro/ }).click()
   await expect(raiz).not.toHaveAttribute('data-oscuro')
+  await expect(hoja).toContainText('se usa cuando está oscuro')
   // y Automático sigue al sistema
-  await page.getByRole('menuitemradio', { name: 'Automático' }).click()
-  await expect(raiz).toHaveAttribute('data-oscuro', 'marino')
+  await hoja.getByRole('radio', { name: /Automático/ }).click()
+  await expect(raiz).toHaveAttribute('data-oscuro', 'grafito')
+  // tocar afuera cierra
+  await page.mouse.click(5, 5)
+  await expect(hoja).toBeHidden()
 })
